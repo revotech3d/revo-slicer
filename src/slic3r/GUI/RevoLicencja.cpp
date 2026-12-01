@@ -99,6 +99,7 @@ Reply post(const std::string& path, const nlohmann::json& body)
         try { r.body = nlohmann::json::parse(b); } catch (...) { r.body = nlohmann::json::object(); }
     };
     Http::post(SERVER + path)
+        .tls_verify(true)   // login, hasło i sesja: tylko z prawdziwym certyfikatem revo3d.pl
         .header("Content-Type", "application/json")
         .timeout_connect(5)
         .timeout_max(20)

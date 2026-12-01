@@ -6808,6 +6808,7 @@ void GUI_App::check_new_version_sf(bool show_tips, int by_user)
     }
 
     auto http = Http::get(version_check_url);
+    http.tls_verify(true); // [r]evo Slicer: link do nowej wersji tylko z prawdziwego revo3d.pl
     maybe_attach_updater_signature(http, query_string, version_check_url);
 
     http.header("accept", "application/vnd.github.v3+json")
