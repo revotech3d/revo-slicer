@@ -11133,11 +11133,14 @@ std::vector<size_t> Plater::priv::load_model_objects(const ModelObjectPtrs& mode
         }
         
         //BBS: when the object is too large, let the user choose whether to scale it down
+        // [r]evo Belt, Long parts and Endless cloth: the plate is open along the belt, so only the width counts.
+        PartPlate *cur_plate = partplate_list.get_curr_plate();
+        const bool open_y    = cur_plate != nullptr && cur_plate->belt_open_y();
         for (size_t i = 0; i < object->instances.size(); ++i) {
             ModelInstance* instance = object->instances[i];
             const Vec3d size = object->instance_bounding_box(i).size();
             const Vec3d ratio = size.cwiseQuotient(bed_size);
-            const double max_ratio = std::max(ratio(0), ratio(1));
+            const double max_ratio = open_y ? ratio(0) : std::max(ratio(0), ratio(1));
             if (max_ratio > 10000) {
                 MessageDialog dlg(q, _L("Your object appears to be too large, do you want to scale it down to fit the print bed automatically?"), _L("Object too large"),
                                   wxICON_QUESTION | wxYES);
