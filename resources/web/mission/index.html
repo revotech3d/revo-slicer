@@ -261,7 +261,7 @@ function render() {
   if (["un", "as", "ok", "ar"].includes(VIEW)) v.innerHTML = ordersView(VIEW);
   else if (VIEW === "wy") v.innerHTML = printsView();
   else if (VIEW === "pr") v.innerHTML = printersView();
-  else if (VIEW === "st") v.innerHTML = stationView();
+  else if (VIEW === "st") v.innerHTML = stationView() + backupView();
   else v.innerHTML = clientsView();
 }
 function ordersView(s) {
@@ -316,6 +316,15 @@ function clientsView() {
   return `<table><tr><th>Client</th><th>E-mail</th><th>Phone</th><th>Tax ID</th><th>Open orders</th></tr>` + D.klienci.map(k =>
     `<tr class="cl" onclick="editClient('${k.id}')"><td>${esc(k.nazwa)}</td><td>${esc(k.email)}</td><td>${esc(k.tel)}</td><td class="mono">${esc(k.nip)}</td>
      <td class="mono">${D.zlecenia.filter(z => z.klient_id === k.id && ["un", "as"].includes(stage(z))).length}</td></tr>`).join("") + "</table>";
+}
+
+// ---------- copies of the orders: a file of your choice (nothing is sent anywhere) ----------
+function backupView() {
+  const client = NET.role === "client";
+  return `<div class="win"><div class="wt">Copies of the orders</div>
+    <div class="dim" style="font-size:12px">A copy is made on this computer every day and kept for 30 days. Save one to a USB stick, a NAS or a cloud folder of your choice – nothing is sent anywhere else.</div>
+    <div class="acts"><button class="b" onclick="send('backup_export')">Save a copy to a file…</button>
+      ${client ? "" : `<button class="b x" onclick="send('backup_import')">Restore from a copy…</button>`}</div></div>`;
 }
 
 // ---------- station: sharing on the local network, other stations, profiles ----------

@@ -4,6 +4,8 @@
 #include "GUI_App.hpp"
 #include "I18N.hpp"
 #include "MainFrame.hpp"
+#include "MsgDialog.hpp"
+#include "format.hpp"
 #include "RevoKreator.hpp"
 #include "WebViewDialog.hpp"
 #include "Plater.hpp"
@@ -20,6 +22,7 @@
 #include <boost/log/trivial.hpp>
 #include <boost/nowide/fstream.hpp>
 #include <nlohmann/json.hpp>
+#include <wx/filedlg.h>
 
 #include <algorithm>
 #include <atomic>
@@ -140,6 +143,19 @@ bool write_store(const nlohmann::json& data)
 }
 
 // The incoming copy merged into the stored one (newer changes win, see RevoNet::merge_store). Any thread.
+// Restore from a file: the file's orders replace the store as a whole (no merge). The store being replaced is kept first.
+std::pair<nlohmann::json, long long> replace_store(const nlohmann::json& incoming)
+{
+    std::lock_guard<std::mutex> lock(g_store_mx);
+    try {
+        if (fs::exists(store_file()))
+            fs::copy_file(store_file(), store_dir() / ("before-restore-" + into_u8(wxDateTime::Now().Format("%Y-%m-%d-%H%M%S")) + ".json"),
+                          fs::copy_options::overwrite_existing);
+    } catch (...) {}
+    write_store(incoming);
+    return {incoming, ++g_rev};
+}
+
 std::pair<nlohmann::json, long long> save_merged(const nlohmann::json& incoming)
 {
     std::lock_guard<std::mutex> lock(g_store_mx);
@@ -792,6 +808,57 @@ private:
             net_changed();
         } else if (cmd == "prof_sync")
             sync_profiles();
+        else if (cmd == "backup_export")
+            backup_export();
+        else if (cmd == "backup_import")
+            backup_import();
+    }
+
+    // A copy of the orders to a file the user picks (a USB stick, a NAS, a cloud folder). Nothing leaves the computer otherwise.
+    void backup_export()
+    {
+        nlohmann::json store;
+        {
+            std::lock_guard<std::mutex> lock(g_store_mx);
+            store = client() ? read_json(cache_file()).value("store", nlohmann::json::object()) : read_json(store_file());
+        }
+        if (!store.is_object() || !store.contains("zlecenia"))
+            return result(false, "There are no orders to save yet");
+        wxFileDialog dlg(this, _L("Save a copy of the orders"), wxEmptyString, "revo-mission-" + today_iso() + ".json",
+                         "JSON (*.json)|*.json", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+        if (dlg.ShowModal() != wxID_OK)
+            return;
+        const fs::path file = into_path(dlg.GetPath());
+        const bool ok = write_json(file, store);
+        result(ok, ok ? "Copy saved: " + into_u8(dlg.GetFilename()) : "Could not write the file");
+    }
+
+    // Restores the orders from a copy. Replaces what this computer has, so it asks twice; the replaced orders are kept
+    // as before-restore-<time>.json next to the daily copies.
+    void backup_import()
+    {
+        if (client())
+            return result(false, "Disconnect from the main station first – the orders are kept there");
+        if (g_demo)
+            return result(false, "Not available in presentation mode");
+        wxFileDialog dlg(this, _L("Restore the orders from a copy"), into_u8(store_dir().string()), wxEmptyString,
+                         "JSON (*.json)|*.json", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+        if (dlg.ShowModal() != wxID_OK)
+            return;
+        const nlohmann::json data = read_json(into_path(dlg.GetPath()));
+        if (!data.is_object() || !data.contains("zlecenia") || !data["zlecenia"].is_array())
+            return result(false, "This file is not a copy of [r]evo Mission orders");
+        const size_t n = data["zlecenia"].size();
+        if (MessageDialog(this, format_wxstr(_L_PLURAL("Replace all orders on this computer with the copy (%1% order)?",
+                                                       "Replace all orders on this computer with the copy (%1% orders)?", n), n),
+                          _L("Restore orders"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING).ShowModal() != wxID_YES)
+            return;
+        if (MessageDialog(this, _L("Are you sure? The current orders are kept as a separate file, but they disappear from the list."),
+                          _L("Restore orders"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING).ShowModal() != wxID_YES)
+            return;
+        auto [store, rev] = replace_store(data);
+        deliver(store, rev);
+        result(true, "Orders restored from " + into_u8(dlg.GetFilename()));
     }
 
     // Finished prints from every added printer that answers; offline printers are asked again later.
