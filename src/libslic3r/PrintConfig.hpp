@@ -2033,6 +2033,7 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionBool,                           flat_belt_endless))
     ((ConfigOptionInt,                            flat_belt_endless_count))
     ((ConfigOptionFloat,                          flat_belt_cloth_overlap))
+    ((ConfigOptionFloat,                          flat_belt_cloth_step))
     ((ConfigOptionInt,                            flat_belt_copies))
     ((ConfigOptionEnum<FlatBeltEject>,            flat_belt_eject))
     ((ConfigOptionInt,                            flat_belt_eject_time))

@@ -3494,6 +3494,7 @@ void TabPrint::build()
         optgroup->append_single_option_line("flat_belt_endless");
         optgroup->append_single_option_line("flat_belt_endless_count");
         optgroup->append_single_option_line("flat_belt_cloth_overlap");
+        optgroup->append_single_option_line("flat_belt_cloth_step");
         optgroup->append_single_option_line("flat_belt_eject");
         optgroup->append_single_option_line("flat_belt_eject_time");
         optgroup->append_single_option_line("flat_belt_eject_bed_temp");
@@ -3634,6 +3635,7 @@ void TabPrint::toggle_options()
         const auto *mode  = m_config->option<ConfigOptionEnum<FlatBeltMode>>("flat_belt_mode");
         const bool  cloth = on && mode != nullptr && mode->value == FlatBeltMode::Cloth;
         toggle_line("flat_belt_cloth_overlap", cloth);
+        toggle_line("flat_belt_cloth_step", cloth);
         if (cloth)
             for (const char *key : {"flat_belt_seam", "flat_belt_step_length", "flat_belt_slope_angle", "flat_belt_endless"})
                 toggle_line(key, false);

@@ -93,9 +93,10 @@ LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t l
     plan.steps   = true;
     plan.cell    = cell;
     plan.overlap = std::max(0., config.flat_belt_cloth_overlap.value);
-    // Half a cell per layer staggers the joints of neighbouring layers; never shorter than two lines, and
+    // A wide lap joint: one infill cell per layer (at least 5 mm) unless set, never shorter than two lines and
     // always longer than the overlap, so a segment's lines never reach under a higher layer of the previous one.
-    plan.step    = std::max({cell > 0. ? 0.5 * cell : 0., 2. * line_width, plan.overlap + line_width});
+    const double step = config.flat_belt_cloth_step.value > 0. ? config.flat_belt_cloth_step.value : std::max(cell, 5.);
+    plan.step    = std::max({step, 2. * line_width, plan.overlap + line_width});
     plan.seam    = double(layer_count) * plan.step + plan.overlap;
     double advance = window - plan.seam;
     if (const double segment = config.flat_belt_segment_length.value; segment > 0.)

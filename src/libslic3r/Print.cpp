@@ -527,6 +527,7 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
             || opt_key == "flat_belt_endless"
             || opt_key == "flat_belt_endless_count"
             || opt_key == "flat_belt_cloth_overlap"
+            || opt_key == "flat_belt_cloth_step"
             || opt_key == "flat_belt_copies"
             || opt_key == "flat_belt_advance_gcode"
             || opt_key == "flat_belt_eject"

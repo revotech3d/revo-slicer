@@ -72,8 +72,8 @@ LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, siz
 
 // Endless cloth: a flat mat or mesh repeated as one continuous strip. The layers are not cut, so no walls
 // close the seam: the replay clips the paths at the boundary and every segment's lines run on into the
-// previous one by flat_belt_cloth_overlap. The boundary still recedes by a short step per layer (a lap
-// joint, and the nozzle never meets a higher layer of the finished segment); the toolhead body passes over
+// previous one by flat_belt_cloth_overlap. The boundary still recedes by flat_belt_cloth_step per layer (a lap
+// joint, one infill cell when Auto, and the nozzle never meets a higher layer of the finished segment); the toolhead body passes over
 // the part, which must be lower than flat_belt_head_clearance_z. The belt advances by whole infill cells
 // (cell, the period of the sparse infill along Y), so the repeated segment continues the pattern line for
 // line. line_width: the sparse infill extrusion width, mm. part_length: the model's length along Y; the segment

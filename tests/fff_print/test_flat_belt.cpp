@@ -658,3 +658,20 @@ TEST_CASE("Endless cloth repeats a mat shorter than the bed", "[FlatBelt]")
     REQUIRE(at != std::string::npos);
     CHECK(std::atof(info.c_str() + at + 8) < SHORT / 2.);
 }
+
+TEST_CASE("Endless cloth steps one infill cell per layer, at least 5 mm, unless set", "[FlatBelt]")
+{
+    DynamicPrintConfig config = belt_config("cloth", false);
+    config.set_deserialize_strict({ { "flat_belt_head_clearance_z", 2.5 } });
+    PrintConfig pc;
+    pc.apply(config, true);
+    // Auto: a 6.7 mm cell gives a 6.7 mm step, a 3 mm cell the 5 mm minimum
+    CHECK_THAT(FlatBelt::plan_cloth(pc, 1.6, 5, 6.7, 0.65).step, WithinAbs(6.7, 1e-9));
+    CHECK_THAT(FlatBelt::plan_cloth(pc, 1.6, 5, 3., 0.65).step, WithinAbs(5., 1e-9));
+    // set by hand; the seam is one step per layer plus the overlap
+    config.set_deserialize_strict({ { "flat_belt_cloth_step", 12 }, { "flat_belt_cloth_overlap", 0.3 } });
+    pc.apply(config, true);
+    const FlatBelt::LongPartsPlan plan = FlatBelt::plan_cloth(pc, 1.6, 5, 6.7, 0.65);
+    CHECK_THAT(plan.step, WithinAbs(12., 1e-9));
+    CHECK_THAT(plan.seam, WithinAbs(5 * 12. + 0.3, 1e-9));
+}

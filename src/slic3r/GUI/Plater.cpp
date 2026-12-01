@@ -3895,8 +3895,11 @@ Sidebar::Sidebar(Plater *parent)
                             return row;
                         };
                         // TRN Flight plan, Endless cloth: how far each new segment's lines run into the previous one
-                        if (cloth)
+                        if (cloth) {
                             r.push_back(num_row(_L("Overlap"), "flat_belt_cloth_overlap", {0.2, 0.3, 0.5}, {}, "mm"));
+                            // TRN Flight plan, Endless cloth: how much earlier each higher layer ends at the seam; Auto = one infill cell
+                            r.push_back(num_row(_L("Step"), "flat_belt_cloth_step", {0., 5., 10., 15.}, _L("Auto"), "mm"));
+                        }
                         if (!cloth && seam == FlatBeltSeam::VSteps) {
                             r.push_back(num_row(_L("Tooth width"), "flat_belt_tooth_width", {4., 6., 8., 10.}, {}, "mm"));
                             r.push_back(num_row(_L("Tooth depth"), "flat_belt_tooth_depth", {5., 7., 9., 12.}, {}, "mm"));
