@@ -438,6 +438,7 @@ static t_config_enum_values s_keys_map_FlatBeltMode {
     { "sequential", int(FlatBeltMode::Sequential) },
     { "long_parts", int(FlatBeltMode::LongParts) },
     { "plates",     int(FlatBeltMode::Plates) },
+    { "cloth",      int(FlatBeltMode::Cloth) },
 };
 CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(FlatBeltMode)
 
@@ -7746,10 +7747,12 @@ void PrintConfigDef::init_fff_params()
                      "by the object depth plus the gap between objects.\n"
                      "Long parts: parts longer than the bed are printed in segments joined by a sloped seam.\n"
                      "Plates: the whole plate is printed by layer, the belt moves it off by its depth plus the gap "
-                     "and the plate is printed again.");
+                     "and the plate is printed again.\n"
+                     "Endless cloth: a flat mat, mesh or strip printed as one continuous piece until stopped. The seams "
+                     "have no walls and the belt advances by whole cells of the infill, so the pattern runs on unbroken.");
     def->enum_keys_map = &ConfigOptionEnum<FlatBeltMode>::get_enum_values();
-    def->enum_values  = {"fixed_bed", "sequential", "long_parts", "plates"};
-    def->enum_labels  = {L("Fixed bed"), L("Sequential"), L("Long parts"), L("Plates")};
+    def->enum_values  = {"fixed_bed", "sequential", "long_parts", "plates", "cloth"};
+    def->enum_labels  = {L("Fixed bed"), L("Sequential"), L("Long parts"), L("Plates"), L("Endless cloth")};
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionEnum<FlatBeltMode>(FlatBeltMode::FixedBed));
 
@@ -7868,6 +7871,17 @@ void PrintConfigDef::init_fff_params()
                      "configuration; SDCARD_LOOP_DESIST ends the print after the current segment.");
     def->mode = comSimple;
     def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("flat_belt_cloth_overlap", coFloat);
+    def->label = L("Seam overlap");
+    def->category = L("Others");
+    def->tooltip = L("Endless cloth Belt mode. How far the lines of each new segment run into the previous one, so the "
+                     "seam is welded and not just touching.");
+    def->sidetext = L("mm");
+    def->min = 0;
+    def->max = 2;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(0.3));
 
     def = this->add("flat_belt_endless_count", coInt);
     def->label = L("Endless repeats");

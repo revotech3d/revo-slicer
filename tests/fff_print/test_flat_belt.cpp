@@ -512,3 +512,85 @@ TEST_CASE("Long parts names the length limit of one object", "[FlatBelt]")
     const StringObjectException err = print.validate();
     CHECK(err.string.find("at most 4.2 m") != std::string::npos);
 }
+
+TEST_CASE("The infill cell along Y follows the line spacing and the angle of straight-line patterns", "[FlatBelt]")
+{
+    // Grid at 20 %: two directions at 10 % each, so the lines of one direction are spacing / 0.1 apart
+    const double spacing = 0.5;
+    CHECK_THAT(FlatBelt::infill_cell_y(int(ipGrid), 20., 1, spacing, 0., false), WithinAbs(spacing / 0.1, 1e-9));
+    CHECK_THAT(FlatBelt::infill_cell_y(int(ipGrid), 20., 1, spacing, 90., false), WithinAbs(spacing / 0.1, 1e-9));
+    CHECK_THAT(FlatBelt::infill_cell_y(int(ipGrid), 20., 1, spacing, 45., false), WithinAbs(std::sqrt(2.) * spacing / 0.1, 1e-9));
+    // Rectilinear at 25 %: one direction per layer
+    CHECK_THAT(FlatBelt::infill_cell_y(int(ipRectilinear), 25., 1, spacing, 0., false), WithinAbs(spacing / 0.25, 1e-9));
+    // not periodic in a simple way: curved patterns, odd angles, a rotation template
+    CHECK(FlatBelt::infill_cell_y(int(ipGyroid), 20., 1, spacing, 0., false) == 0.);
+    CHECK(FlatBelt::infill_cell_y(int(ipGrid), 20., 1, spacing, 30., false) == 0.);
+    CHECK(FlatBelt::infill_cell_y(int(ipGrid), 20., 1, spacing, 0., true) == 0.);
+}
+
+TEST_CASE("Endless cloth refuses a part higher than the toolhead clears", "[FlatBelt]")
+{
+    DynamicPrintConfig config = belt_config("cloth", false);
+    config.set_deserialize_strict({ { "flat_belt_head_clearance_z", 2.5 } }); // 80 % of it: 2 mm
+    PrintConfig pc;
+    pc.apply(config, true);
+    CHECK_NOTHROW(FlatBelt::plan_cloth(pc, 1.6, 8, 5., 0.45));
+    CHECK_THROWS_AS(FlatBelt::plan_cloth(pc, 3., 15, 5., 0.45), SlicingError);
+}
+
+TEST_CASE("Endless cloth advances the belt by whole infill cells and loops like Endless", "[FlatBelt]")
+{
+    DynamicPrintConfig config = belt_config("cloth", false);
+    config.set_deserialize_strict({
+        { "flat_belt_head_clearance_z", 2.5 }, // the 2 mm part passes under the toolhead
+        { "sparse_infill_pattern", "grid" },
+        { "sparse_infill_density", "20%" },
+        { "infill_direction", 0 },
+        { "top_shell_layers", 0 },
+        { "bottom_shell_layers", 0 },
+        { "wall_loops", 1 },
+    });
+    Model model;
+    ModelObject *object = model.add_object();
+    object->name = "mat.stl";
+    object->add_volume(make_cube(60., LENGTH, HEIGHT));
+    object->add_instance();
+    object->center_around_origin();
+    object->instances.front()->set_offset(Vec3d(BED / 2., BED - MARGIN - LENGTH / 2., HEIGHT / 2.));
+    object->ensure_on_bed();
+    Print print;
+    print.auto_assign_extruders(object);
+    print.apply(model, config);
+    const StringObjectException err = print.validate();
+    INFO("validate: " << err.string);
+    REQUIRE(err.string.empty());
+    const std::string gcode = Test::gcode(print);
+
+    const double cell = FlatBelt::object_cell_y(*print.objects().front());
+    REQUIRE(cell > 0.);
+    std::string info;
+    std::istringstream in(gcode);
+    for (std::string line; std::getline(in, line);)
+        if (line.rfind("FLAT_BELT_INFO", 0) == 0)
+            info = line;
+    REQUIRE(info.find("MODE=endless") != std::string::npos);
+    CHECK(info.find("CLOTH=1") != std::string::npos);
+    const size_t at = info.find("ADVANCE=");
+    REQUIRE(at != std::string::npos);
+    const double advance = std::atof(info.c_str() + at + 8);
+    const double cells   = advance / cell;
+    CHECK_THAT(cells, WithinAbs(std::round(cells), 1e-3));
+    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_BEGIN COUNT=0") == 1);
+    CHECK(count_lines_starting(gcode, "FLAT_BELT_UNIT_DONE") == 2);
+}
+
+TEST_CASE("Endless cloth cuts the paths at the seam instead of closing it with walls", "[FlatBelt]")
+{
+    // Long parts cuts the layers along the seam, so every path ends inside a segment and none is clipped.
+    // Endless cloth leaves the layers whole: its lines cross the seam and the replay clips them there.
+    DynamicPrintConfig cloth = belt_config("cloth", false);
+    cloth.set_deserialize_strict({ { "flat_belt_head_clearance_z", 2.5 }, { "sparse_infill_pattern", "grid" },
+                                   { "sparse_infill_density", "20%" }, { "infill_direction", 0 } });
+    const std::string gcode = slice_long_bar(cloth);
+    CHECK(count_lines_starting(gcode, "; FLAT_BELT_CLIPPED_PATHS 0") == 0); // the replay cuts the paths at the seam
+}

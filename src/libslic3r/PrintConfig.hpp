@@ -345,6 +345,7 @@ enum class FlatBeltMode
     Sequential,    // objects printed one by one at the bed centre, belt advances between them
     LongParts,     // parts longer than the bed, printed in segments joined by a sloped seam
     Plates,        // the whole plate printed by layer, moved off by the belt and printed again
+    Cloth,         // Endless cloth: a flat mesh or mat printed as one continuous strip, no walls along the seams
     Count,
 };
 
@@ -2031,6 +2032,7 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionFloat,                          flat_belt_advance_speed))
     ((ConfigOptionBool,                           flat_belt_endless))
     ((ConfigOptionInt,                            flat_belt_endless_count))
+    ((ConfigOptionFloat,                          flat_belt_cloth_overlap))
     ((ConfigOptionInt,                            flat_belt_copies))
     ((ConfigOptionEnum<FlatBeltEject>,            flat_belt_eject))
     ((ConfigOptionInt,                            flat_belt_eject_time))

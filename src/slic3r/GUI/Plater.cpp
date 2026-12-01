@@ -3723,10 +3723,11 @@ Sidebar::Sidebar(Plater *parent)
                     };
                     const auto mode = mode_opt->value;
                     // TRN Flat belt modes in the flight plan
-                    const wxString ml[] = {_L("Fixed bed"), _L("Sequential"), _L("Long parts"), _L("Plates")};
+                    const wxString ml[] = {_L("Fixed bed"), _L("Sequential"), _L("Long parts"), _L("Plates"), _L("Endless cloth")};
                     Row b{_L("Belt"), ml[int(mode)]};
                     // shown in the order of the New mission screen
-                    for (FlatBeltMode v : {FlatBeltMode::FixedBed, FlatBeltMode::Sequential, FlatBeltMode::Plates, FlatBeltMode::LongParts}) {
+                    for (FlatBeltMode v : {FlatBeltMode::FixedBed, FlatBeltMode::Sequential, FlatBeltMode::Plates, FlatBeltMode::LongParts,
+                                           FlatBeltMode::Cloth}) {
                         if (v == mode) b.current = int(b.labels.size());
                         b.labels.push_back(ml[int(v)]);
                         b.apply.push_back([v](DynamicPrintConfig& cfg) {
@@ -3819,13 +3820,16 @@ Sidebar::Sidebar(Plater *parent)
                                 cfg.set_key_value("flat_belt_copies", new ConfigOptionInt(int(v)));
                         });
                         r.push_back(std::move(n));
-                    } else if (mode == FlatBeltMode::LongParts) {
+                    } else if (mode == FlatBeltMode::LongParts || mode == FlatBeltMode::Cloth) {
+                        // Endless cloth: always endless, no seam to choose (FlatBelt::plan_cloth), the seam overlap instead
+                        const bool   cloth = mode == FlatBeltMode::Cloth;
                         const auto   seam = seam_opt->value;
                         const double step = c.opt_float("flat_belt_step_length");
                         const wxString value = seam == FlatBeltSeam::Steps ? wxString::Format(_L("Steps %g mm"), step) :
                                                seam == FlatBeltSeam::VSteps ? wxString::Format(_L("V-steps %g mm"), step) :
                                                seam == FlatBeltSeam::Slope ? _L("Slope") : _L("Auto");
                         Row m{_L("Seam"), value};
+                        if (!cloth) {
                         auto set_seam = [](DynamicPrintConfig& cfg, FlatBeltSeam s) {
                             cfg.set_key_value("flat_belt_seam", new ConfigOptionEnum<FlatBeltSeam>(s));
                         };
@@ -3855,15 +3859,17 @@ Sidebar::Sidebar(Plater *parent)
                             }
                         });
                         r.push_back(std::move(m));
+                        }
 
-                        const bool endless = c.opt_bool("flat_belt_endless");
+                        const bool endless = cloth || c.opt_bool("flat_belt_endless");
                         // TRN Flight plan, flat belt Long parts: print the model as it is, or repeat it until stopped
                         Row len{_L("Length"), endless ? _L("Endless") : _L("Model")};
                         len.current = endless ? 1 : 0;
                         len.labels  = {_L("Model"), _L("Endless")};
                         for (bool v : {false, true})
                             len.apply.push_back([v](DynamicPrintConfig& cfg) { cfg.set_key_value("flat_belt_endless", new ConfigOptionBool(v)); });
-                        r.push_back(std::move(len));
+                        if (!cloth)
+                            r.push_back(std::move(len));
 
                         // Number choices plus Custom for one setting; zero_label names the value 0 ("Max", "Auto").
                         auto num_row = [&c](const wxString& key, const std::string& opt, const std::vector<double>& values,
@@ -3887,13 +3893,16 @@ Sidebar::Sidebar(Plater *parent)
                             row.printer = src != nullptr;
                             return row;
                         };
-                        if (seam == FlatBeltSeam::VSteps) {
+                        // TRN Flight plan, Endless cloth: how far each new segment's lines run into the previous one
+                        if (cloth)
+                            r.push_back(num_row(_L("Overlap"), "flat_belt_cloth_overlap", {0.2, 0.3, 0.5}, {}, "mm"));
+                        if (!cloth && seam == FlatBeltSeam::VSteps) {
                             r.push_back(num_row(_L("Tooth width"), "flat_belt_tooth_width", {4., 6., 8., 10.}, {}, "mm"));
                             r.push_back(num_row(_L("Tooth depth"), "flat_belt_tooth_depth", {5., 7., 9., 12.}, {}, "mm"));
                             // TRN Flight plan, V-steps: how far the teeth move sideways on each layer, as a part of a tooth
                             r.push_back(num_row(_L("Tooth shift"), "flat_belt_tooth_shift", {0., 0.25, 0.33, 0.5}, {}, {}));
                         }
-                        if (seam == FlatBeltSeam::Slope)
+                        if (!cloth && seam == FlatBeltSeam::Slope)
                             r.push_back(num_row(_L("Slope angle"), "flat_belt_slope_angle", {0., 15., 20., 30.}, _L("Auto"),
                                                 wxString::FromUTF8("\xC2\xB0")));
                         // TRN Flight plan, flat belt Long parts: how far the belt moves the part out between segments; Max = as far as the bed allows
@@ -3923,7 +3932,8 @@ Sidebar::Sidebar(Plater *parent)
                         r.push_back(num_row(_L("Lift"), "flat_belt_lift", {3., 5., 10.}, {}, "mm", &pc));
                         // TRN Flight plan, flat belt: toolhead clearance, p = nozzle tip below the toolhead, w = nozzle axis to the toolhead front
                         r.push_back(num_row(_L("Toolhead p"), "flat_belt_head_clearance_z", {}, {}, "mm", &pc));
-                        r.push_back(num_row(_L("Toolhead w"), "flat_belt_head_clearance_y", {}, {}, "mm", &pc));
+                        if (!cloth)
+                            r.push_back(num_row(_L("Toolhead w"), "flat_belt_head_clearance_y", {}, {}, "mm", &pc));
                     }
                 }
                 return r;

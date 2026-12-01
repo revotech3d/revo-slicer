@@ -59,6 +59,7 @@
 #include "IMEXHelpers.hpp"
 #include "IMEXZones.hpp"
 #include "Print.hpp"
+#include "FlatBelt.hpp"
 #include "BoundingBox.hpp"
 #include "Brim.hpp"
 #include "ClipperUtils.hpp"
@@ -525,6 +526,7 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
             || opt_key == "flat_belt_advance_speed"
             || opt_key == "flat_belt_endless"
             || opt_key == "flat_belt_endless_count"
+            || opt_key == "flat_belt_cloth_overlap"
             || opt_key == "flat_belt_copies"
             || opt_key == "flat_belt_advance_gcode"
             || opt_key == "flat_belt_eject"
@@ -2268,12 +2270,15 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
             warn(L("Sequential: the preview, print time and filament are for one piece. The printer repeats it, shows the pieces "
                    "done and the time left, and the number of pieces can be changed on the printer while printing."),
                  "flat_belt_copies");
-        if (this->flat_belt_mode() == FlatBeltMode::LongParts) {
+        const bool cloth = this->flat_belt_mode() == FlatBeltMode::Cloth;
+        if (this->flat_belt_mode() == FlatBeltMode::LongParts || cloth) {
             if (m_objects.size() != 1 || m_objects.front()->instances().size() != 1)
-                return {L("Long parts Belt mode prints a single object."), nullptr, "flat_belt_mode"};
+                return {cloth ? L("Endless cloth Belt mode prints a single object.") : L("Long parts Belt mode prints a single object."),
+                        nullptr, "flat_belt_mode"};
             // A part that fits on the bed needs no segments: say so and offer Fixed bed instead of
-            // failing later on the segment length.
-            {
+            // failing later on the segment length. Endless cloth repeats a middle piece, so the length check
+            // comes with the segments when the G-code is written.
+            if (!cloth) {
                 const PrintInstance &inst = m_objects.front()->instances().front();
                 const double length = inst.model_instance->get_object()->instance_bounding_box(*inst.model_instance).size().y();
                 const double depth  = BoundingBoxf(m_config.printable_area.values).size().y();
@@ -2305,7 +2310,15 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
                 return {L("Long parts Belt mode does not support a prime tower."), nullptr, "enable_prime_tower"};
             if (this->extruders().size() > 1)
                 return {L("Long parts Belt mode prints with a single filament."), nullptr, "flat_belt_mode"};
-            warn(m_config.flat_belt_endless.value ?
+            if (cloth) {
+                const PrintRegionConfig &rc = m_objects.front()->printing_region(0).config();
+                if (FlatBelt::infill_cell_y(int(rc.sparse_infill_pattern.value), rc.sparse_infill_density.value, rc.fill_multiline.value,
+                                            1., rc.infill_direction.value, !rc.sparse_infill_rotate_template.value.empty()) <= 0.)
+                    warn(L("Endless cloth: the infill pattern runs on across the seams only with Grid, Rectilinear or Zig zag lines at "
+                           "0 or 45 degrees, below 100 % density. With this infill the seams may show."),
+                         "sparse_infill_pattern");
+            }
+            warn(cloth || m_config.flat_belt_endless.value ?
                      L("Endless: the preview, print time and filament cover the first segment and one repeat. "
                        "The printer shows the belt length printed, and the target length can be changed on the printer while printing.") :
                      L("Long parts: the preview shows every segment on the bed at once; the print time and filament are for the whole part."),

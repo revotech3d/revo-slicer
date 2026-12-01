@@ -115,6 +115,8 @@ body, #RightBoard { background: #000 !important; }
 .PbBoard .MsFoot .PbBtn { background: #fff; color: #000; padding: 12px 28px; }
 /* [r]evo: four Belt mission types in one row */
 #MissionBoard .PbGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* five mission types: Endless cloth spans the row under the other four */
+#MissionBoard .PbMode[data-mode="4"] { grid-column: 1 / -1; }
 
 /* ---- [r]evo Mission: wybór ścieżki i pasek produkcji ---- */
 .MsnPath{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0 8px}

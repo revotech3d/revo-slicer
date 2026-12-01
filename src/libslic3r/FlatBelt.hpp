@@ -10,6 +10,7 @@ namespace Slic3r {
 
 class Layer;
 class PrintConfig;
+class PrintObject;
 
 // Revo flat belt, Long parts mode: a part longer than the bed is printed in segments.
 //
@@ -46,6 +47,9 @@ struct LongPartsPlan
     double advance   = 0.;    // belt advance between segments, mm
     double bed_y_min = 0.;    // front edge of the print zone, mm; the zone ends at the back margin of the bed
     double x_origin  = 0.;    // V-steps: X the teeth are measured from (the part's left edge), mm
+    bool   cloth     = false; // Endless cloth: no cut in the layers, so no walls along the seam
+    double overlap   = 0.;    // Endless cloth: the lines of a segment run this far into the previous one, mm
+    double cell      = 0.;    // Endless cloth: period of the infill along Y the advance is a multiple of, 0 = unknown
 };
 
 // Number of segments for a part of the given length along Y.
@@ -64,6 +68,25 @@ void cut_long_parts_layers(const LongPartsPlan &plan, const BoundingBoxf &part, 
 // Plans the seam and the belt advance for a part of the given height and layer count.
 // Throws a SlicingError when the seam does not fit the bed.
 LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, size_t layer_count);
+
+// Endless cloth: a flat mat or mesh repeated as one continuous strip. The layers are not cut, so no walls
+// close the seam: the replay clips the paths at the boundary and every segment's lines run on into the
+// previous one by flat_belt_cloth_overlap. The boundary still recedes by a short step per layer (a lap
+// joint, and the nozzle never meets a higher layer of the finished segment); the toolhead body passes over
+// the part, which must be lower than flat_belt_head_clearance_z. The belt advances by whole infill cells
+// (cell, the period of the sparse infill along Y), so the repeated segment continues the pattern line for
+// line. line_width: the sparse infill extrusion width, mm.
+LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t layer_count, double cell, double line_width);
+
+// Period along Y of a straight-line sparse infill: line spacing over density (Grid: two directions, half the
+// density each), times sqrt(2) when the lines run at 45 degrees. 0 when the pattern is not periodic in Y this
+// simple way (curved or triangular patterns, other angles, a rotation template).
+double infill_cell_y(int pattern, double density_percent, int multiline, double spacing, double angle_deg,
+                     bool rotation_template);
+
+// The sliced object's infill cell along Y (infill_cell_y with its first region and the sparse infill flow of a
+// middle layer) and the sparse infill line width, mm.
+double object_cell_y(const PrintObject &object, double *line_width = nullptr);
 
 // Turns the layers' G-code (relative E, no arcs) into the segmented print.
 // advance_gcode is the processed belt advance G-code. part: the part's extent in G-code coordinates, the same

@@ -3491,6 +3491,7 @@ void TabPrint::build()
         optgroup->append_single_option_line("flat_belt_advance_speed");
         optgroup->append_single_option_line("flat_belt_endless");
         optgroup->append_single_option_line("flat_belt_endless_count");
+        optgroup->append_single_option_line("flat_belt_cloth_overlap");
         optgroup->append_single_option_line("flat_belt_eject");
         optgroup->append_single_option_line("flat_belt_eject_time");
         optgroup->append_single_option_line("flat_belt_eject_bed_temp");
@@ -3627,9 +3628,16 @@ void TabPrint::toggle_options()
                                 "flat_belt_tooth_width", "flat_belt_tooth_depth", "flat_belt_tooth_shift", "flat_belt_slope_angle", "flat_belt_segment_length", "flat_belt_advance_speed", "flat_belt_endless", "flat_belt_endless_count", "flat_belt_copies",
                                 "flat_belt_eject", "flat_belt_eject_time", "flat_belt_eject_bed_temp"})
             toggle_line(key, on);
+        // Endless cloth: no seam to shape, only the overlap of the lines across it
+        const auto *mode  = m_config->option<ConfigOptionEnum<FlatBeltMode>>("flat_belt_mode");
+        const bool  cloth = on && mode != nullptr && mode->value == FlatBeltMode::Cloth;
+        toggle_line("flat_belt_cloth_overlap", cloth);
+        if (cloth)
+            for (const char *key : {"flat_belt_seam", "flat_belt_step_length", "flat_belt_slope_angle", "flat_belt_endless"})
+                toggle_line(key, false);
         // the teeth only shape the V-steps seam
         const auto *seam  = m_config->option<ConfigOptionEnum<FlatBeltSeam>>("flat_belt_seam");
-        const bool  teeth = on && seam != nullptr && seam->value == FlatBeltSeam::VSteps;
+        const bool  teeth = on && !cloth && seam != nullptr && seam->value == FlatBeltSeam::VSteps;
         for (const char *key : {"flat_belt_tooth_width", "flat_belt_tooth_depth", "flat_belt_tooth_shift"})
             toggle_line(key, teeth);
     }

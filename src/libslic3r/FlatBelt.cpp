@@ -5,6 +5,7 @@
 #include "Exception.hpp"
 #include "Layer.hpp"
 #include "I18N.hpp"
+#include "Print.hpp"
 #include "PrintConfig.hpp"
 #include "format.hpp"
 #include "libslic3r.h"
@@ -74,6 +75,74 @@ LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, siz
     // part starts at Y max and the belt carries it slowly to the front, staying on the warm bed longer.
     plan.bed_y_min += window - (plan.advance + plan.seam);
     return plan;
+}
+
+LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t layer_count, double cell, double line_width)
+{
+    LongPartsPlan plan;
+    const BoundingBoxf bed(config.printable_area.values);
+    plan.bed_y_min = bed.min.y() + BED_MARGIN;
+    const double window = bed.size().y() - 2. * BED_MARGIN;
+    const double clearance = CLEARANCE_SAFETY * config.flat_belt_head_clearance_z.value;
+    if (part_height > clearance)
+        throw SlicingError(format(_u8L("Too thick for Endless cloth: the part is %1% mm high and the toolhead clears %2% mm. "
+                                       "Use Long parts for thicker parts."),
+                                  std::round(part_height * 10.) / 10., std::round(clearance * 10.) / 10.));
+    plan.cloth   = true;
+    plan.steps   = true;
+    plan.cell    = cell;
+    plan.overlap = std::max(0., config.flat_belt_cloth_overlap.value);
+    // Half a cell per layer staggers the joints of neighbouring layers; never shorter than two lines, and
+    // always longer than the overlap, so a segment's lines never reach under a higher layer of the previous one.
+    plan.step    = std::max({cell > 0. ? 0.5 * cell : 0., 2. * line_width, plan.overlap + line_width});
+    plan.seam    = double(layer_count) * plan.step + plan.overlap;
+    double advance = window - plan.seam;
+    if (const double segment = config.flat_belt_segment_length.value; segment > 0.)
+        advance = std::min(advance, std::max(segment, 10.));
+    if (cell > 0.)
+        advance = std::floor(advance / cell + 1e-9) * cell;
+    if (advance < std::max(10., cell))
+        throw SlicingError(format(_u8L("Endless cloth: the infill cells (%1% mm) are too big for the bed. Use a denser infill."),
+                                  std::round(cell * 10.) / 10.));
+    plan.advance = advance;
+    plan.bed_y_min += window - (plan.advance + plan.seam);
+    return plan;
+}
+
+double infill_cell_y(int pattern, double density_percent, int multiline, double spacing, double angle_deg, bool rotation_template)
+{
+    const double density = density_percent / 100.;
+    if (density <= 0. || density >= 1. || spacing <= 0. || rotation_template)
+        return 0.;
+    double lines;
+    switch (InfillPattern(pattern)) {
+    case ipRectilinear:
+    case ipAlignedRectilinear:
+    case ipZigZag: lines = spacing / density; break;              // one direction per layer, turned 90 degrees every layer
+    case ipGrid:   lines = 2. * spacing * std::max(1, multiline) / density; break; // two directions, half the density each
+    default:       return 0.;
+    }
+    const double a = std::fmod(std::fabs(angle_deg), 90.);
+    if (std::fabs(a) < 1e-6 || std::fabs(a - 90.) < 1e-6)
+        return lines;                 // lines along X and along Y: the X ones repeat every line spacing
+    if (std::fabs(a - 45.) < 1e-6)
+        return lines * std::sqrt(2.); // diagonal lines cross the Y axis every spacing * sqrt(2)
+    return 0.;
+}
+
+double object_cell_y(const PrintObject &object, double *line_width)
+{
+    if (object.layers().empty() || object.num_printing_regions() == 0)
+        return 0.;
+    const Slic3r::Layer &layer = *object.layers()[object.layers().size() / 2];
+    if (layer.regions().empty())
+        return 0.;
+    const Flow                flow = layer.get_region(0)->flow(frInfill);
+    const PrintRegionConfig  &rc   = object.printing_region(0).config();
+    if (line_width)
+        *line_width = flow.width();
+    return infill_cell_y(int(rc.sparse_infill_pattern.value), rc.sparse_infill_density.value, rc.fill_multiline.value,
+                         flow.spacing(), rc.infill_direction.value, !rc.sparse_infill_rotate_template.value.empty());
 }
 
 namespace {
@@ -393,7 +462,7 @@ std::string segment_long_parts(const std::string   &layers_gcode,
     const double travel_v  = config.travel_speed.get_at(0);
     const double travel_f  = 60. * (std::isfinite(travel_v) && travel_v > 0. ? travel_v : 150.);
 
-    const bool endless = config.flat_belt_endless.value;
+    const bool endless = config.flat_belt_endless.value || plan.cloth;
     if (endless && n_seg < 3)
         throw SlicingError(format(_u8L("Endless printing repeats a middle segment of the part, so the model must be at least %1% mm long."),
                                   std::lround(2. * plan.advance + plan.seam + 1.)));
@@ -409,9 +478,11 @@ std::string segment_long_parts(const std::string   &layers_gcode,
         const int target = endless ? (config.flat_belt_endless_count.value > 0 ? 1 + config.flat_belt_endless_count.value : 0) : int(n_seg);
         char info[256];
         std::snprintf(info, sizeof(info),
-                      "FLAT_BELT_INFO MODE=%s TARGET=%d LOOP=%d FILE_UNITS=%d ADVANCE=%.3f START=%.1f UNIT=segment ENDLESS=%d SEGMENTS=%d\n",
+                      "FLAT_BELT_INFO MODE=%s TARGET=%d LOOP=%d FILE_UNITS=%d ADVANCE=%.3f START=%.1f UNIT=segment ENDLESS=%d SEGMENTS=%d%s\n",
                       endless ? "endless" : "long", target, endless ? 1 : 0, endless ? 2 : int(n_seg), plan.advance,
-                      plan.advance + plan.seam, endless ? 1 : 0, endless ? 0 : int(n_seg));
+                      plan.advance + plan.seam, endless ? 1 : 0, endless ? 0 : int(n_seg),
+                      // Endless cloth counts like Endless; CLOTH=1 only names it on the printer
+                      plan.cloth ? " CLOTH=1" : "");
         out << info;
     }
 
@@ -423,7 +494,8 @@ std::string segment_long_parts(const std::string   &layers_gcode,
         for (size_t li = 1; li < layers.size(); ++li) {
             const Layer &layer = layers[li];
             const bool   has_lo = k > 0, has_hi = k + 1 < n_seg;
-            const double lo = has_lo ? boundary(k, li - 1) : std::numeric_limits<double>::lowest();
+            // Endless cloth: the layers are not cut, so this segment's lines run on into the previous one to weld the seam
+            const double lo = has_lo ? boundary(k, li - 1) - (plan.cloth ? plan.overlap : 0.) : std::numeric_limits<double>::lowest();
             const double hi = has_hi ? boundary(k + 1, li - 1) : std::numeric_limits<double>::max();
             // V-steps: the boundary reaches back by up to one tooth depth from these
             const double reach = plan.vsteps ? plan.tooth_depth : 0.;

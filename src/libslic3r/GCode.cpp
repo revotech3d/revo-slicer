@@ -4886,8 +4886,8 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
             // Process all layers of all objects (non-sequential mode) with a parallel pipeline:
             // Generate G-code, run the filters (vase mode, cooling buffer), run the G-code analyser
             // and export G-code into file.
-            if (print.flat_belt_mode() == FlatBeltMode::LongParts && !print.objects().empty() &&
-                !print.objects().front()->layers().empty()) {
+            if ((print.flat_belt_mode() == FlatBeltMode::LongParts || print.flat_belt_mode() == FlatBeltMode::Cloth) &&
+                !print.objects().empty() && !print.objects().front()->layers().empty()) {
                 // Generate the whole part, then replay it segment by segment (FlatBelt.hpp).
                 const PrintObject &object = *print.objects().front();
                 const double height = object.layers().back()->print_z;
@@ -4895,7 +4895,13 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                 const BoundingBoxf part_obj = object.flat_belt_part_extents();
                 const Vec2d        shift    = unscale(object.instances().front().shift);
                 const BoundingBoxf part(part_obj.min + shift, part_obj.max + shift);
-                FlatBelt::LongPartsPlan plan = FlatBelt::plan_long_parts(print.config(), height, object.layers().size());
+                FlatBelt::LongPartsPlan plan;
+                if (print.flat_belt_mode() == FlatBeltMode::Cloth) {
+                    double line_width = 0.;
+                    const double cell = FlatBelt::object_cell_y(object, &line_width);
+                    plan = FlatBelt::plan_cloth(print.config(), height, object.layers().size(), cell, line_width);
+                } else
+                    plan = FlatBelt::plan_long_parts(print.config(), height, object.layers().size());
                 plan.x_origin = part.min.x();
                 std::string layers_gcode;
                 file.capture = &layers_gcode;

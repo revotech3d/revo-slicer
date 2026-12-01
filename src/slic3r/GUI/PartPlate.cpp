@@ -5290,10 +5290,11 @@ bool PartPlate::belt_open_y() const
 	const auto *infinite_y = printer.option<ConfigOptionBool>("belt_printer_infinite_y");
 	if (belt != nullptr && belt->value && infinite_y != nullptr && infinite_y->value)
 		return true;
-	// [r]evo flat belt: only Long parts prints past the bed along the belt.
+	// [r]evo flat belt: only Long parts and Endless cloth print past the bed along the belt.
 	const auto *flat = printer.option<ConfigOptionBool>("flat_belt");
 	const auto *mode = wxGetApp().preset_bundle->prints.get_edited_preset().config.option<ConfigOptionEnum<FlatBeltMode>>("flat_belt_mode");
-	return flat != nullptr && flat->value && mode != nullptr && mode->value == FlatBeltMode::LongParts;
+	return flat != nullptr && flat->value && mode != nullptr &&
+	       (mode->value == FlatBeltMode::LongParts || mode->value == FlatBeltMode::Cloth);
 }
 
 Pointfs PartPlate::get_print_volume_shape() const
