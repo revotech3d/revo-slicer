@@ -594,3 +594,36 @@ TEST_CASE("Endless cloth cuts the paths at the seam instead of closing it with w
     const std::string gcode = slice_long_bar(cloth);
     CHECK(count_lines_starting(gcode, "; FLAT_BELT_CLIPPED_PATHS 0") == 0); // the replay cuts the paths at the seam
 }
+
+TEST_CASE("Endless cloth switches an infill it cannot repeat seamlessly to one it can", "[FlatBelt]")
+{
+    DynamicPrintConfig config = belt_config("cloth", false);
+    config.set_deserialize_strict({ { "sparse_infill_pattern", "gyroid" }, { "infill_direction", 30 } });
+    CHECK(FlatBelt::fit_for_cloth(config));
+    CHECK(config.opt_enum<InfillPattern>("sparse_infill_pattern") == ipGrid);
+    CHECK_THAT(config.opt_float("infill_direction"), WithinAbs(0., 1e-9));
+    // Grid at 45 degrees already repeats: nothing to change
+    config.set_deserialize_strict({ { "infill_direction", 45 } });
+    CHECK_FALSE(FlatBelt::fit_for_cloth(config));
+    CHECK(FlatBelt::cloth_pattern(int(ipRectilinear)));
+    CHECK_FALSE(FlatBelt::cloth_pattern(int(ipHoneycomb)));
+}
+
+TEST_CASE("Endless cloth refuses an infill it cannot repeat seamlessly", "[FlatBelt]")
+{
+    DynamicPrintConfig config = belt_config("cloth", false);
+    config.set_deserialize_strict({ { "flat_belt_head_clearance_z", 2.5 }, { "sparse_infill_pattern", "gyroid" } });
+    Model model;
+    ModelObject *object = model.add_object();
+    object->name = "mat.stl";
+    object->add_volume(make_cube(60., LENGTH, HEIGHT));
+    object->add_instance();
+    object->center_around_origin();
+    object->instances.front()->set_offset(Vec3d(BED / 2., BED - MARGIN - LENGTH / 2., HEIGHT / 2.));
+    object->ensure_on_bed();
+    Print print;
+    print.auto_assign_extruders(object);
+    print.apply(model, config);
+    const StringObjectException err = print.validate();
+    CHECK(err.opt_key == "sparse_infill_pattern");
+}

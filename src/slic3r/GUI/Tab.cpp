@@ -5,6 +5,7 @@
 #include "PresetHints.hpp"
 #include "libslic3r/IMEXHelpers.hpp"
 #include "libslic3r/PresetBundle.hpp"
+#include "libslic3r/FlatBelt.hpp"
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/BeltTransform.hpp"
 #include "libslic3r/FilamentMixer.hpp"
@@ -33,6 +34,7 @@
 #include "slic3r/GUI/I18N.hpp"
 #include "libslic3r/Preset.hpp"
 #include <boost/log/trivial.hpp>
+#include <boost/filesystem.hpp>
 #include <wx/anybutton.h>
 #include <cstdint>
 #include <iterator>
@@ -3700,6 +3702,41 @@ void TabPrint::toggle_options()
                 opt.enum_values.push_back(def->enum_values[i]);
                 opt.enum_labels.push_back(def->enum_labels[i]);
                 cb->Append(_(def->enum_labels[i]));
+            }
+            cb->SetValue(n);
+        }
+    }
+
+    // Endless cloth (Belt): offer only the infill patterns the mode repeats seamlessly (FlatBelt::cloth_pattern).
+    // Same pattern as brim_type above: rewrite the field's own copy of the definition and the combobox together.
+    field = m_active_page->get_field("sparse_infill_pattern");
+    if (auto choice = dynamic_cast<Choice *>(field); choice && m_config->has("flat_belt_mode")) {
+        const auto *flat  = m_preset_bundle ? m_preset_bundle->printers.get_edited_preset().config.option<ConfigOptionBool>("flat_belt") : nullptr;
+        const auto *mode  = m_config->option<ConfigOptionEnum<FlatBeltMode>>("flat_belt_mode");
+        const bool  cloth = flat != nullptr && flat->value && mode != nullptr && mode->value == FlatBeltMode::Cloth;
+        auto       *def   = print_config_def.get("sparse_infill_pattern");
+        auto       &opt   = const_cast<ConfigOptionDef &>(field->m_opt);
+        auto       *cb    = dynamic_cast<ComboBox *>(choice->window);
+        const auto &keys  = ConfigOptionEnum<InfillPattern>::get_enum_values();
+        std::vector<size_t> offer;
+        for (size_t i = 0; i < def->enum_values.size(); ++ i)
+            if (auto it = keys.find(def->enum_values[i]); !cloth || (it != keys.end() && FlatBelt::cloth_pattern(it->second)))
+                offer.push_back(i);
+        if (cb != nullptr && offer.size() != opt.enum_values.size()) {
+            auto n = cb->GetValue();
+            opt.enum_values.clear();
+            opt.enum_labels.clear();
+            cb->Clear();
+            const boost::filesystem::path images = boost::filesystem::path(resources_dir()) / "images";
+            for (size_t i : offer) {
+                opt.enum_values.push_back(def->enum_values[i]);
+                opt.enum_labels.push_back(def->enum_labels[i]);
+                // the pattern icons, as Choice::set_values() shows them
+                const std::string icon = "param_" + def->enum_values[i];
+                if (boost::filesystem::exists(images / (icon + ".svg")))
+                    cb->Append(_(def->enum_labels[i]), ScalableBitmap(cb, icon, 24).bmp());
+                else
+                    cb->Append(_(def->enum_labels[i]));
             }
             cb->SetValue(n);
         }

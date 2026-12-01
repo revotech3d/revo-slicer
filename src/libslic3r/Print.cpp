@@ -2314,9 +2314,10 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
                 const PrintRegionConfig &rc = m_objects.front()->printing_region(0).config();
                 if (FlatBelt::infill_cell_y(int(rc.sparse_infill_pattern.value), rc.sparse_infill_density.value, rc.fill_multiline.value,
                                             1., rc.infill_direction.value, !rc.sparse_infill_rotate_template.value.empty()) <= 0.)
-                    warn(L("Endless cloth: the infill pattern runs on across the seams only with Grid, Rectilinear or Zig zag lines at "
-                           "0 or 45 degrees, below 100 % density. With this infill the seams may show."),
-                         "sparse_infill_pattern");
+                    // xgettext:no-c-format, no-boost-format
+                    return {L("Endless cloth prints Grid, Rectilinear or Zig zag infill at 0 or 45 degrees, below 100 % density, "
+                              "so the pattern runs on across the seams."),
+                            nullptr, "sparse_infill_pattern"};
             }
             warn(cloth || m_config.flat_belt_endless.value ?
                      L("Endless: the preview, print time and filament cover the first segment and one repeat. "

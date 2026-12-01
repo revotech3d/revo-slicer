@@ -180,6 +180,7 @@
 #include "libslic3r/SLA/ReprojectPointsOnMesh.hpp"
 #include "libslic3r/Polygon.hpp"
 #include "libslic3r/Print.hpp"
+#include "libslic3r/FlatBelt.hpp"
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/SLAPrint.hpp"
 #include "libslic3r/Utils.hpp"
@@ -22468,6 +22469,12 @@ void Plater::on_config_change(const DynamicPrintConfig &config)
         else if (opt_key == "flat_belt_mode" || opt_key == "flat_belt") {
             // Long parts opens the plate along Y: the objects' in/out state changes with it.
             p->config->set_key_value(opt_key, config.option(opt_key)->clone());
+            // Endless cloth repeats only straight-line infill seamlessly: switch an other pattern or angle to one it can.
+            if (const auto *m = config.option<ConfigOptionEnum<FlatBeltMode>>("flat_belt_mode"); m && m->value == FlatBeltMode::Cloth) {
+                DynamicPrintConfig probe = wxGetApp().preset_bundle->prints.get_edited_preset().config;
+                if (FlatBelt::fit_for_cloth(probe))
+                    wxGetApp().CallAfter([this] { this->apply_print_config([](DynamicPrintConfig &cfg) { FlatBelt::fit_for_cloth(cfg); }); });
+            }
             p->update_print_volume_state();
             get_current_canvas3D()->requires_check_outside_state();
             update_scheduled = true;

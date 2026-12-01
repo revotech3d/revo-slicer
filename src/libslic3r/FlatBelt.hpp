@@ -11,6 +11,7 @@ namespace Slic3r {
 class Layer;
 class PrintConfig;
 class PrintObject;
+class DynamicPrintConfig;
 
 // Revo flat belt, Long parts mode: a part longer than the bed is printed in segments.
 //
@@ -83,6 +84,13 @@ LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t l
 // simple way (curved or triangular patterns, other angles, a rotation template).
 double infill_cell_y(int pattern, double density_percent, int multiline, double spacing, double angle_deg,
                      bool rotation_template);
+
+// Endless cloth prints only the sparse infill patterns whose cell along Y infill_cell_y() knows.
+bool cloth_pattern(int pattern);
+
+// Makes a print config fit for Endless cloth: an infill the mode cannot repeat seamlessly becomes Grid, an
+// angle other than a multiple of 45 degrees becomes 0, a rotation template is cleared. True if it changed.
+bool fit_for_cloth(DynamicPrintConfig &config);
 
 // The sliced object's infill cell along Y (infill_cell_y with its first region and the sparse infill flow of a
 // middle layer) and the sparse infill line width, mm.

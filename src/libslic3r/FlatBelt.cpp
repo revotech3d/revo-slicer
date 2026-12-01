@@ -130,6 +130,38 @@ double infill_cell_y(int pattern, double density_percent, int multiline, double 
     return 0.;
 }
 
+bool cloth_pattern(int pattern)
+{
+    switch (InfillPattern(pattern)) {
+    case ipRectilinear:
+    case ipAlignedRectilinear:
+    case ipZigZag:
+    case ipGrid: return true;
+    default: return false;
+    }
+}
+
+bool fit_for_cloth(DynamicPrintConfig &config)
+{
+    bool changed = false;
+    if (const auto *p = config.option<ConfigOptionEnum<InfillPattern>>("sparse_infill_pattern"); p && !cloth_pattern(int(p->value))) {
+        config.set_key_value("sparse_infill_pattern", new ConfigOptionEnum<InfillPattern>(ipGrid));
+        changed = true;
+    }
+    if (const auto *a = config.option<ConfigOptionFloat>("infill_direction"); a) {
+        const double r = std::fmod(std::fabs(a->value), 45.);
+        if (r > 1e-6 && 45. - r > 1e-6) {
+            config.set_key_value("infill_direction", new ConfigOptionFloat(0.));
+            changed = true;
+        }
+    }
+    if (const auto *t = config.option<ConfigOptionString>("sparse_infill_rotate_template"); t && !t->value.empty()) {
+        config.set_key_value("sparse_infill_rotate_template", new ConfigOptionString(""));
+        changed = true;
+    }
+    return changed;
+}
+
 double object_cell_y(const PrintObject &object, double *line_width)
 {
     if (object.layers().empty() || object.num_printing_regions() == 0)
