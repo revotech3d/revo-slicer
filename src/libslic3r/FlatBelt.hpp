@@ -76,8 +76,10 @@ LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, siz
 // joint, and the nozzle never meets a higher layer of the finished segment); the toolhead body passes over
 // the part, which must be lower than flat_belt_head_clearance_z. The belt advances by whole infill cells
 // (cell, the period of the sparse infill along Y), so the repeated segment continues the pattern line for
-// line. line_width: the sparse infill extrusion width, mm.
-LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t layer_count, double cell, double line_width);
+// line. line_width: the sparse infill extrusion width, mm. part_length: the model's length along Y; the segment
+// shrinks so the model holds the first segment and one to repeat, so a short piece of the mat is enough.
+LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t layer_count, double cell, double line_width,
+                         double part_length = 0.);
 
 // Period along Y of a straight-line sparse infill: line spacing over density (Grid: two directions, half the
 // density each), times sqrt(2) when the lines run at 45 degrees. 0 when the pattern is not periodic in Y this

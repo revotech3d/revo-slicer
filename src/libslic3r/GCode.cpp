@@ -4899,7 +4899,7 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                 if (print.flat_belt_mode() == FlatBeltMode::Cloth) {
                     double line_width = 0.;
                     const double cell = FlatBelt::object_cell_y(object, &line_width);
-                    plan = FlatBelt::plan_cloth(print.config(), height, object.layers().size(), cell, line_width);
+                    plan = FlatBelt::plan_cloth(print.config(), height, object.layers().size(), cell, line_width, part.size().y());
                 } else
                     plan = FlatBelt::plan_long_parts(print.config(), height, object.layers().size());
                 plan.x_origin = part.min.x();

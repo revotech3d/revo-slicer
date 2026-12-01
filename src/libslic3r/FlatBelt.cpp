@@ -77,7 +77,8 @@ LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, siz
     return plan;
 }
 
-LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t layer_count, double cell, double line_width)
+LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t layer_count, double cell, double line_width,
+                         double part_length)
 {
     LongPartsPlan plan;
     const BoundingBoxf bed(config.printable_area.values);
@@ -99,11 +100,15 @@ LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t l
     double advance = window - plan.seam;
     if (const double segment = config.flat_belt_segment_length.value; segment > 0.)
         advance = std::min(advance, std::max(segment, 10.));
+    // Endless repeats the model's second segment: the model has to hold two segments and the seam (and a little
+    // more, so the second one does not reach its back end).
+    if (part_length > 0.)
+        advance = std::min(advance, 0.5 * (part_length - plan.seam - 1.));
     if (cell > 0.)
         advance = std::floor(advance / cell + 1e-9) * cell;
     if (advance < std::max(10., cell))
-        throw SlicingError(format(_u8L("Endless cloth: the infill cells (%1% mm) are too big for the bed. Use a denser infill."),
-                                  std::round(cell * 10.) / 10.));
+        throw SlicingError(format(_u8L("Endless cloth needs a longer model: at least %1% mm along the belt for this infill."),
+                                  std::ceil(2. * std::max(10., cell) + plan.seam + 1.)));
     plan.advance = advance;
     plan.bed_y_min += window - (plan.advance + plan.seam);
     return plan;

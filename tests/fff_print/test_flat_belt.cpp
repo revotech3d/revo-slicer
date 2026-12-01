@@ -627,3 +627,34 @@ TEST_CASE("Endless cloth refuses an infill it cannot repeat seamlessly", "[FlatB
     const StringObjectException err = print.validate();
     CHECK(err.opt_key == "sparse_infill_pattern");
 }
+
+TEST_CASE("Endless cloth repeats a mat shorter than the bed", "[FlatBelt]")
+{
+    // a 120 mm piece of mat: the segment shrinks so the piece holds the first segment and the one to repeat
+    DynamicPrintConfig config = belt_config("cloth", false);
+    config.set_deserialize_strict({ { "flat_belt_head_clearance_z", 2.5 }, { "sparse_infill_pattern", "grid" },
+                                    { "sparse_infill_density", "20%" }, { "infill_direction", 0 } });
+    constexpr double SHORT = 120.;
+    Model model;
+    ModelObject *object = model.add_object();
+    object->name = "mat.stl";
+    object->add_volume(make_cube(60., SHORT, HEIGHT));
+    object->add_instance();
+    object->center_around_origin();
+    object->instances.front()->set_offset(Vec3d(BED / 2., BED / 2., HEIGHT / 2.));
+    object->ensure_on_bed();
+    Print print;
+    print.auto_assign_extruders(object);
+    print.apply(model, config);
+    REQUIRE(print.validate().string.empty());
+    const std::string gcode = Test::gcode(print);
+    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_BEGIN COUNT=0") == 1);
+    std::string info;
+    std::istringstream in(gcode);
+    for (std::string line; std::getline(in, line);)
+        if (line.rfind("FLAT_BELT_INFO", 0) == 0)
+            info = line;
+    const size_t at = info.find("ADVANCE=");
+    REQUIRE(at != std::string::npos);
+    CHECK(std::atof(info.c_str() + at + 8) < SHORT / 2.);
+}
