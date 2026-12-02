@@ -41282,3 +41282,71 @@ msgstr ""
 "Ukáže ukázkové tiskárny Revon, zakázky, klienty a hotové tisky, např. na "
 "veletrh nebo školení. Tvé tiskárny a zakázky zůstanou nedotčené a po vypnutí"
 " se vrátí. Sdílení v místní síti je mezitím vypnuté."
+
+# AI Translated
+msgid "Adaptive nozzle temperature"
+msgstr "Adaptivní teplota trysky"
+
+# AI Translated
+msgid "Change the nozzle temperature while printing: raise it ahead of extrusions with a high volumetric flow and lower it on layers that print faster than the layer time for slowing down. The nozzle temperature above is the temperature at low flow. The first layer is not changed. Works best with a low-mass heater and MPC temperature control."
+msgstr "Mění teplotu trysky během tisku: zvyšuje ji před extruzí s velkým objemovým průtokem a snižuje ji na vrstvách, které se tisknou rychleji než čas vrstvy pro zpomalení. Teplota trysky výše je teplota při malém průtoku. První vrstva se nemění. Nejlépe funguje s topením o malé hmotnosti a řízením teploty MPC."
+
+# AI Translated
+msgid "Increase at maximum flow"
+msgstr "Zvýšení při maximálním průtoku"
+
+# AI Translated
+msgid "How much hotter the nozzle is when extruding at the maximum volumetric speed. Between no flow and the maximum volumetric speed the increase grows linearly."
+msgstr "O kolik je tryska teplejší při extruzi maximální objemovou rychlostí. Mezi nulovým průtokem a maximální objemovou rychlostí zvýšení roste lineárně."
+
+# AI Translated
+msgid "Decrease on short layers"
+msgstr "Snížení na krátkých vrstvách"
+
+# AI Translated
+msgid "How much cooler the nozzle is on a layer that prints in almost no time. Layers that take longer than the layer time for slowing down are not cooled."
+msgstr "O kolik je tryska chladnější na vrstvě, která se vytiskne téměř okamžitě. Vrstvy delší než čas vrstvy pro zpomalení se nechladí."
+
+# AI Translated
+msgid "Look-ahead time"
+msgstr "Čas předstihu"
+
+# AI Translated
+msgid "Each temperature change is the average of what the next seconds of extrusion need, so the heater starts before the flow changes. A longer time gives fewer, smoother changes."
+msgstr "Každá změna teploty je průměrem toho, co potřebují následující sekundy extruze, takže topení začne dřív, než se průtok změní. Delší čas dává méně častých a plynulejších změn."
+
+# AI Translated
+msgid "Zone nozzle temperature offset"
+msgstr "Posun teploty trysky v zóně"
+
+# AI Translated
+msgid "Change the nozzle temperature for the walls and infill of this region, e.g. in a modifier. A higher temperature bonds the layers of a reinforced zone better, and foams a lightweight filament more. The change starts ahead of the region so the nozzle reaches the temperature in time. The first layer is not changed."
+msgstr "Mění teplotu trysky pro stěny a výplň této oblasti, např. v modifikátoru. Vyšší teplota lépe spojí vrstvy zesílené zóny a víc napění lehký filament. Změna začne před oblastí, aby tryska teplotu včas dosáhla. První vrstva se nemění."
+
+# AI Translated
+msgid "Staggered walls"
+msgstr "Odsazené stěny"
+
+# AI Translated
+msgid "Print every second wall half a layer higher, so the walls interlock vertically like bricks and the part is stronger across the layers. The first layer is flat, the second extrudes more and the last one less to keep the top and bottom flat. Experimental: use the same height for all layers."
+msgstr "Tiskne každou druhou stěnu o půl vrstvy výš, takže stěny do sebe zapadají svisle jako cihly a díl je pevnější napříč vrstvami. První vrstva je rovná, druhá vytlačuje víc a poslední méně, aby spodek i vršek zůstaly rovné. Experimentální: použijte stejnou výšku pro všechny vrstvy."
+
+# AI Translated
+msgid "Enable adaptive nozzle temperature to use this setting."
+msgstr "Pro použití tohoto nastavení zapněte adaptivní teplotu trysky."
+
+# AI Translated
+msgid "Reinforced zone"
+msgstr "Zesílená zóna"
+
+# AI Translated
+msgid "Lightweight zone"
+msgstr "Lehká zóna"
+
+# AI Translated
+msgid "More walls, denser infill and a hotter nozzle in the zone"
+msgstr "Více stěn, hustší výplň a teplejší tryska v zóně"
+
+# AI Translated
+msgid "Sparse infill and a much hotter nozzle, which foams a lightweight filament"
+msgstr "Řídká výplň a mnohem teplejší tryska, která napění lehký filament"

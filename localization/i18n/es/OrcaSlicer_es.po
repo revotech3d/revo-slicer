@@ -40086,3 +40086,71 @@ msgstr ""
 " para una feria o una formación. Tus impresoras y pedidos no se tocan y "
 "vuelven al desactivarlo. Mientras tanto, el uso compartido en la red local "
 "está desactivado."
+
+# AI Translated
+msgid "Adaptive nozzle temperature"
+msgstr "Temperatura adaptativa de la boquilla"
+
+# AI Translated
+msgid "Change the nozzle temperature while printing: raise it ahead of extrusions with a high volumetric flow and lower it on layers that print faster than the layer time for slowing down. The nozzle temperature above is the temperature at low flow. The first layer is not changed. Works best with a low-mass heater and MPC temperature control."
+msgstr "Cambia la temperatura de la boquilla durante la impresión: la sube antes de las extrusiones con mucho caudal volumétrico y la baja en las capas que se imprimen más rápido que el tiempo de capa para ralentizar. La temperatura de boquilla de arriba es la de caudal bajo. La primera capa no cambia. Funciona mejor con un calentador de poca masa y control de temperatura MPC."
+
+# AI Translated
+msgid "Increase at maximum flow"
+msgstr "Aumento con caudal máximo"
+
+# AI Translated
+msgid "How much hotter the nozzle is when extruding at the maximum volumetric speed. Between no flow and the maximum volumetric speed the increase grows linearly."
+msgstr "Cuánto más caliente está la boquilla al extruir a la velocidad volumétrica máxima. Entre caudal nulo y la velocidad volumétrica máxima el aumento crece linealmente."
+
+# AI Translated
+msgid "Decrease on short layers"
+msgstr "Descenso en capas cortas"
+
+# AI Translated
+msgid "How much cooler the nozzle is on a layer that prints in almost no time. Layers that take longer than the layer time for slowing down are not cooled."
+msgstr "Cuánto más fría está la boquilla en una capa que se imprime casi al instante. Las capas que duran más que el tiempo de capa para ralentizar no se enfrían."
+
+# AI Translated
+msgid "Look-ahead time"
+msgstr "Tiempo de anticipación"
+
+# AI Translated
+msgid "Each temperature change is the average of what the next seconds of extrusion need, so the heater starts before the flow changes. A longer time gives fewer, smoother changes."
+msgstr "Cada cambio de temperatura es la media de lo que necesitan los próximos segundos de extrusión, así el calentador empieza antes de que cambie el caudal. Un tiempo más largo da cambios menos frecuentes y más suaves."
+
+# AI Translated
+msgid "Zone nozzle temperature offset"
+msgstr "Desfase de temperatura de boquilla de la zona"
+
+# AI Translated
+msgid "Change the nozzle temperature for the walls and infill of this region, e.g. in a modifier. A higher temperature bonds the layers of a reinforced zone better, and foams a lightweight filament more. The change starts ahead of the region so the nozzle reaches the temperature in time. The first layer is not changed."
+msgstr "Cambia la temperatura de la boquilla para las paredes y el relleno de esta región, p. ej. en un modificador. Una temperatura más alta une mejor las capas de una zona reforzada y espuma más un filamento ligero. El cambio empieza antes de la región para que la boquilla llegue a tiempo a la temperatura. La primera capa no cambia."
+
+# AI Translated
+msgid "Staggered walls"
+msgstr "Paredes escalonadas"
+
+# AI Translated
+msgid "Print every second wall half a layer higher, so the walls interlock vertically like bricks and the part is stronger across the layers. The first layer is flat, the second extrudes more and the last one less to keep the top and bottom flat. Experimental: use the same height for all layers."
+msgstr "Imprime una de cada dos paredes media capa más arriba, para que las paredes encajen en vertical como ladrillos y la pieza sea más resistente entre capas. La primera capa es plana, la segunda extruye más y la última menos, para que la base y la parte superior queden planas. Experimental: usa la misma altura en todas las capas."
+
+# AI Translated
+msgid "Enable adaptive nozzle temperature to use this setting."
+msgstr "Activa la temperatura adaptativa de la boquilla para usar este ajuste."
+
+# AI Translated
+msgid "Reinforced zone"
+msgstr "Zona reforzada"
+
+# AI Translated
+msgid "Lightweight zone"
+msgstr "Zona ligera"
+
+# AI Translated
+msgid "More walls, denser infill and a hotter nozzle in the zone"
+msgstr "Más paredes, relleno más denso y una boquilla más caliente en la zona"
+
+# AI Translated
+msgid "Sparse infill and a much hotter nozzle, which foams a lightweight filament"
+msgstr "Relleno escaso y una boquilla mucho más caliente, que espuma un filamento ligero"

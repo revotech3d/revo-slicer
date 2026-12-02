@@ -40588,3 +40588,71 @@ msgstr ""
 " eine Messe oder eine Schulung. Deine eigenen Drucker und Aufträge bleiben "
 "unberührt und kommen beim Ausschalten zurück. Die Freigabe im lokalen "
 "Netzwerk ist währenddessen aus."
+
+# AI Translated
+msgid "Adaptive nozzle temperature"
+msgstr "Adaptive Düsentemperatur"
+
+# AI Translated
+msgid "Change the nozzle temperature while printing: raise it ahead of extrusions with a high volumetric flow and lower it on layers that print faster than the layer time for slowing down. The nozzle temperature above is the temperature at low flow. The first layer is not changed. Works best with a low-mass heater and MPC temperature control."
+msgstr "Ändert die Düsentemperatur während des Drucks: erhöht sie vor Extrusionen mit hohem Volumenstrom und senkt sie bei Schichten, die schneller als die Schichtzeit für die Verlangsamung gedruckt werden. Die obige Düsentemperatur gilt bei geringem Durchfluss. Die erste Schicht bleibt unverändert. Funktioniert am besten mit einer Heizung geringer Masse und MPC-Temperaturregelung."
+
+# AI Translated
+msgid "Increase at maximum flow"
+msgstr "Erhöhung bei maximalem Durchfluss"
+
+# AI Translated
+msgid "How much hotter the nozzle is when extruding at the maximum volumetric speed. Between no flow and the maximum volumetric speed the increase grows linearly."
+msgstr "Um wie viel heißer die Düse beim Extrudieren mit der maximalen volumetrischen Geschwindigkeit ist. Zwischen keinem Durchfluss und der maximalen volumetrischen Geschwindigkeit steigt die Erhöhung linear."
+
+# AI Translated
+msgid "Decrease on short layers"
+msgstr "Absenkung bei kurzen Schichten"
+
+# AI Translated
+msgid "How much cooler the nozzle is on a layer that prints in almost no time. Layers that take longer than the layer time for slowing down are not cooled."
+msgstr "Um wie viel kühler die Düse bei einer Schicht ist, die fast sofort gedruckt wird. Schichten, die länger als die Schichtzeit für die Verlangsamung dauern, werden nicht abgekühlt."
+
+# AI Translated
+msgid "Look-ahead time"
+msgstr "Vorausschauzeit"
+
+# AI Translated
+msgid "Each temperature change is the average of what the next seconds of extrusion need, so the heater starts before the flow changes. A longer time gives fewer, smoother changes."
+msgstr "Jede Temperaturänderung ist der Mittelwert dessen, was die nächsten Sekunden der Extrusion brauchen, sodass die Heizung vor der Durchflussänderung reagiert. Eine längere Zeit ergibt seltenere, sanftere Änderungen."
+
+# AI Translated
+msgid "Zone nozzle temperature offset"
+msgstr "Düsentemperatur-Versatz der Zone"
+
+# AI Translated
+msgid "Change the nozzle temperature for the walls and infill of this region, e.g. in a modifier. A higher temperature bonds the layers of a reinforced zone better, and foams a lightweight filament more. The change starts ahead of the region so the nozzle reaches the temperature in time. The first layer is not changed."
+msgstr "Ändert die Düsentemperatur für die Wände und die Füllung dieses Bereichs, z. B. in einem Modifikator. Eine höhere Temperatur verbindet die Schichten einer verstärkten Zone besser und schäumt ein Leichtfilament stärker auf. Die Änderung beginnt vor dem Bereich, damit die Düse rechtzeitig die Temperatur erreicht. Die erste Schicht bleibt unverändert."
+
+# AI Translated
+msgid "Staggered walls"
+msgstr "Versetzte Wände"
+
+# AI Translated
+msgid "Print every second wall half a layer higher, so the walls interlock vertically like bricks and the part is stronger across the layers. The first layer is flat, the second extrudes more and the last one less to keep the top and bottom flat. Experimental: use the same height for all layers."
+msgstr "Druckt jede zweite Wand eine halbe Schicht höher, sodass sich die Wände vertikal wie Ziegel verzahnen und das Teil quer zu den Schichten fester ist. Die erste Schicht ist flach, die zweite extrudiert mehr und die letzte weniger, damit Boden und Oberseite flach bleiben. Experimentell: Verwenden Sie für alle Schichten dieselbe Höhe."
+
+# AI Translated
+msgid "Enable adaptive nozzle temperature to use this setting."
+msgstr "Aktivieren Sie die adaptive Düsentemperatur, um diese Einstellung zu verwenden."
+
+# AI Translated
+msgid "Reinforced zone"
+msgstr "Verstärkte Zone"
+
+# AI Translated
+msgid "Lightweight zone"
+msgstr "Leichte Zone"
+
+# AI Translated
+msgid "More walls, denser infill and a hotter nozzle in the zone"
+msgstr "Mehr Wände, dichtere Füllung und eine heißere Düse in der Zone"
+
+# AI Translated
+msgid "Sparse infill and a much hotter nozzle, which foams a lightweight filament"
+msgstr "Dünne Füllung und eine viel heißere Düse, die ein Leichtfilament aufschäumt"

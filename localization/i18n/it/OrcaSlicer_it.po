@@ -40841,3 +40841,71 @@ msgstr ""
 "fiera o una formazione. Le tue stampanti e i tuoi ordini restano intatti e "
 "tornano quando lo disattivi. Nel frattempo la condivisione nella rete locale"
 " è disattivata."
+
+# AI Translated
+msgid "Adaptive nozzle temperature"
+msgstr "Temperatura adattiva dell'ugello"
+
+# AI Translated
+msgid "Change the nozzle temperature while printing: raise it ahead of extrusions with a high volumetric flow and lower it on layers that print faster than the layer time for slowing down. The nozzle temperature above is the temperature at low flow. The first layer is not changed. Works best with a low-mass heater and MPC temperature control."
+msgstr "Cambia la temperatura dell'ugello durante la stampa: la alza prima delle estrusioni con alto flusso volumetrico e la abbassa sugli strati stampati più velocemente del tempo dello strato per il rallentamento. La temperatura dell'ugello sopra è quella a basso flusso. Il primo strato non cambia. Funziona meglio con un riscaldatore a bassa massa e il controllo della temperatura MPC."
+
+# AI Translated
+msgid "Increase at maximum flow"
+msgstr "Aumento al flusso massimo"
+
+# AI Translated
+msgid "How much hotter the nozzle is when extruding at the maximum volumetric speed. Between no flow and the maximum volumetric speed the increase grows linearly."
+msgstr "Di quanto l'ugello è più caldo estrudendo alla velocità volumetrica massima. Tra flusso nullo e velocità volumetrica massima l'aumento cresce linearmente."
+
+# AI Translated
+msgid "Decrease on short layers"
+msgstr "Riduzione sugli strati brevi"
+
+# AI Translated
+msgid "How much cooler the nozzle is on a layer that prints in almost no time. Layers that take longer than the layer time for slowing down are not cooled."
+msgstr "Di quanto l'ugello è più freddo su uno strato stampato quasi istantaneamente. Gli strati più lunghi del tempo dello strato per il rallentamento non vengono raffreddati."
+
+# AI Translated
+msgid "Look-ahead time"
+msgstr "Tempo di anticipo"
+
+# AI Translated
+msgid "Each temperature change is the average of what the next seconds of extrusion need, so the heater starts before the flow changes. A longer time gives fewer, smoother changes."
+msgstr "Ogni cambio di temperatura è la media di ciò che servono i prossimi secondi di estrusione, così il riscaldatore parte prima che il flusso cambi. Un tempo più lungo dà cambi più rari e più graduali."
+
+# AI Translated
+msgid "Zone nozzle temperature offset"
+msgstr "Scostamento temperatura ugello della zona"
+
+# AI Translated
+msgid "Change the nozzle temperature for the walls and infill of this region, e.g. in a modifier. A higher temperature bonds the layers of a reinforced zone better, and foams a lightweight filament more. The change starts ahead of the region so the nozzle reaches the temperature in time. The first layer is not changed."
+msgstr "Cambia la temperatura dell'ugello per pareti e riempimento di questa regione, ad es. in un modificatore. Una temperatura più alta lega meglio gli strati di una zona rinforzata e fa espandere di più un filamento alleggerito. Il cambio inizia prima della regione, così l'ugello raggiunge la temperatura in tempo. Il primo strato non cambia."
+
+# AI Translated
+msgid "Staggered walls"
+msgstr "Pareti sfalsate"
+
+# AI Translated
+msgid "Print every second wall half a layer higher, so the walls interlock vertically like bricks and the part is stronger across the layers. The first layer is flat, the second extrudes more and the last one less to keep the top and bottom flat. Experimental: use the same height for all layers."
+msgstr "Stampa una parete ogni due mezzo strato più in alto, così le pareti si incastrano in verticale come mattoni e il pezzo è più resistente tra gli strati. Il primo strato è piatto, il secondo estrude di più e l'ultimo di meno, per mantenere piatti fondo e sommità. Sperimentale: usa la stessa altezza per tutti gli strati."
+
+# AI Translated
+msgid "Enable adaptive nozzle temperature to use this setting."
+msgstr "Attiva la temperatura adattiva dell'ugello per usare questa impostazione."
+
+# AI Translated
+msgid "Reinforced zone"
+msgstr "Zona rinforzata"
+
+# AI Translated
+msgid "Lightweight zone"
+msgstr "Zona alleggerita"
+
+# AI Translated
+msgid "More walls, denser infill and a hotter nozzle in the zone"
+msgstr "Più pareti, riempimento più denso e un ugello più caldo nella zona"
+
+# AI Translated
+msgid "Sparse infill and a much hotter nozzle, which foams a lightweight filament"
+msgstr "Riempimento rado e un ugello molto più caldo, che fa espandere un filamento alleggerito"
