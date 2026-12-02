@@ -2466,8 +2466,9 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
                 copies += o->instances().size();
             if (copies > 1)
                 return {L("Non-planar layers work with a single object on the plate."), object, "nonplanar_layers"};
-            if (m_config.belt_printer.value || m_config.flat_belt.value)
-                return {L("Non-planar layers do not work on a belt printer."), object, "nonplanar_layers"};
+            // A flat belt standing still (Fixed bed) is an ordinary bed; the moving belt modes and the tilted belt are not.
+            if (m_config.belt_printer.value || (m_config.flat_belt.value && m_config.flat_belt_mode.value != FlatBeltMode::FixedBed))
+                return {L("Non-planar layers work on a belt printer only in the Fixed bed mode."), object, "nonplanar_layers"};
             if (m_config.spiral_mode.value)
                 return {L("Non-planar layers do not work in spiral (vase) mode."), object, "nonplanar_layers"};
             if (m_config.enable_arc_fitting.value != ArcFittingMode::Disabled)

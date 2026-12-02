@@ -28,7 +28,8 @@ The clearance angle comes from the toolhead geometry in the printer settings: `a
 `Print::validate()` refuses the combinations the map cannot express. Non-planar layers need:
 
 - a single object instance, because the G-code filter carries one map;
-- no belt printer, spiral vase or raft;
+- no tilted belt and no moving flat-belt mode (a flat belt in the Fixed bed mode is an ordinary bed);
+- no spiral vase or raft;
 - arc fitting off;
 - Z contouring off.
 
