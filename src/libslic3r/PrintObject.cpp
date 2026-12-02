@@ -19,6 +19,7 @@
 #include "MutablePolygon.hpp"
 #include "PerimeterGenerator.hpp"
 #include "PrintBase.hpp"
+#include "StaggeredPerimeters.hpp"
 #include "PrintConfig.hpp"
 #include "SLA/IndexedMesh.hpp"
 #include "Support/SupportMaterial.hpp"
@@ -620,6 +621,12 @@ void PrintObject::make_perimeters()
     );
     m_print->throw_if_canceled();
     BOOST_LOG_TRIVIAL(debug) << "Generating perimeters in parallel - end";
+
+    // Staggered (brick layer) walls, see StaggeredPerimeters.hpp.
+    for (size_t layer_idx = 0; layer_idx < m_layers.size(); ++layer_idx)
+        for (LayerRegion *layerm : m_layers[layer_idx]->regions())
+            if (layerm->region().config().staggered_perimeters.value)
+                apply_staggered_perimeters(layerm->perimeters, layer_idx, m_layers.size(), m_layers[layer_idx]->height);
 
     this->set_done(posPerimeters);
 }
@@ -1495,6 +1502,7 @@ bool PrintObject::invalidate_state_by_config_options(
             }
         } else if (
                opt_key == "wall_loops"
+            || opt_key == "staggered_perimeters"
             || opt_key == "alternate_extra_wall"
             || opt_key == "top_one_wall_type"
             || opt_key == "min_width_top_surface"

@@ -6008,6 +6008,15 @@ void PrintConfigDef::init_fff_params()
     def->max = 1000;
     def->set_default_value(new ConfigOptionInt(2));
     
+    def = this->add("staggered_perimeters", coBool);
+    def->label = L("Staggered walls");
+    def->category = L("Strength");
+    def->tooltip = L("Print every second wall half a layer higher, so the walls interlock vertically like bricks and the part "
+                     "is stronger across the layers. The first layer is flat, the second extrudes more and the last one less "
+                     "to keep the top and bottom flat. Experimental: use the same height for all layers.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("zone_nozzle_temperature_offset", coInt);
     def->label = L("Zone nozzle temperature offset");
     def->category = L("Strength");
