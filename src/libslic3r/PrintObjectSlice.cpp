@@ -1378,6 +1378,17 @@ std::shared_ptr<const NonPlanarField> PrintObject::build_nonplanar_field() const
     params.max_angle_deg = std::atan2(pc.flat_belt_head_clearance_z.value, pc.flat_belt_head_clearance_y.value) * 180. / PI;
     params.z_base        = m_layers[1]->print_z;
     params.layer_height  = layer_height;
+    // The curved layers stretch and squeeze, so they must stay inside the layer height limits of every nozzle the object uses.
+    std::vector<unsigned int> extruders = this->object_extruders();
+    if (extruders.empty())
+        extruders.push_back(0);
+    for (unsigned int extruder : extruders) {
+        const int nozzle = int(extruder) + 1;
+        const double lo = Slicing::min_layer_height_from_nozzle(m_print->full_print_config(), nozzle);
+        const double hi = Slicing::max_layer_height_from_nozzle(m_print->full_print_config(), nozzle);
+        params.min_thickness = std::max(params.min_thickness, lo);
+        params.max_thickness = params.max_thickness > 0. ? std::min(params.max_thickness, hi) : hi;
+    }
     std::vector<indexed_triangle_set> parts;
     for (const ModelVolume *mv : this->model_object()->volumes)
         if (mv->is_model_part()) {
@@ -1390,7 +1401,8 @@ std::shared_ptr<const NonPlanarField> PrintObject::build_nonplanar_field() const
     if (!field)
         throw Slic3r::SlicingError(error);
     BOOST_LOG_TRIVIAL(info) << "Non-planar layers: angle " << params.max_angle_deg << " deg, base " << params.z_base
-                            << " mm, flat top " << field->top() << " mm, layer thickness x" << field->k_min() << " .. x" << field->k_max();
+                            << " mm, flat top " << field->top() << " mm, curved layers " << layer_height * field->k_min() << " .. "
+                            << layer_height * field->k_max() << " mm (limits " << params.min_thickness << " .. " << params.max_thickness << " mm)";
     return field;
 }
 

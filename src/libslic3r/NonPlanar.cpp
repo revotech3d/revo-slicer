@@ -11,6 +11,7 @@
 
 #include "GCodeWriter.hpp"
 #include "I18N.hpp"
+#include "LocalesUtils.hpp"
 #include "format.hpp"
 #include "libslic3r.h"
 
@@ -173,8 +174,21 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
                        params.z_base);
         return nullptr;
     }
-    // Balance the thinnest and the thickest layers, snapped to whole layers above the base.
-    const double span = std::max(1., std::round(std::sqrt(g_min * g_max) / params.layer_height)) * params.layer_height;
+    // Every column gets the same number of curved layers, so a curved layer is (g - z_base) / count thick.
+    // Balance the thinnest and the thickest layers, then keep both inside the nozzle's layer height limits.
+    const double count_best = std::max(1., std::round(std::sqrt(g_min * g_max) / params.layer_height));
+    const double count_lo   = params.max_thickness > 0. ? std::ceil(g_max / params.max_thickness - EPSILON) : 1.;
+    const double count_hi   = params.min_thickness > 0. ? std::floor(g_min / params.min_thickness + EPSILON) : count_best;
+    if (count_lo > std::max(count_hi, 1.)) {
+        // TRN Non-planar layers. %1% and %2%: thinnest and thickest curved layer needed, %3% and %4%: the printer's layer height limits, all in mm.
+        error = format(_u8L("Non-planar layers: the top of this object changes height too much for the nozzle. "
+                            "The curved layers would have to be from %1% mm to %2% mm thick, but the printer allows layers from %3% mm to %4% mm "
+                            "(Printer settings > Extruder > Layer height limits). Use a larger nozzle, widen the limits or scale the object."),
+                       float_to_string_decimal_point(g_min / count_best, 3), float_to_string_decimal_point(g_max / count_best, 3),
+                       float_to_string_decimal_point(params.min_thickness, 3), float_to_string_decimal_point(params.max_thickness, 3));
+        return nullptr;
+    }
+    const double span = std::clamp(count_best, std::max(count_lo, 1.), std::max(count_hi, 1.)) * params.layer_height;
     field->m_top = params.z_base + span;
     field->m_k.resize(h.size());
     field->m_k_min = inf;

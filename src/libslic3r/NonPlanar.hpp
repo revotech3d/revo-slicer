@@ -29,6 +29,8 @@ struct NonPlanarParams
     double z_base        { 0.4 };  // top of the last flat layer
     double layer_height  { 0.2 };  // height of the flattened layers above z_base
     double cell          { 0.5 };  // resolution of the height field, mm
+    double min_thickness { 0. };   // thinnest curved layer the nozzle prints well, mm (0 = no limit)
+    double max_thickness { 0. };   // thickest curved layer the nozzle prints well, mm (0 = no limit)
 };
 
 class NonPlanarField

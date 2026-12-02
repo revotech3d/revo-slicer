@@ -106,6 +106,28 @@ TEST_CASE("An object whose top comes down to the flat base is refused", "[NonPla
     CHECK(!error.empty());
 }
 
+TEST_CASE("Curved layers stay inside the nozzle's layer height limits", "[NonPlanar]")
+{
+    // Top from 2.4 mm at the corners to 7.4 mm in the middle: curved layers 3.5x thicker in the middle than at the corners.
+    auto tall = [](double x, double y) { return 2.4 + 5. * (1. - (x * x + y * y) / 800.); };
+    NonPlanarParams params = test_params();
+    params.max_angle_deg   = 60.;
+    params.min_thickness   = 0.08;
+    params.max_thickness   = 0.3;
+    std::string error;
+    auto        field = NonPlanarField::build({dome_top(+tall)}, params, error);
+    REQUIRE(field);
+    CHECK(params.layer_height * field->k_min() >= params.min_thickness - 1e-6);
+    CHECK(params.layer_height * field->k_max() <= params.max_thickness + 1e-6);
+
+    SECTION("a range the limits can't cover is refused with a message") {
+        params.min_thickness = 0.15;
+        params.max_thickness = 0.25;
+        CHECK(!NonPlanarField::build({dome_top(+tall)}, params, error));
+        CHECK(error.find("Layer height limits") != std::string::npos);
+    }
+}
+
 TEST_CASE("The last layer follows the top of the object and the flat layers stay untouched", "[NonPlanar]")
 {
     auto           field = dome_field();

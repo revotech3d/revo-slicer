@@ -14,7 +14,7 @@ The whole slicing pipeline (walls, infill, supports, Arachne) works on flat laye
 - Flattening (mesh, before slicing): `z' = z_base + (z - z_base) / k` above `z_base`.
 - Curving (G-code, after export): `z = z_base + (z' - z_base) * k`, and the extrusion of each piece is multiplied by `k`.
 
-`z_base` is the top of the second layer, so the first layers lie flat on the bed. `top` is a whole number of layers above `z_base`, chosen to balance the thinnest and the thickest layers (`sqrt(min * max)` of `g - z_base`), so the last layer of the flattened mesh is exactly `g`. Where the model is steeper than `a`, its top sticks out above the flat top and is printed with ordinary stepped layers.
+`z_base` is the top of the second layer, so the first layers lie flat on the bed. `top` is a whole number of layers above `z_base`, chosen to balance the thinnest and the thickest layers (`sqrt(min * max)` of `g - z_base`), so the last layer of the flattened mesh is exactly `g`. A curved layer is `(g - z_base) / count` thick, so the count is then clamped so that the thinnest and the thickest curved layers stay within the layer height limits of every nozzle the object prints with (`min_layer_height` / `max_layer_height`, 75 % of the nozzle diameter when unset). When no count fits, slicing stops with an error that names the thicknesses needed and the limits. Where the model is steeper than `a`, its top sticks out above the flat top and is printed with ordinary stepped layers.
 
 The clearance angle comes from the toolhead geometry in the printer settings: `atan(flat_belt_head_clearance_z / flat_belt_head_clearance_y)`, the nozzle reach below the toolhead over the distance to its edge.
 
