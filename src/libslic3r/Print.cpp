@@ -2458,6 +2458,28 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
         }
     }
 
+    // Non-planar layers curve the G-code of one object around its own height field.
+    for (const PrintObject *object : m_objects)
+        if (object->config().nonplanar_layers.value) {
+            size_t copies = 0;
+            for (const PrintObject *o : m_objects)
+                copies += o->instances().size();
+            if (copies > 1)
+                return {L("Non-planar layers work with a single object on the plate."), object, "nonplanar_layers"};
+            if (m_config.belt_printer.value || m_config.flat_belt.value)
+                return {L("Non-planar layers do not work on a belt printer."), object, "nonplanar_layers"};
+            if (m_config.spiral_mode.value)
+                return {L("Non-planar layers do not work in spiral (vase) mode."), object, "nonplanar_layers"};
+            if (m_config.enable_arc_fitting.value != ArcFittingMode::Disabled)
+                return {L("Non-planar layers need arc fitting turned off."), object, "enable_arc_fitting"};
+            if (object->config().raft_layers.value > 0)
+                return {L("Non-planar layers do not work with a raft."), object, "raft_layers"};
+            for (const PrintRegion &region : object->all_regions())
+                if (region.config().zaa_enabled.value)
+                    return {L("Non-planar layers and Z contouring cannot be used together."), object, "zaa_enabled"};
+            break;
+        }
+
     // Cache of layer height profiles for checking:
     // 1) Whether all layers are synchronized if printing with wipe tower and / or unsynchronized supports.
     // 2) Whether layer height is constant for Organic supports.

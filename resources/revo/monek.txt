@@ -5,6 +5,7 @@ layer_height
 initial_layer_print_height
 seam_position
 ironing_type
+nonplanar_layers
 # Ściany i wypełnienie
 wall_loops
 top_shell_layers

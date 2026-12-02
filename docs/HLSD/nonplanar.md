@@ -1,0 +1,35 @@
+# Non-planar layers
+
+`nonplanar_layers` (per object) prints every layer above the first two as a curved surface, and the last one follows the top of the object. The top has no steps, and the layers run along the surface instead of cutting across it, which helps both the look and the strength of the top shell.
+
+The code is in `src/libslic3r/NonPlanar.{hpp,cpp}`.
+
+## Column map
+
+The whole slicing pipeline (walls, infill, supports, Arachne) works on flat layers. So instead of replacing it, the object is deformed before slicing and the G-code is deformed back afterwards. The map keeps X and Y and is linear in Z inside each column:
+
+- `h(x, y)` is the top of the object seen from above, rasterised from the up-facing triangles on a 0.5 mm grid.
+- `g(x, y) = min_q h(q) + tan(a) |p - q|` lowers `h` wherever it is steeper than the toolhead clearance angle `a`. `g <= h`, and the slope of `g` is at most `tan(a)`.
+- `k(x, y) = (g - z_base) / (top - z_base)` is the thickness ratio of the layers in that column.
+- Flattening (mesh, before slicing): `z' = z_base + (z - z_base) / k` above `z_base`.
+- Curving (G-code, after export): `z = z_base + (z' - z_base) * k`, and the extrusion of each piece is multiplied by `k`.
+
+`z_base` is the top of the second layer, so the first layers lie flat on the bed. `top` is a whole number of layers above `z_base`, chosen to balance the thinnest and the thickest layers (`sqrt(min * max)` of `g - z_base`), so the last layer of the flattened mesh is exactly `g`. Where the model is steeper than `a`, its top sticks out above the flat top and is printed with ordinary stepped layers.
+
+The clearance angle comes from the toolhead geometry in the printer settings: `atan(flat_belt_head_clearance_z / flat_belt_head_clearance_y)`, the nozzle reach below the toolhead over the distance to its edge.
+
+## Pipeline hooks
+
+- `PrintObject::build_nonplanar_field()` (in `PrintObjectSlice.cpp`) builds the map from the object's model parts in the slicing frame once the layers exist, and `slice_volume()` slices every volume through `NonPlanarField::flatten()`. Flattening first splits edges above `z_base` that are longer than 1 mm in XY. The split depends only on the edge, so both triangles of a shared edge split it the same way and the mesh stays watertight.
+- `GCode` runs `NonPlanarGCode::process_layer()` on each layer's G-code right after `process_layer()`, before the cooling buffer. G0/G1 moves above `z_base` are cut into pieces of at most 1 mm. Each piece gets the Z of the curved layer, with any lift added on top, so travels follow the layer instead of cutting through printed material. Arcs keep their XY and only get the curved Z.
+
+## Constraints
+
+`Print::validate()` refuses the combinations the map cannot express. Non-planar layers need:
+
+- a single object instance, because the G-code filter carries one map;
+- no belt printer, spiral vase or raft;
+- arc fitting off;
+- Z contouring off.
+
+`build_nonplanar_field()` requires a constant layer height above the first layer, and an object whose top stays at least two layers above `z_base` everywhere.

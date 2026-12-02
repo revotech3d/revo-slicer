@@ -1462,6 +1462,7 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionBool,               precise_z_height))
     ((ConfigOptionFloatsNullable,     default_junction_deviation))
 
+    ((ConfigOptionBool, nonplanar_layers))
     ((ConfigOptionBool, interlocking_beam))
     ((ConfigOptionFloat,interlocking_beam_width))
     ((ConfigOptionFloat,interlocking_orientation))

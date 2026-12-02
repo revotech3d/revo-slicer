@@ -30,6 +30,7 @@
 #include "MultiMaterialSegmentation.hpp"
 #include "BeltBrim.hpp"
 #include "BeltTransform.hpp"
+#include "NonPlanar.hpp"
 #include "ObjectID.hpp"
 #include "TriangleSelector.hpp"
 #include "libslic3r.h"
@@ -406,6 +407,9 @@ public:
     coord_t 				     height() const         { return m_size.z(); }
     // Revo flat belt, Long parts: extent of the sliced part (all layers) in its own XY frame, mm.
     BoundingBoxf                 flat_belt_part_extents() const;
+    // Non-planar layers: the column map the object was flattened with before slicing (nullptr when off).
+    const std::shared_ptr<const NonPlanarField>& nonplanar_field() const { return m_nonplanar_field; }
+    std::shared_ptr<const NonPlanarField> build_nonplanar_field() const;
     double                      max_z() const         { return m_max_z; }
     // Centering offset of the sliced mesh from the scaled and rotated mesh of the model.
     const Point& 			     center_offset() const  { return m_center_offset; }
@@ -725,6 +729,7 @@ private:
     bool                                    m_belt_brim_pending { false };
     // Belt printer: min_z of mesh after belt shear (before Z-shift), for z_offset calc.
     double                                  m_belt_min_z { 0.0 };
+    std::shared_ptr<const NonPlanarField>   m_nonplanar_field;
     // Belt printer: exact belt_floor_z_shift computed during posSlice from a
     // vertex-level scan of the post-transform mesh.  Cached separately from
     // m_slicing_params so that rebuilding m_slicing_params on a non-belt-affecting

@@ -30,6 +30,7 @@
 #include "FlatBelt.hpp"
 #include "Print.hpp"
 #include "BeltTransform.hpp"
+#include "NonPlanar.hpp"
 #include "BeltSliceStrategy.hpp"
 #include "Geometry.hpp"
 //BBS
@@ -111,7 +112,8 @@ static std::vector<ExPolygons> slice_volume(
     const ModelVolume             &volume,
     const std::vector<float>      &zs,
     const MeshSlicingParamsEx     &params,
-    const std::function<void()>   &throw_on_cancel_callback)
+    const std::function<void()>   &throw_on_cancel_callback,
+    const NonPlanarField          *nonplanar = nullptr)
 {
     std::vector<ExPolygons> layers;
     if (! zs.empty()) {
@@ -121,6 +123,12 @@ static std::vector<ExPolygons> slice_volume(
             params2.trafo = params2.trafo * volume.get_matrix();
             if (params2.trafo.rotation().determinant() < 0.)
                 its_flip_triangles(its);
+            if (nonplanar) {
+                // Non-planar layers: slice the flattened mesh, the G-code export curves it back.
+                its_transform(its, params2.trafo);
+                nonplanar->flatten(its);
+                params2.trafo = Transform3d::Identity();
+            }
             layers = slice_mesh_ex(its, zs, params2, throw_on_cancel_callback);
             throw_on_cancel_callback();
         }
@@ -135,13 +143,14 @@ static std::vector<ExPolygons> slice_volume(
     const std::vector<float>                    &z,
     const std::vector<t_layer_height_range>     &ranges,
     const MeshSlicingParamsEx                   &params,
-    const std::function<void()>                 &throw_on_cancel_callback)
+    const std::function<void()>                 &throw_on_cancel_callback,
+    const NonPlanarField                        *nonplanar = nullptr)
 {
     std::vector<ExPolygons> out;
     if (! z.empty() && ! ranges.empty()) {
         if (ranges.size() == 1 && z.front() >= ranges.front().first && z.back() < ranges.front().second) {
             // All layers fit into a single range.
-            out = slice_volume(volume, z, params, throw_on_cancel_callback);
+            out = slice_volume(volume, z, params, throw_on_cancel_callback, nonplanar);
         } else {
             std::vector<float>                     z_filtered;
             std::vector<std::pair<size_t, size_t>> n_filtered;
@@ -157,7 +166,7 @@ static std::vector<ExPolygons> slice_volume(
                     n_filtered.emplace_back(std::make_pair(first, i));
             }
             if (! n_filtered.empty()) {
-                std::vector<ExPolygons> layers = slice_volume(volume, z_filtered, params, throw_on_cancel_callback);
+                std::vector<ExPolygons> layers = slice_volume(volume, z_filtered, params, throw_on_cancel_callback, nonplanar);
                 out.assign(z.size(), ExPolygons());
                 i = 0;
                 for (const std::pair<size_t, size_t> &span : n_filtered)
@@ -186,7 +195,8 @@ static std::vector<VolumeSlices> slice_volumes_inner(
     const std::vector<PrintObjectRegions::LayerRangeRegions> &layer_ranges,
     const std::vector<float>                                 &zs,
     const std::function<void()>                              &throw_on_cancel_callback,
-    double                                                   *out_belt_min_z = nullptr)
+    double                                                   *out_belt_min_z = nullptr,
+    const NonPlanarField                                     *nonplanar = nullptr)
 {
     model_volumes_sort_by_id(model_volumes);
 
@@ -244,7 +254,7 @@ static std::vector<VolumeSlices> slice_volumes_inner(
                     }
                     out.push_back({
                         model_volume->id(),
-                        slice_volume(*model_volume, zs, params, throw_on_cancel_callback)
+                        slice_volume(*model_volume, zs, params, throw_on_cancel_callback, nonplanar)
                     });
                 }
             } else {
@@ -256,7 +266,7 @@ static std::vector<VolumeSlices> slice_volumes_inner(
                 if (! slicing_ranges.empty())
                     out.push_back({
                         model_volume->id(),
-                        slice_volume(*model_volume, zs, slicing_ranges, params, throw_on_cancel_callback)
+                        slice_volume(*model_volume, zs, slicing_ranges, params, throw_on_cancel_callback, nonplanar)
                     });
             }
             if (! out.empty() && out.back().slices.empty())
@@ -1352,6 +1362,38 @@ void apply_fuzzy_skin_segmentation(PrintObject &print_object, ThrowOnCancel thro
 }
 
 
+// Non-planar layers: the column map of this object, in the frame its layers are sliced in.
+// The first two layers stay flat; above them every layer must have the same height.
+std::shared_ptr<const NonPlanarField> PrintObject::build_nonplanar_field() const
+{
+    if (m_layers.size() < 4)
+        throw Slic3r::SlicingError(_u8L("Non-planar layers: the object is too low."));
+    const double layer_height = m_layers[2]->height;
+    for (size_t i = 2; i < m_layers.size(); ++ i)
+        if (std::abs(m_layers[i]->height - layer_height) > EPSILON)
+            throw Slic3r::SlicingError(_u8L("Non-planar layers need a constant layer height. "
+                                            "Turn off variable layer height and height range modifiers for this object."));
+    const PrintConfig &pc = m_print->config();
+    NonPlanarParams    params;
+    params.max_angle_deg = std::atan2(pc.flat_belt_head_clearance_z.value, pc.flat_belt_head_clearance_y.value) * 180. / PI;
+    params.z_base        = m_layers[1]->print_z;
+    params.layer_height  = layer_height;
+    std::vector<indexed_triangle_set> parts;
+    for (const ModelVolume *mv : this->model_object()->volumes)
+        if (mv->is_model_part()) {
+            indexed_triangle_set its = mv->mesh().its;
+            its_transform(its, this->trafo_centered() * mv->get_matrix(), true);
+            parts.emplace_back(std::move(its));
+        }
+    std::string error;
+    std::shared_ptr<NonPlanarField> field = NonPlanarField::build(parts, params, error);
+    if (!field)
+        throw Slic3r::SlicingError(error);
+    BOOST_LOG_TRIVIAL(info) << "Non-planar layers: angle " << params.max_angle_deg << " deg, base " << params.z_base
+                            << " mm, flat top " << field->top() << " mm, layer thickness x" << field->k_min() << " .. x" << field->k_max();
+    return field;
+}
+
 // 1) Decides Z positions of the layers,
 // 2) Initializes layers and their regions
 // 3) Slices the object meshes
@@ -1382,11 +1424,14 @@ void PrintObject::slice_volumes()
 
     std::vector<float>                   slice_zs      = zs_from_layers(m_layers);
     std::vector<VolumeSlices> objSliceByVolume;
+    m_nonplanar_field.reset();
+    if (!slice_zs.empty() && this->config().nonplanar_layers.value)
+        m_nonplanar_field = this->build_nonplanar_field();
     if (!slice_zs.empty()) {
         objSliceByVolume = slice_volumes_inner(
             print->config(), this->config(), this->trafo_centered(),
             this->model_object()->volumes, m_shared_regions->layer_ranges, slice_zs, throw_on_cancel_callback,
-            &m_belt_min_z);
+            &m_belt_min_z, m_nonplanar_field.get());
     }
 
     //BBS: "model_part" volumes are grouded according to their connections

@@ -94,6 +94,8 @@ set(lisbslic3r_sources
     BeltPurge.cpp
     BeltSliceStrategy.cpp
     BeltSliceStrategy.hpp
+    NonPlanar.cpp
+    NonPlanar.hpp
     BeltTransform.cpp
     BeltTransform.hpp
     Brim.cpp

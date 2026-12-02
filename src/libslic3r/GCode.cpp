@@ -8,6 +8,7 @@
 #include "GCode/ThumbnailData.hpp"
 #include "GCode/ToolOrdering.hpp"
 #include "GCode/SpiralVase.hpp"
+#include "NonPlanar.hpp"
 #include "GCode/PressureEqualizer.hpp"
 #include "GCode/SmallAreaInfillFlowCompensator.hpp"
 #include "GCode/CoolingBuffer.hpp"
@@ -3570,6 +3571,15 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
     if (print.config().spiral_mode.value)
         m_spiral_vase = make_unique<SpiralVase>(print.config());
 
+    // Non-planar layers (a single object, see Print::validate): curve the flattened layers back.
+    m_nonplanar.reset();
+    for (const PrintObject *object : print.objects())
+        if (object->nonplanar_field()) {
+            m_nonplanar = std::make_unique<NonPlanarGCode>(object->nonplanar_field(), m_config.use_relative_e_distances.value,
+                                                      m_writer.high_precision());
+            break;
+        }
+
     if (print.config().max_volumetric_extrusion_rate_slope.value > 0){
     		m_pressure_equalizer = make_unique<PressureEqualizer>(print.config());
     		m_enable_extrusion_role_markers = (bool)m_pressure_equalizer;
@@ -5329,7 +5339,12 @@ void GCode::process_layers(
             check_placeholder_parser_failed();
             print.throw_if_canceled();
             m_extrusion_quality_estimator.set_precomputed_layers(std::move(precomputed.overhang_layers));
-            return this->process_layer(print, layer.second, layer_tools, &layer == &layers_to_print.back(), &print_object_instances_ordering, tool_ordering.get_most_used_extruder(), size_t(-1));
+            LayerResult result = this->process_layer(print, layer.second, layer_tools, &layer == &layers_to_print.back(), &print_object_instances_ordering, tool_ordering.get_most_used_extruder(), size_t(-1));
+            if (m_nonplanar) {
+                m_nonplanar->set_origin(this->origin());
+                result.gcode = m_nonplanar->process_layer(result.gcode, layer.first);
+            }
+            return result;
         });
     if (m_spiral_vase) {
         float nozzle_diameter  = EXTRUDER_CONFIG(nozzle_diameter);
@@ -5426,7 +5441,13 @@ void GCode::process_layers(
             check_placeholder_parser_failed();
             print.throw_if_canceled();
             m_extrusion_quality_estimator.set_precomputed_layers(std::move(precomputed.overhang_layers));
-            return this->process_layer(print, { std::move(layer) }, tool_ordering.tools_for_layer(layer.print_z()), &layer == &layers_to_print.back(), nullptr, tool_ordering.get_most_used_extruder(), single_object_idx, prime_extruder);
+            const coordf_t print_z = layer.print_z();
+            LayerResult result = this->process_layer(print, { std::move(layer) }, tool_ordering.tools_for_layer(print_z), &layer == &layers_to_print.back(), nullptr, tool_ordering.get_most_used_extruder(), single_object_idx, prime_extruder);
+            if (m_nonplanar) {
+                m_nonplanar->set_origin(this->origin());
+                result.gcode = m_nonplanar->process_layer(result.gcode, print_z);
+            }
+            return result;
         });
     if (m_spiral_vase) {
         float nozzle_diameter  = EXTRUDER_CONFIG(nozzle_diameter);

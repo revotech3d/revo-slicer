@@ -1,0 +1,137 @@
+#include <catch2/catch_all.hpp>
+
+#include <cmath>
+#include <memory>
+#include <regex>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "libslic3r/NonPlanar.hpp"
+#include "libslic3r/Point.hpp"
+
+using namespace Slic3r;
+using Catch::Matchers::WithinAbs;
+
+namespace {
+
+// Top surface of a dome over a 40 x 40 mm square, z = base + rise * (1 - r^2 / 800) (slope up to ~8 deg).
+double dome(double x, double y) { return 6. + 2. * (1. - (x * x + y * y) / 800.); }
+
+indexed_triangle_set dome_top(double (*height)(double, double))
+{
+    indexed_triangle_set its;
+    const int    n    = 40;
+    const double step = 40. / n;
+    for (int j = 0; j <= n; ++j)
+        for (int i = 0; i <= n; ++i) {
+            const double x = -20. + i * step, y = -20. + j * step;
+            its.vertices.emplace_back(float(x), float(y), float(height(x, y)));
+        }
+    for (int j = 0; j < n; ++j)
+        for (int i = 0; i < n; ++i) {
+            const int a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1;
+            its.indices.emplace_back(a, b, d);
+            its.indices.emplace_back(a, d, c);
+        }
+    return its;
+}
+
+NonPlanarParams test_params()
+{
+    NonPlanarParams params;
+    params.max_angle_deg = 12.8;
+    params.z_base        = 0.4;
+    params.layer_height  = 0.2;
+    return params;
+}
+
+std::shared_ptr<NonPlanarField> dome_field()
+{
+    std::string error;
+    auto        field = NonPlanarField::build({dome_top(dome)}, test_params(), error);
+    REQUIRE(field);
+    return field;
+}
+
+} // namespace
+
+TEST_CASE("Flattening puts the top of the object on one flat layer", "[NonPlanar]")
+{
+    auto field = dome_field();
+    // The flat top is a whole number of layers above the base.
+    const double layers = (field->top() - field->z_base()) / field->layer_height();
+    CHECK_THAT(layers, WithinAbs(std::round(layers), 1e-9));
+
+    indexed_triangle_set its = dome_top(dome);
+    field->flatten(its);
+    for (const stl_vertex &v : its.vertices)
+        CHECK_THAT(double(v.z()), WithinAbs(field->top(), 0.02));
+}
+
+TEST_CASE("Curving a flattened point gives the original point back", "[NonPlanar]")
+{
+    auto field = dome_field();
+    for (double x : {-19., -7., 0., 11., 19.})
+        for (double z : {0.1, 0.4, 2., 5., 7.9}) {
+            const Vec2d p(x, 0.5 * x);
+            CHECK_THAT(field->curve_z(p, field->flatten_z(p, z)), WithinAbs(z, 1e-9));
+        }
+    // The flat base is left alone.
+    CHECK_THAT(field->flatten_z(Vec2d(5., 5.), 0.3), WithinAbs(0.3, 1e-12));
+}
+
+TEST_CASE("A top steeper than the toolhead clearance is lowered to the clearance slope", "[NonPlanar]")
+{
+    // A 30 degree ridge along X.
+    auto ridge = [](double x, double) { return 14. - std::abs(x) * std::tan(30. * M_PI / 180.); };
+    std::string error;
+    auto        field = NonPlanarField::build({dome_top(+ridge)}, test_params(), error);
+    REQUIRE(field);
+    const double span        = field->top() - field->z_base();
+    const double max_slope   = std::tan(test_params().max_angle_deg * M_PI / 180.);
+    for (double x = -15.; x < 15.; x += 0.25) {
+        // The last layer lies at z_base + span * k; its slope must stay within the clearance.
+        const double slope = span * std::abs(field->k(Vec2d(x + 0.25, 0.)) - field->k(Vec2d(x, 0.))) / 0.25;
+        CHECK(slope <= max_slope * 1.05);
+    }
+}
+
+TEST_CASE("An object whose top comes down to the flat base is refused", "[NonPlanar]")
+{
+    auto low = [](double x, double) { return 0.5 + std::abs(x) * 0.01; };
+    std::string error;
+    auto        field = NonPlanarField::build({dome_top(+low)}, test_params(), error);
+    CHECK(!field);
+    CHECK(!error.empty());
+}
+
+TEST_CASE("The last layer follows the top of the object and the flat layers stay untouched", "[NonPlanar]")
+{
+    auto           field = dome_field();
+    NonPlanarGCode np(field, true, false);
+    np.set_origin(Vec2d(100., 100.));
+
+    const std::string flat = "G1 Z0.2 F600\nG1 X80 Y100 F3000\nG1 X120 Y100 E2\n";
+    CHECK(np.process_layer(flat, 0.2) == flat);
+
+    std::ostringstream top;
+    top << "G1 Z" << field->top() << " F600\nG1 X80 Y100 F3000\nG1 X120 Y100 E4 ; top\n";
+    const std::string out = np.process_layer(top.str(), field->top());
+
+    const std::regex move(R"(G1 X([-\d.]+) Y([-\d.]+) Z([-\d.]+)(?: E([-\d.]+))?)");
+    double e_total = 0.;
+    int    pieces  = 0;
+    for (std::sregex_iterator it(out.begin(), out.end(), move), end; it != end; ++it) {
+        const double x = std::stod((*it)[1]) - 100., y = std::stod((*it)[2]) - 100., z = std::stod((*it)[3]);
+        CHECK_THAT(z, WithinAbs(dome(x, y), 0.01));
+        if ((*it)[4].matched) {
+            e_total += std::stod((*it)[4]);
+            ++pieces;
+        }
+    }
+    // The 40 mm line is split into 1 mm pieces, and the dome is thicker in the middle than at the ends.
+    CHECK(pieces == 40);
+    CHECK(e_total > 4. * field->k_min());
+    CHECK(e_total < 4. * field->k_max());
+}

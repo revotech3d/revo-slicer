@@ -5279,6 +5279,17 @@ void PrintConfigDef::init_fff_params()
     def->mode     = comExpert;
     def->set_default_value(new ConfigOptionFloat(0));
 
+    def = this->add("nonplanar_layers", coBool);
+    def->label    = L("Non-planar layers");
+    def->category = L("Quality");
+    def->tooltip  = L("Print the layers above the first two as curved surfaces that follow the top of the object, "
+                      "so the top has no steps and the layers run along the surface instead of across it. "
+                      "The slope is limited by the toolhead clearance (nozzle below toolhead and toolhead front in the "
+                      "printer settings); steeper parts of the top keep their steps. "
+                      "Works for a single object printed with a constant layer height.");
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("zaa_enabled", coBool);
     def->label    = L("Z contouring enabled");
     def->category = L("Quality");

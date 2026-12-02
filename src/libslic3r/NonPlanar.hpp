@@ -1,0 +1,96 @@
+#pragma once
+
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "Point.hpp"
+#include <admesh/stl.h>
+
+namespace Slic3r {
+
+// [r]evo non-planar layers.
+//
+// The object is flattened column by column before slicing and every G-code point is put back
+// afterwards, so all layers above a flat base become curved surfaces and the last one follows the
+// top of the model. Inside one column (x, y) the map is linear in z:
+//
+//   g(x, y)  top of the model seen from above, lowered where needed so that its slope stays within
+//            the toolhead clearance angle (g <= top of the model)
+//   k(x, y)  = (g - z_base) / (top - z_base), the thickness ratio of the layers in that column
+//   flatten: z' = z_base + (z - z_base) / k      for z > z_base
+//   curve:   z  = z_base + (z' - z_base) * k     for z' > z_base, extrusion scaled by k
+//
+// Layers up to z_base stay flat, so the first layers lie on the bed as usual. The flattened top is
+// a whole number of layers above z_base, which makes the last layer follow g exactly.
+struct NonPlanarParams
+{
+    double max_angle_deg { 12.8 }; // steepest slope the toolhead clears
+    double z_base        { 0.4 };  // top of the last flat layer
+    double layer_height  { 0.2 };  // height of the flattened layers above z_base
+    double cell          { 0.5 };  // resolution of the height field, mm
+};
+
+class NonPlanarField
+{
+public:
+    // Parts in the slicing frame, mm. Returns nullptr and sets `error` when the object cannot be
+    // printed with curved layers.
+    static std::shared_ptr<NonPlanarField> build(const std::vector<indexed_triangle_set> &parts,
+                                                 const NonPlanarParams                   &params,
+                                                 std::string                             &error);
+
+    // Thickness ratio of the layers at p (1 outside the curved part).
+    double k(const Vec2d &p) const;
+    double flatten_z(const Vec2d &p, double z) const;
+    double curve_z(const Vec2d &p, double z_flat) const;
+    // Flatten a mesh given in the slicing frame. Edges above z_base longer than max_edge in XY are
+    // split first (consistently, so the mesh stays watertight) to follow the curvature.
+    void   flatten(indexed_triangle_set &its, double max_edge = 1.) const;
+
+    double z_base() const { return m_z_base; }
+    double top() const { return m_top; }
+    double layer_height() const { return m_layer_height; }
+    double k_min() const { return m_k_min; }
+    double k_max() const { return m_k_max; }
+
+private:
+    double              m_z_base { 0. };
+    double              m_top { 0. };
+    double              m_layer_height { 0. };
+    double              m_k_min { 1. };
+    double              m_k_max { 1. };
+    Vec2d               m_origin { Vec2d::Zero() };
+    double              m_cell { 0.5 };
+    int                 m_nx { 0 };
+    int                 m_ny { 0 };
+    std::vector<double> m_k;
+};
+
+// Puts the G-code of the flattened object back on its curved layers, one layer at a time.
+// G0/G1 moves above z_base are split into pieces of at most `max_segment` mm, each piece gets the
+// Z of the curved layer (plus any lift) and its extrusion is scaled by the local layer thickness.
+class NonPlanarGCode
+{
+public:
+    NonPlanarGCode(std::shared_ptr<const NonPlanarField> field, bool relative_e, bool high_precision, double max_segment = 1.);
+
+    // G-code XY minus the slicing frame XY of the printed object.
+    void        set_origin(const Vec2d &origin) { m_origin = origin; }
+    std::string process_layer(const std::string &gcode, double print_z);
+
+private:
+    std::shared_ptr<const NonPlanarField> m_field;
+    bool   m_relative_e;
+    bool   m_high_precision;
+    double m_max_segment;
+    Vec2d  m_origin { Vec2d::Zero() };
+    // Position as written by the slicer (flat frame).
+    Vec2d  m_pos { Vec2d::Zero() };
+    double m_z_cmd { 0. };
+    double m_layer_z { 0. };
+    double m_e_in { 0. };  // absolute E as written by the slicer
+    double m_e_out { 0. }; // absolute E written out
+};
+
+} // namespace Slic3r
