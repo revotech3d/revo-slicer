@@ -6008,6 +6008,18 @@ void PrintConfigDef::init_fff_params()
     def->max = 1000;
     def->set_default_value(new ConfigOptionInt(2));
     
+    def = this->add("zone_nozzle_temperature_offset", coInt);
+    def->label = L("Zone nozzle temperature offset");
+    def->category = L("Strength");
+    def->tooltip = L("Change the nozzle temperature for the walls and infill of this region, e.g. in a modifier. "
+                     "A higher temperature bonds the layers of a reinforced zone better, and foams a lightweight filament more. "
+                     "The change starts ahead of the region so the nozzle reaches the temperature in time. The first layer is not changed.");
+    def->sidetext = u8"\u2103";
+    def->min = -50;
+    def->max = 50;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionInt(0));
+
     def = this->add("alternate_extra_wall", coBool);
     def->label = L("Alternate extra wall");
     def->category = L("Strength");

@@ -23,6 +23,10 @@ class PrintConfig;
 // requested, so the heater starts changing before the flow does. A new M104 is written only when the
 // request moves by at least `step` degrees. The result is clamped to the filament's temperature range,
 // widened to include base. The first layer is left alone.
+//
+// Regions with a zone_nozzle_temperature_offset (reinforced or foamed zones set by modifiers) are wrapped
+// in zone markers by GCode; their extrusions add the offset to the temperature above, with or without
+// the flow and layer time terms, and the look-ahead heats the nozzle before the zone starts.
 class AdaptiveTemperature
 {
 public:
@@ -40,8 +44,11 @@ public:
     };
 
     // emit(temperature, tool) returns the G-code line(s) setting the nozzle temperature without waiting.
-    AdaptiveTemperature(const PrintConfig &config, std::function<std::string(int, int)> emit);
-    AdaptiveTemperature(std::vector<Tool> tools, bool relative_e, std::function<std::string(int, int)> emit);
+    AdaptiveTemperature(const PrintConfig &config, bool zones, std::function<std::string(int, int)> emit);
+    AdaptiveTemperature(std::vector<Tool> tools, bool zones, bool relative_e, std::function<std::string(int, int)> emit);
+
+    // Comment line starting (offset != 0) or ending (offset == 0) a temperature zone.
+    static std::string zone_marker(int offset) { return ";ZONE_TEMP:" + std::to_string(offset) + "\n"; }
 
     bool        enabled() const;
     std::string process_layer(std::string gcode);
@@ -51,6 +58,8 @@ public:
 private:
     std::vector<Tool>                      m_tools;
     std::function<std::string(int, int)>   m_emit;
+    bool                                   m_zones = false;
+    int                                    m_zone  = 0;      // offset of the zone being printed
     GCodeReader                            m_reader;
     int                                    m_tool  = 0;
     std::vector<int>                       m_base;   // per tool, 0 = unknown

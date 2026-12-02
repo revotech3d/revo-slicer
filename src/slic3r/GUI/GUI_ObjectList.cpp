@@ -2603,7 +2603,20 @@ static TriangleMesh create_mesh(const std::string& type_name, const std::vector<
     return mesh;
 }
 
-void ObjectList::load_generic_subobject(const std::string& type_name, const ModelVolumeType type, bool interactive)
+void ObjectList::add_strength_zone(bool reinforced)
+{
+    load_generic_subobject(L("Cube"), ModelVolumeType::PARAMETER_MODIFIER, true, [reinforced](ModelVolume &volume) {
+        // A reinforced zone gets more walls, denser infill and a slightly hotter nozzle for better layer bonding.
+        // A lightweight zone gets sparse infill and a much hotter nozzle, which foams a lightweight (foaming) filament.
+        volume.name = reinforced ? _u8L("Reinforced zone") : _u8L("Lightweight zone");
+        volume.config.set_key_value("wall_loops", new ConfigOptionInt(reinforced ? 6 : 2));
+        volume.config.set_key_value("sparse_infill_density", new ConfigOptionPercent(reinforced ? 60. : 10.));
+        volume.config.set_key_value("zone_nozzle_temperature_offset", new ConfigOptionInt(reinforced ? 5 : 20));
+    });
+}
+
+void ObjectList::load_generic_subobject(const std::string& type_name, const ModelVolumeType type, bool interactive,
+                                        const std::function<void(ModelVolume&)> &setup)
 {
     // BBS: single snapshot
     Plater::SingleSnapshot single(wxGetApp().plater());
@@ -2670,6 +2683,8 @@ void ObjectList::load_generic_subobject(const std::string& type_name, const Mode
         extruder_id = model_object.config.opt_int("extruder");
     new_volume->config.set_key_value("extruder", new ConfigOptionInt(extruder_id));
     new_volume->source.is_from_builtin_objects = true;
+    if (setup)
+        setup(*new_volume);
 
     select_item([this, obj_idx, new_volume]() {
         wxDataViewItem sel_item;

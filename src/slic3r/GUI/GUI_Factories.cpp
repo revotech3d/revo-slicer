@@ -625,6 +625,14 @@ wxMenu* MenuFactory::append_submenu_add_generic(wxMenu* menu, ModelVolumeType ty
     append_menu_item_add_text(sub_menu, type);
     append_menu_item_add_svg(sub_menu, type);
 
+    if (type == ModelVolumeType::PARAMETER_MODIFIER) {
+        sub_menu->AppendSeparator();
+        append_menu_item(sub_menu, wxID_ANY, _L("Reinforced zone"), _L("More walls, denser infill and a hotter nozzle in the zone"),
+            [](wxCommandEvent&) { obj_list()->add_strength_zone(true); }, "menu_obj_cube", menu);
+        append_menu_item(sub_menu, wxID_ANY, _L("Lightweight zone"), _L("Sparse infill and a much hotter nozzle, which foams a lightweight filament"),
+            [](wxCommandEvent&) { obj_list()->add_strength_zone(false); }, "menu_obj_cube", menu);
+    }
+
     return sub_menu;
 }
 

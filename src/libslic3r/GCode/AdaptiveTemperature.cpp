@@ -11,8 +11,8 @@
 
 namespace Slic3r {
 
-AdaptiveTemperature::AdaptiveTemperature(const PrintConfig &config, std::function<std::string(int, int)> emit)
-    : m_emit(std::move(emit))
+AdaptiveTemperature::AdaptiveTemperature(const PrintConfig &config, bool zones, std::function<std::string(int, int)> emit)
+    : m_emit(std::move(emit)), m_zones(zones)
 {
     const size_t n = std::max<size_t>(1, config.filament_diameter.size());
     for (size_t i = 0; i < n; ++i) {
@@ -34,8 +34,8 @@ AdaptiveTemperature::AdaptiveTemperature(const PrintConfig &config, std::functio
     m_last.assign(m_tools.size(), 0);
 }
 
-AdaptiveTemperature::AdaptiveTemperature(std::vector<Tool> tools, bool relative_e, std::function<std::string(int, int)> emit)
-    : m_tools(std::move(tools)), m_emit(std::move(emit))
+AdaptiveTemperature::AdaptiveTemperature(std::vector<Tool> tools, bool zones, bool relative_e, std::function<std::string(int, int)> emit)
+    : m_tools(std::move(tools)), m_emit(std::move(emit)), m_zones(zones)
 {
     if (m_tools.empty())
         m_tools.emplace_back();
@@ -48,7 +48,7 @@ AdaptiveTemperature::AdaptiveTemperature(std::vector<Tool> tools, bool relative_
 
 bool AdaptiveTemperature::enabled() const
 {
-    return std::any_of(m_tools.begin(), m_tools.end(), [](const Tool &t) { return t.enabled && (t.boost > 0. || t.drop > 0.); });
+    return m_zones || std::any_of(m_tools.begin(), m_tools.end(), [](const Tool &t) { return t.enabled && (t.boost > 0. || t.drop > 0.); });
 }
 
 void AdaptiveTemperature::set_tool(int idx)
@@ -106,6 +106,7 @@ std::string AdaptiveTemperature::process_layer(std::string gcode)
         int         base     = 0;  // base temperature of the tool at this line
         int         set_temp = -1; // temperature this line sets, -1 if none
         int         set_tool = 0;
+        int         zone     = 0;  // zone temperature offset at this line
     };
     std::vector<Rec> recs;
     double           layer_time = 0.;
@@ -114,7 +115,10 @@ std::string AdaptiveTemperature::process_layer(std::string gcode)
         Rec r;
         r.raw  = line.raw();
         const std::string cmd = GCodeReader::GCodeLine::extract_cmd(r.raw);
-        if (const int t = tool_change(r.raw); t >= 0)
+        static constexpr char zone_tag[] = ";ZONE_TEMP:";
+        if (r.raw.compare(0, sizeof(zone_tag) - 1, zone_tag) == 0)
+            m_zone = std::atoi(r.raw.c_str() + sizeof(zone_tag) - 1);
+        else if (const int t = tool_change(r.raw); t >= 0)
             set_tool(t);
         else if (cmd == "M104" || cmd == "M109") {
             float s = 0.f, t = 0.f;
@@ -136,6 +140,7 @@ std::string AdaptiveTemperature::process_layer(std::string gcode)
         }
         r.tool = m_tool;
         r.base = m_base[m_tool];
+        r.zone = m_zone;
         layer_time += r.dur;
         recs.push_back(std::move(r));
     });
@@ -154,11 +159,14 @@ std::string AdaptiveTemperature::process_layer(std::string gcode)
     for (size_t i = 0; i < recs.size(); ++i) {
         const Rec  &r = recs[i];
         const Tool &t = tool(r.tool);
-        if (r.flow <= 0. || !t.enabled || r.base <= 0)
+        if (r.flow <= 0. || r.base <= 0 || (!t.enabled && !m_zones))
             continue;
-        const double q    = t.max_flow > 0. ? std::min(r.flow / t.max_flow, 1.) : 0.;
-        const double fast = t.short_layer_time > 0. ? std::max(1. - layer_time / t.short_layer_time, 0.) : 0.;
-        want[i]           = r.base + t.boost * q - t.drop * fast;
+        want[i] = r.base + r.zone;
+        if (t.enabled) {
+            const double q    = t.max_flow > 0. ? std::min(r.flow / t.max_flow, 1.) : 0.;
+            const double fast = t.short_layer_time > 0. ? std::max(1. - layer_time / t.short_layer_time, 0.) : 0.;
+            want[i] += t.boost * q - t.drop * fast;
+        }
     }
 
     std::string out;

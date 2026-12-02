@@ -57,7 +57,7 @@ std::string layer(const std::vector<double> &flows, bool relative = true)
 
 TEST_CASE("Adaptive temperature leaves the first layer alone and follows the flow on the next ones", "[AdaptiveTemperature]")
 {
-    AdaptiveTemperature at({tool()}, true, emit);
+    AdaptiveTemperature at({tool()}, false, true, emit);
     REQUIRE(at.enabled());
     const std::string first = "M104 S210\n" + layer({20., 20.});
     CHECK(at.process_layer(first) == first);
@@ -70,7 +70,7 @@ TEST_CASE("Adaptive temperature leaves the first layer alone and follows the flo
 
 TEST_CASE("Adaptive temperature raises the nozzle ahead of a flow increase", "[AdaptiveTemperature]")
 {
-    AdaptiveTemperature at({tool()}, true, emit);
+    AdaptiveTemperature at({tool()}, false, true, emit);
     at.process_layer("M104 S210\n");
     // Four seconds at no boost-worthy flow (0 mm³/s would not count as extrusion, so use a tiny one), then high flow.
     const std::string out = at.process_layer(layer({0.01, 0.01, 0.01, 20., 20., 20.}));
@@ -85,7 +85,7 @@ TEST_CASE("Adaptive temperature raises the nozzle ahead of a flow increase", "[A
 
 TEST_CASE("Adaptive temperature writes nothing for changes below the step", "[AdaptiveTemperature]")
 {
-    AdaptiveTemperature at({tool()}, true, emit);
+    AdaptiveTemperature at({tool()}, false, true, emit);
     at.process_layer("M104 S210\n");
     // 1 mm³/s -> +1 °C, below the 2 °C step.
     CHECK(temperatures(at.process_layer(layer({1., 1., 1.}))).empty());
@@ -96,7 +96,7 @@ TEST_CASE("Adaptive temperature cools layers shorter than the slow-down layer ti
     auto t             = tool();
     t.boost            = 0.;
     t.short_layer_time = 8.;
-    AdaptiveTemperature at({t}, false, emit);
+    AdaptiveTemperature at({t}, false, false, emit);
     at.process_layer("M104 S210\n");
     // Two seconds of layer out of eight: 210 - 10 * (1 - 2 / 8) = 202.5 -> 203 (rounded half away from zero).
     CHECK(temperatures(at.process_layer(layer({5., 5.}, false))) == std::vector<int>{203});
@@ -106,7 +106,7 @@ TEST_CASE("Adaptive temperature stays inside the filament temperature range", "[
 {
     auto t       = tool();
     t.range_high = 220;
-    AdaptiveTemperature at({t}, true, emit);
+    AdaptiveTemperature at({t}, false, true, emit);
     at.process_layer("M104 S210\n");
     CHECK(temperatures(at.process_layer(layer({20., 20.}))) == std::vector<int>{220});
 }
@@ -114,6 +114,26 @@ TEST_CASE("Adaptive temperature stays inside the filament temperature range", "[
 TEST_CASE("Adaptive temperature is off unless a filament enables it", "[AdaptiveTemperature]")
 {
     PrintConfig config;
-    AdaptiveTemperature at(config, emit);
+    AdaptiveTemperature at(config, false, emit);
     CHECK_FALSE(at.enabled());
+}
+
+TEST_CASE("Adaptive temperature heats a zone ahead of it and returns to the filament temperature after it", "[AdaptiveTemperature]")
+{
+    auto t    = tool();
+    t.enabled = false; // zones work without the flow and layer time terms
+    AdaptiveTemperature at({t}, true, true, emit);
+    REQUIRE(at.enabled());
+    at.process_layer("M104 S210\n");
+    // Three seconds outside, three seconds in a +20 °C zone, three seconds outside again.
+    const std::string out = at.process_layer(layer({5., 5., 5.}) + AdaptiveTemperature::zone_marker(20) + layer({5., 5., 5.}) +
+                                             AdaptiveTemperature::zone_marker(0) + layer({5., 5., 5.}));
+    const auto temps = temperatures(out);
+    REQUIRE(temps.size() >= 3);
+    // The 2 s look-ahead asks for the mean of 210 and 230 one second before the zone, then 230 inside it,
+    // and goes back down before the zone ends.
+    CHECK(temps[0] == 220);
+    CHECK(temps[1] == 230);
+    CHECK(temps.back() == 210);
+    CHECK(out.find("M104 S220") < out.find(";ZONE_TEMP:20"));
 }

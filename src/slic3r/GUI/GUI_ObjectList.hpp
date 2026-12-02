@@ -315,7 +315,11 @@ public:
     //void                load_part(ModelObject& model_object, std::vector<ModelVolume*>& added_volumes, ModelVolumeType type, bool from_galery = false);
     void                load_modifier(const wxArrayString& input_files, ModelObject& model_object, std::vector<ModelVolume*>& added_volumes, ModelVolumeType type, bool from_galery = false);
     // interactive uses the size the user enters or saved as default; otherwise the shape gets its built-in default size.
-    void                load_generic_subobject(const std::string& type_name, const ModelVolumeType type, bool interactive = true);
+    // setup, if set, adjusts the new volume (its name, its settings) before it is listed.
+    void                load_generic_subobject(const std::string& type_name, const ModelVolumeType type, bool interactive = true,
+                                               const std::function<void(ModelVolume&)> &setup = nullptr);
+    // Adds a cube modifier preset as a reinforced or a lightweight zone, see zone_nozzle_temperature_offset.
+    void                add_strength_zone(bool reinforced);
     void                load_shape_object(const std::string &type_name, bool interactive);
     void                load_mesh_object(const TriangleMesh &mesh, const wxString &name, bool center = true);
     // One object holding one part per mesh; the parts keep their placement relative to each other.

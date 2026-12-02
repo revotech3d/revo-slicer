@@ -41486,3 +41486,27 @@ msgstr "Każda zmiana temperatury to średnia z tego, czego potrzebują najbliż
 # AI Translated
 msgid "Enable adaptive nozzle temperature to use this setting."
 msgstr "Włącz adaptacyjną temperaturę dyszy, aby użyć tego ustawienia."
+
+# AI Translated
+msgid "Zone nozzle temperature offset"
+msgstr "Przesunięcie temperatury dyszy w strefie"
+
+# AI Translated
+msgid "Change the nozzle temperature for the walls and infill of this region, e.g. in a modifier. A higher temperature bonds the layers of a reinforced zone better, and foams a lightweight filament more. The change starts ahead of the region so the nozzle reaches the temperature in time. The first layer is not changed."
+msgstr "Zmienia temperaturę dyszy dla ścian i wypełnienia tego regionu, np. w modyfikatorze. Wyższa temperatura lepiej łączy warstwy w strefie wzmocnionej i mocniej spienia lekki filament. Zmiana zaczyna się przed regionem, żeby dysza zdążyła się nagrzać. Pierwsza warstwa się nie zmienia."
+
+# AI Translated
+msgid "Reinforced zone"
+msgstr "Strefa wzmocniona"
+
+# AI Translated
+msgid "Lightweight zone"
+msgstr "Strefa lekka"
+
+# AI Translated
+msgid "More walls, denser infill and a hotter nozzle in the zone"
+msgstr "Więcej ścian, gęstsze wypełnienie i cieplejsza dysza w strefie"
+
+# AI Translated
+msgid "Sparse infill and a much hotter nozzle, which foams a lightweight filament"
+msgstr "Rzadkie wypełnienie i dużo cieplejsza dysza, która spienia lekki filament"

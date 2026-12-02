@@ -3739,7 +3739,10 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
     m_cooling_buffer = make_unique<CoolingBuffer>(*this);
     m_cooling_buffer->set_current_extruder(initial_extruder_id, extruder_id);
 
-    m_adaptive_temperature = make_unique<AdaptiveTemperature>(print.config(),
+    bool temperature_zones = false;
+    for (size_t i = 0; i < print.num_print_regions(); ++i)
+        temperature_zones |= print.get_print_region(i).config().zone_nozzle_temperature_offset.value != 0;
+    m_adaptive_temperature = make_unique<AdaptiveTemperature>(print.config(), temperature_zones,
         [this](int temperature, int tool) { return m_writer.set_temperature(unsigned(temperature), false, tool); });
     if (!m_adaptive_temperature->enabled())
         m_adaptive_temperature.reset();
@@ -9124,6 +9127,9 @@ std::string GCode::extrude_perimeters(const Print &print, const std::vector<Obje
             const bool should_print = is_first_layer ? !is_infill_first
                 : (m_config.is_infill_first == is_infill_first);
             if (!should_print) continue;
+            const int zone_temperature = m_config.zone_nozzle_temperature_offset.value;
+            if (zone_temperature != 0)
+                gcode += AdaptiveTemperature::zone_marker(zone_temperature);
 
             // Build the printed prefix once in emission order, scoped to this
             // region. Disabled or zero-length wipes need no support geometry.
@@ -9167,6 +9173,8 @@ std::string GCode::extrude_perimeters(const Print &print, const std::vector<Obje
                 if (wipe_support)
                     wipe_support->append(*ee);
             }
+            if (zone_temperature != 0)
+                gcode += AdaptiveTemperature::zone_marker(0);
         }
     return gcode;
 }
@@ -9187,6 +9195,9 @@ std::string GCode::extrude_infill(const Print &print, const std::vector<ObjectBy
                     extrusions.emplace_back(ee);
             if (! extrusions.empty()) {
                 m_config.apply(print.get_print_region(&region - &by_region.front()).config());
+                const int zone_temperature = m_config.zone_nozzle_temperature_offset.value;
+                if (zone_temperature != 0)
+                    gcode += AdaptiveTemperature::zone_marker(zone_temperature);
                 reversed.clear();
                 chain_and_reorder_extrusion_entities(extrusions, m_last_pos.to_point(), reversed);
                 // The reversed copies are in chain order.
@@ -9204,6 +9215,8 @@ std::string GCode::extrude_infill(const Print &print, const std::vector<ObjectBy
                     } else
                         gcode += this->extrude_entity(*fill, extrusion_name);
                 }
+                if (zone_temperature != 0)
+                    gcode += AdaptiveTemperature::zone_marker(0);
             }
         }
     return gcode;
