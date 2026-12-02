@@ -6854,6 +6854,45 @@ void PrintConfigDef::init_fff_params()
     def->mode = comSimple;
     def->set_default_value(new ConfigOptionFloats { 5.0f });
 
+    def = this->add("adaptive_nozzle_temperature", coBools);
+    def->label = L("Adaptive nozzle temperature");
+    def->tooltip = L("Change the nozzle temperature while printing: raise it ahead of extrusions with a high volumetric flow "
+                     "and lower it on layers that print faster than the layer time for slowing down. "
+                     "The nozzle temperature above is the temperature at low flow. The first layer is not changed. "
+                     "Works best with a low-mass heater and MPC temperature control.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBools{ false });
+
+    def = this->add("adaptive_nozzle_temperature_boost", coFloats);
+    def->label = L("Increase at maximum flow");
+    def->tooltip = L("How much hotter the nozzle is when extruding at the maximum volumetric speed. "
+                     "Between no flow and the maximum volumetric speed the increase grows linearly.");
+    def->sidetext = u8"℃";
+    def->min = 0;
+    def->max = 60;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloats{ 15. });
+
+    def = this->add("adaptive_nozzle_temperature_drop", coFloats);
+    def->label = L("Decrease on short layers");
+    def->tooltip = L("How much cooler the nozzle is on a layer that prints in almost no time. "
+                     "Layers that take longer than the layer time for slowing down are not cooled.");
+    def->sidetext = u8"℃";
+    def->min = 0;
+    def->max = 60;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloats{ 10. });
+
+    def = this->add("adaptive_nozzle_temperature_lead", coFloats);
+    def->label = L("Look-ahead time");
+    def->tooltip = L("Each temperature change is the average of what the next seconds of extrusion need, "
+                     "so the heater starts before the flow changes. A longer time gives fewer, smoother changes.");
+    def->sidetext = L_CONTEXT("s", "second");
+    def->min = 0.5;
+    def->max = 30;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloats{ 3. });
+
     def = this->add("minimum_sparse_infill_area", coFloat);
     def->label = L("Minimum sparse infill threshold");
     def->category = L("Strength");

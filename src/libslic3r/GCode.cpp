@@ -3739,6 +3739,11 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
     m_cooling_buffer = make_unique<CoolingBuffer>(*this);
     m_cooling_buffer->set_current_extruder(initial_extruder_id, extruder_id);
 
+    m_adaptive_temperature = make_unique<AdaptiveTemperature>(print.config(),
+        [this](int temperature, int tool) { return m_writer.set_temperature(unsigned(temperature), false, tool); });
+    if (!m_adaptive_temperature->enabled())
+        m_adaptive_temperature.reset();
+
     // Orca: Initialise AdaptivePA processor filter
     m_pa_processor = std::make_unique<AdaptivePAProcessor>(*this);
 
@@ -5400,15 +5405,21 @@ void GCode::process_layers(
         return in;
     });
 
+    const auto adaptive_temperature = tbb::make_filter<std::string, std::string>(slic3r_tbb_filtermode::serial_in_order,
+        [adaptive_temperature = this->m_adaptive_temperature.get()](std::string in) -> std::string {
+            CNumericLocalesSetter locales_setter;
+            return adaptive_temperature ? adaptive_temperature->process_layer(std::move(in)) : in;
+        });
+
     // The pipeline elements are joined using const references, thus no copying is performed.
     if (m_spiral_vase && m_pressure_equalizer)
-        tbb::parallel_pipeline(12, source & generator & spiral_mode & pressure_equalizer & cooling & fan_mover & output);
+        tbb::parallel_pipeline(12, source & generator & spiral_mode & pressure_equalizer & cooling & fan_mover & adaptive_temperature & output);
     else if (m_spiral_vase)
-    	tbb::parallel_pipeline(12, source & generator & spiral_mode & cooling & fan_mover & output);
+    	tbb::parallel_pipeline(12, source & generator & spiral_mode & cooling & fan_mover & adaptive_temperature & output);
     else if	(m_pressure_equalizer)
-        tbb::parallel_pipeline(12, source & generator & pressure_equalizer & cooling & fan_mover & pa_processor_filter & output);
+        tbb::parallel_pipeline(12, source & generator & pressure_equalizer & cooling & fan_mover & adaptive_temperature & pa_processor_filter & output);
     else
-    	tbb::parallel_pipeline(12, source & generator & cooling & fan_mover & pa_processor_filter & output);
+    	tbb::parallel_pipeline(12, source & generator & cooling & fan_mover & adaptive_temperature & pa_processor_filter & output);
     // The estimator's precomputed data points into this print's layers.
     m_extrusion_quality_estimator.set_precomputed_layers({});
 
@@ -5500,15 +5511,21 @@ void GCode::process_layers(
         return in;
     });
 
+    const auto adaptive_temperature = tbb::make_filter<std::string, std::string>(slic3r_tbb_filtermode::serial_in_order,
+        [adaptive_temperature = this->m_adaptive_temperature.get()](std::string in) -> std::string {
+            CNumericLocalesSetter locales_setter;
+            return adaptive_temperature ? adaptive_temperature->process_layer(std::move(in)) : in;
+        });
+
     // The pipeline elements are joined using const references, thus no copying is performed.
     if (m_spiral_vase && m_pressure_equalizer)
-        tbb::parallel_pipeline(12, source & generator & spiral_mode & pressure_equalizer & cooling & fan_mover & output);
+        tbb::parallel_pipeline(12, source & generator & spiral_mode & pressure_equalizer & cooling & fan_mover & adaptive_temperature & output);
     else if (m_spiral_vase)
-    	tbb::parallel_pipeline(12, source & generator & spiral_mode & cooling & fan_mover & output);
+    	tbb::parallel_pipeline(12, source & generator & spiral_mode & cooling & fan_mover & adaptive_temperature & output);
     else if	(m_pressure_equalizer)
-        tbb::parallel_pipeline(12, source & generator & pressure_equalizer & cooling & fan_mover & pa_processor_filter & output);
+        tbb::parallel_pipeline(12, source & generator & pressure_equalizer & cooling & fan_mover & adaptive_temperature & pa_processor_filter & output);
     else
-    	tbb::parallel_pipeline(12, source & generator & cooling & fan_mover & pa_processor_filter & output);
+    	tbb::parallel_pipeline(12, source & generator & cooling & fan_mover & adaptive_temperature & pa_processor_filter & output);
     // The estimator's precomputed data points into this print's layers.
     m_extrusion_quality_estimator.set_precomputed_layers({});
 }

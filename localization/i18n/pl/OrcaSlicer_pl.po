@@ -41450,3 +41450,39 @@ msgstr ""
 "np. na targi albo szkolenie. Twoje drukarki i zlecenia zostają nietknięte i "
 "wracają po wyłączeniu. Udostępnianie w sieci lokalnej jest w tym czasie "
 "wyłączone."
+
+# AI Translated
+msgid "Adaptive nozzle temperature"
+msgstr "Adaptacyjna temperatura dyszy"
+
+# AI Translated
+msgid "Change the nozzle temperature while printing: raise it ahead of extrusions with a high volumetric flow and lower it on layers that print faster than the layer time for slowing down. The nozzle temperature above is the temperature at low flow. The first layer is not changed. Works best with a low-mass heater and MPC temperature control."
+msgstr "Zmienia temperaturę dyszy w trakcie druku: podnosi ją przed ekstruzją z dużym przepływem objętościowym i obniża na warstwach, które drukują się szybciej niż czas warstwy dla zwalniania. Temperatura dyszy powyżej to temperatura przy małym przepływie. Pierwsza warstwa się nie zmienia. Działa najlepiej z grzałką o małej masie i sterowaniem temperatury MPC."
+
+# AI Translated
+msgid "Increase at maximum flow"
+msgstr "Wzrost przy maksymalnym przepływie"
+
+# AI Translated
+msgid "How much hotter the nozzle is when extruding at the maximum volumetric speed. Between no flow and the maximum volumetric speed the increase grows linearly."
+msgstr "O ile cieplejsza jest dysza przy ekstruzji z maksymalną prędkością objętościową. Między zerowym przepływem a maksymalną prędkością objętościową wzrost rośnie liniowo."
+
+# AI Translated
+msgid "Decrease on short layers"
+msgstr "Spadek na krótkich warstwach"
+
+# AI Translated
+msgid "How much cooler the nozzle is on a layer that prints in almost no time. Layers that take longer than the layer time for slowing down are not cooled."
+msgstr "O ile chłodniejsza jest dysza na warstwie, która drukuje się prawie natychmiast. Warstwy dłuższe niż czas warstwy dla zwalniania nie są schładzane."
+
+# AI Translated
+msgid "Look-ahead time"
+msgstr "Czas wyprzedzenia"
+
+# AI Translated
+msgid "Each temperature change is the average of what the next seconds of extrusion need, so the heater starts before the flow changes. A longer time gives fewer, smoother changes."
+msgstr "Każda zmiana temperatury to średnia z tego, czego potrzebują najbliższe sekundy ekstruzji, więc grzałka zaczyna przed zmianą przepływu. Dłuższy czas daje rzadsze i łagodniejsze zmiany."
+
+# AI Translated
+msgid "Enable adaptive nozzle temperature to use this setting."
+msgstr "Włącz adaptacyjną temperaturę dyszy, aby użyć tego ustawienia."
