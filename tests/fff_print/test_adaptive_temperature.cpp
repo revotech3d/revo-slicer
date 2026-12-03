@@ -129,11 +129,23 @@ TEST_CASE("Adaptive temperature heats a zone ahead of it and returns to the fila
     const std::string out = at.process_layer(layer({5., 5., 5.}) + AdaptiveTemperature::zone_marker(20) + layer({5., 5., 5.}) +
                                              AdaptiveTemperature::zone_marker(0) + layer({5., 5., 5.}));
     const auto temps = temperatures(out);
-    REQUIRE(temps.size() >= 3);
-    // The 2 s look-ahead asks for the mean of 210 and 230 one second before the zone, then 230 inside it,
-    // and goes back down before the zone ends.
-    CHECK(temps[0] == 220);
-    CHECK(temps[1] == 230);
-    CHECK(temps.back() == 210);
-    CHECK(out.find("M104 S220") < out.find(";ZONE_TEMP:20"));
+    REQUIRE(temps.size() == 2);
+    // The zone is not averaged away: 2 s ahead of it the nozzle goes straight to 230, keeps it to the zone's end
+    // and only then returns to 210.
+    CHECK(temps[0] == 230);
+    CHECK(temps[1] == 210);
+    CHECK(out.find("M104 S230") < out.find(";ZONE_TEMP:20"));
+    CHECK(out.find("M104 S210", out.find("M104 S230")) > out.find(";ZONE_TEMP:0"));
+}
+
+TEST_CASE("Adaptive temperature reaches the full zone temperature in a short zone", "[AdaptiveTemperature]")
+{
+    auto t    = tool();
+    t.enabled = false;
+    AdaptiveTemperature at({t}, true, true, emit);
+    at.process_layer("M104 S210\n");
+    // A zone of a single one-second move, shorter than the 2 s look-ahead.
+    const std::string out = at.process_layer(layer({5., 5., 5.}) + AdaptiveTemperature::zone_marker(5) + layer({5.}) +
+                                             AdaptiveTemperature::zone_marker(0) + layer({5., 5., 5.}));
+    CHECK(out.find("M104 S215") != std::string::npos);
 }

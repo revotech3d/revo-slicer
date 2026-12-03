@@ -178,9 +178,12 @@ std::string AdaptiveTemperature::process_layer(std::string gcode)
     for (size_t i = 0; i < recs.size(); ++i) {
         const Rec &r = recs[i];
         if (!std::isnan(want[i])) {
-            // Time-weighted mean over the next `lead` seconds of extrusion of the same tool.
+            // Time-weighted mean over the next `lead` seconds of extrusion of the same tool. A zone is not averaged:
+            // the nozzle takes the hottest zone offset within the window, so it reaches the zone's temperature as the
+            // zone starts and keeps it to the zone's end, however short the zone is in this layer.
             const Tool &t    = tool(r.tool);
             double      span = 0., sum = 0.;
+            int         zone = std::numeric_limits<int>::min();
             for (size_t j = i; j < recs.size() && span < t.lead; ++j) {
                 if (recs[j].tool != r.tool || recs[j].set_temp >= 0)
                     break;
@@ -188,9 +191,11 @@ std::string AdaptiveTemperature::process_layer(std::string gcode)
                     continue;
                 const double d = std::min(recs[j].dur, t.lead - span);
                 span += d;
-                sum += want[j] * d;
+                sum += (want[j] - recs[j].zone) * d;
+                zone = std::max(zone, recs[j].zone);
             }
             if (span > 0.) {
+                sum += double(zone) * span;
                 int lo = r.base, hi = r.base;
                 if (t.range_low > 0)
                     lo = std::min(t.range_low, r.base);
