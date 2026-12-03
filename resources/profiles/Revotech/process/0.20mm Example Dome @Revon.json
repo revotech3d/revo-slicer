@@ -8,6 +8,5 @@
 	"nonplanar_layers": "1",
 	"enable_arc_fitting": "0",
 	"top_surface_pattern": "turbine",
-	"top_shell_layers": "5",
-	"ironing_type": "topmost"
+	"top_shell_layers": "5"
 }
