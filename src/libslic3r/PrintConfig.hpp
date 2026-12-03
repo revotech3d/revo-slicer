@@ -1590,6 +1590,7 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionInt, wall_loops))
     ((ConfigOptionInt, zone_nozzle_temperature_offset))
     ((ConfigOptionBool, staggered_perimeters))
+    ((ConfigOptionBool, wave_infill))
     ((ConfigOptionBool, alternate_extra_wall))
     ((ConfigOptionFloat, minimum_sparse_infill_area))
     ((ConfigOptionInt, internal_solid_filament_id))

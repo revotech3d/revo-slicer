@@ -40174,3 +40174,11 @@ msgstr "Coloca las líneas de la superficie superior y del planchado a lo largo 
 # AI Translated
 msgid "Enable non-planar layers to use this setting."
 msgstr "Activa las capas no planas para usar este ajuste."
+
+# AI Translated
+msgid "Wave infill"
+msgstr "Relleno ondulado"
+
+# AI Translated
+msgid "Every second layer of sparse infill rises and falls in a gentle wave of up to half a layer, and the layer above fills the troughs, so the infill layers interlock instead of meeting on a flat plane. Only where both layers have sparse infill. Experimental: use the same height for all layers."
+msgstr "Una de cada dos capas de relleno escaso sube y baja en una ola suave de hasta media capa, y la capa de encima rellena los valles, así las capas de relleno encajan en lugar de encontrarse en un plano. Solo donde ambas capas tienen relleno escaso. Experimental: usa la misma altura en todas las capas."

@@ -40929,3 +40929,11 @@ msgstr "Dispone le linee della superficie superiore e della stiratura lungo la p
 # AI Translated
 msgid "Enable non-planar layers to use this setting."
 msgstr "Attiva gli strati non planari per usare questa impostazione."
+
+# AI Translated
+msgid "Wave infill"
+msgstr "Riempimento ondulato"
+
+# AI Translated
+msgid "Every second layer of sparse infill rises and falls in a gentle wave of up to half a layer, and the layer above fills the troughs, so the infill layers interlock instead of meeting on a flat plane. Only where both layers have sparse infill. Experimental: use the same height for all layers."
+msgstr "Uno strato su due del riempimento rado sale e scende in un’onda leggera fino a mezzo strato, e lo strato sopra riempie gli avvallamenti, così gli strati di riempimento si incastrano invece di incontrarsi su un piano. Solo dove entrambi gli strati hanno riempimento rado. Sperimentale: usa la stessa altezza per tutti gli strati."

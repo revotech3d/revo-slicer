@@ -41370,3 +41370,11 @@ msgstr "Klade linie horní plochy a žehlení ve směru hlavního spádu ohnuté
 # AI Translated
 msgid "Enable non-planar layers to use this setting."
 msgstr "Pro použití tohoto nastavení zapněte neplanární vrstvy."
+
+# AI Translated
+msgid "Wave infill"
+msgstr "Vlnitá výplň"
+
+# AI Translated
+msgid "Every second layer of sparse infill rises and falls in a gentle wave of up to half a layer, and the layer above fills the troughs, so the infill layers interlock instead of meeting on a flat plane. Only where both layers have sparse infill. Experimental: use the same height for all layers."
+msgstr "Každá druhá vrstva řídké výplně stoupá a klesá v mírné vlně až o půl vrstvy a vrstva nad ní vyplní údolí, takže vrstvy výplně do sebe zapadají místo toho, aby se stýkaly v rovině. Jen tam, kde obě vrstvy mají řídkou výplň. Experimentální: použijte stejnou výšku pro všechny vrstvy."

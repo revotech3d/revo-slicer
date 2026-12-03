@@ -585,6 +585,7 @@ private:
     void prepare_infill();
     void infill();
     void ironing();
+    void apply_wave_infill();
     bool need_z_contouring() const;
     void contour_z();
     // with_belt_brim = false leaves the belt brim to generate_belt_brim(), for a

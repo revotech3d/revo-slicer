@@ -6028,6 +6028,15 @@ void PrintConfigDef::init_fff_params()
     def->max = 1000;
     def->set_default_value(new ConfigOptionInt(2));
     
+    def = this->add("wave_infill", coBool);
+    def->label = L("Wave infill");
+    def->category = L("Strength");
+    def->tooltip = L("Every second layer of sparse infill rises and falls in a gentle wave of up to half a layer, and the layer "
+                     "above fills the troughs, so the infill layers interlock instead of meeting on a flat plane. "
+                     "Only where both layers have sparse infill. Experimental: use the same height for all layers.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("staggered_perimeters", coBool);
     def->label = L("Staggered walls");
     def->category = L("Strength");

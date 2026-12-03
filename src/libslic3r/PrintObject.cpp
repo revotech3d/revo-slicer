@@ -20,6 +20,7 @@
 #include "PerimeterGenerator.hpp"
 #include "PrintBase.hpp"
 #include "StaggeredPerimeters.hpp"
+#include "WaveInfill.hpp"
 #include "PrintConfig.hpp"
 #include "SLA/IndexedMesh.hpp"
 #include "Support/SupportMaterial.hpp"
@@ -837,10 +838,44 @@ void PrintObject::infill()
         );
         m_print->throw_if_canceled();
         BOOST_LOG_TRIVIAL(debug) << "Filling layers in parallel - end";
+        this->apply_wave_infill();
         /*  we could free memory now, but this would make this step not idempotent
         ### $_->fill_surfaces->clear for map @{$_->regions}, @{$object->layers};
         */
         this->set_done(posInfill);
+    }
+}
+
+// Wave infill, see WaveInfill.hpp: odd layers raise their sparse infill in a wave where the layer above has
+// sparse infill too, and that layer fills the troughs.
+void PrintObject::apply_wave_infill()
+{
+    auto enabled = [](const LayerRegion *layerm) { return layerm->region().config().wave_infill.value; };
+    std::vector<ExPolygons> sparse(m_layers.size());
+    bool                    any = false;
+    for (size_t k = 0; k < m_layers.size(); ++k) {
+        for (const LayerRegion *layerm : m_layers[k]->regions())
+            if (enabled(layerm))
+                for (const Surface &surface : layerm->fill_surfaces.surfaces)
+                    if (surface.surface_type == stInternal)
+                        sparse[k].push_back(surface.expolygon);
+        sparse[k] = union_ex(sparse[k]);
+        any |= !sparse[k].empty();
+    }
+    if (!any)
+        return;
+    constexpr double wavelength = 6.;
+    for (size_t k = 1; k + 1 < m_layers.size(); k += 2) {
+        const ExPolygons area = intersection_ex(sparse[k], sparse[k + 1]);
+        if (area.empty())
+            continue;
+        const double amplitude = 0.5 * std::min(m_layers[k]->height, m_layers[k + 1]->height);
+        for (LayerRegion *layerm : m_layers[k]->regions())
+            if (enabled(layerm))
+                Slic3r::apply_wave_infill(layerm->fills, true, area, m_layers[k]->height, amplitude, wavelength);
+        for (LayerRegion *layerm : m_layers[k + 1]->regions())
+            if (enabled(layerm))
+                Slic3r::apply_wave_infill(layerm->fills, false, area, m_layers[k + 1]->height, amplitude, wavelength);
     }
 }
 
@@ -1687,6 +1722,7 @@ bool PrintObject::invalidate_state_by_config_options(
             || opt_key == "solid_infill_direction"
             || opt_key == "top_layer_direction"
             || opt_key == "nonplanar_top_along_slope"
+            || opt_key == "wave_infill"
             || opt_key == "bottom_layer_direction"
             || opt_key == "align_infill_direction_to_model" 
             || opt_key == "extra_solid_infills"

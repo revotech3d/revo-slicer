@@ -40114,3 +40114,11 @@ msgstr "Oriente les lignes de la surface supérieure et du lissage selon la pent
 # AI Translated
 msgid "Enable non-planar layers to use this setting."
 msgstr "Activez les couches non planes pour utiliser ce réglage."
+
+# AI Translated
+msgid "Wave infill"
+msgstr "Remplissage ondulé"
+
+# AI Translated
+msgid "Every second layer of sparse infill rises and falls in a gentle wave of up to half a layer, and the layer above fills the troughs, so the infill layers interlock instead of meeting on a flat plane. Only where both layers have sparse infill. Experimental: use the same height for all layers."
+msgstr "Une couche sur deux du remplissage clairsemé monte et descend en une douce vague d’au plus une demi-couche, et la couche du dessus remplit les creux : les couches de remplissage s’imbriquent au lieu de se rencontrer sur un plan. Seulement là où les deux couches ont un remplissage clairsemé. Expérimental : utilisez la même hauteur pour toutes les couches."
