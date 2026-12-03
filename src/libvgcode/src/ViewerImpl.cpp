@@ -2155,7 +2155,10 @@ void ViewerImpl::update_color_ranges()
                 m_actual_volumetric_rate_range.update(round_to_bin(v.actual_volumetric_rate()));
             }
             m_fan_speed_range.update(round_to_bin(v.fan_speed));
-            m_temperature_range.update(round_to_bin(v.temperature));
+            // [r]evo: moves printed before the G-code sets a temperature (start G-code purge lines, temperatures set
+            // in printer macros) carry 0 °C and would stretch the scale from 0, hiding a 5 °C zone in one colour.
+            if (v.temperature > 0.f)
+                m_temperature_range.update(round_to_bin(v.temperature));
             // ORCA: Add Pressure Advance visualization support
             if (v.pressure_advance >= 0.0f)
                 m_pressure_advance_range.update(v.pressure_advance);
