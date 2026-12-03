@@ -204,9 +204,10 @@ TEST_CASE("Bridging narrow gaps keeps the curved layers on the tops of the lamel
     params.gap_width = 2.;
     auto bridged = NonPlanarField::build({fine_top(lamellae)}, params, error);
     REQUIRE(bridged);
-    // Without bridging the layers dip into the slot at x = 5; with it they stay level with the lamellae.
+    // Over a narrow slot both stay level with the lamellae: bridging fills the slot in the height map, and without it
+    // the layers take the upper envelope of the top, which spans the slot too.
     const Vec2d slot(5., 0.), lamella(7.5, 0.);
-    CHECK(plain->k(slot) < 0.9 * plain->k(lamella));
+    CHECK_THAT(plain->k(slot), WithinAbs(plain->k(lamella), 0.02));
     CHECK_THAT(bridged->k(slot), WithinAbs(bridged->k(lamella), 0.02));
 }
 
@@ -328,4 +329,20 @@ TEST_CASE("Conical layers fall away on both sides of a ridge ring around a moved
             const Vec2d p(x, 0.);
             CHECK_THAT(field->curve_z(p, field->flatten_z(p, z)), WithinAbs(z, 1e-9));
         }
+}
+
+TEST_CASE("A steep funnel keeps its steps local and the rest of the top stays curved", "[NonPlanar]")
+{
+    // Flat at 8 mm, dropping in a funnel to a 1 mm lip in the middle (up to 67 degrees, far over the clearance).
+    auto funnel = [](double x, double y) {
+        const double r = std::hypot(x, y), d = std::max(0., 1. - r / 6.);
+        return 8. - 7. * d * d;
+    };
+    std::string error;
+    auto        field = NonPlanarField::build({fine_top(+funnel)}, test_params(), error);
+    REQUIRE(field);
+    // Away from the funnel the last layer lies on the top; inside it the layers pass above the funnel's floor.
+    for (const Vec2d p : {Vec2d(15., 0.), Vec2d(-12., 10.), Vec2d(0., 18.)})
+        CHECK_THAT(field->curve_z(p, field->top()), WithinAbs(8., 0.1));
+    CHECK(field->curve_z(Vec2d(0.5, 0.), field->top()) > 2.);
 }

@@ -146,12 +146,16 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
         h = pass(pass(h, true), false);
     }
 
-    // g: the top lowered to the toolhead slope, g(p) = min_q h(q) + tan(angle) |p - q|.
+    // g: the top brought to the toolhead slope. Two surfaces stay within the slope and touch the top wherever the top
+    // itself is gentle enough:
+    //   lower envelope  min_q h(q) + tan(angle) |p - q|   (<= h: a pit or the foot of a steep wall pulls the layers down)
+    //   upper envelope  max_q h(q) - tan(angle) |p - q|   (>= h: a peak or the top of a steep wall pulls them up)
+    // Where the top is too steep, the curved layers leave it and that part of the top gets ordinary steps; with one
+    // envelope the steep part spoils its surroundings, with the other it stays local. A funnel that drops to a thin lip
+    // pulls the lower envelope down over the whole part, but the upper one only over the steep funnel. The envelope
+    // that follows more of the top is used.
     // Chamfer distance over 16 directions, forward and backward sweeps until nothing changes.
     const double slope = std::tan(params.max_angle_deg * PI / 180.);
-    std::vector<double> g(h.size());
-    for (size_t n = 0; n < h.size(); ++n)
-        g[n] = std::isfinite(h[n]) ? h[n] : inf;
     struct Offset { int dx, dy; double w; };
     std::vector<Offset> offsets;
     for (int dy = -2; dy <= 2; ++dy)
@@ -159,31 +163,54 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
             if ((dx != 0 || dy != 0) && std::abs(dx) + std::abs(dy) < 4 && !(std::abs(dx) == 2 && std::abs(dy) == 2) &&
                 !(std::abs(dx) == 2 && dy == 0) && !(dx == 0 && std::abs(dy) == 2))
                 offsets.push_back({dx, dy, slope * cell * std::hypot(double(dx), double(dy))});
-    auto relax = [&](int i, int j) {
-        double &gc = g[size_t(j) * nx + i];
-        bool    changed = false;
-        for (const Offset &o : offsets) {
-            const int ii = i + o.dx, jj = j + o.dy;
-            if (ii < 0 || jj < 0 || ii >= nx || jj >= ny)
-                continue;
-            const double cand = g[size_t(jj) * nx + ii] + o.w;
-            if (cand < gc - 1e-12) {
-                gc      = cand;
-                changed = true;
+    // sign = +1: lower envelope of h; sign = -1: upper envelope (the lower envelope of -h, negated).
+    auto envelope = [&](double sign) {
+        std::vector<double> e(h.size());
+        for (size_t n = 0; n < h.size(); ++n)
+            e[n] = std::isfinite(h[n]) ? sign * h[n] : inf;
+        auto relax = [&](int i, int j) {
+            double &gc = e[size_t(j) * nx + i];
+            bool    changed = false;
+            for (const Offset &o : offsets) {
+                const int ii = i + o.dx, jj = j + o.dy;
+                if (ii < 0 || jj < 0 || ii >= nx || jj >= ny)
+                    continue;
+                const double cand = e[size_t(jj) * nx + ii] + o.w;
+                if (cand < gc - 1e-12) {
+                    gc      = cand;
+                    changed = true;
+                }
             }
+            return changed;
+        };
+        for (int pass = 0; pass < 4 * (nx + ny); ++pass) {
+            bool changed = false;
+            for (int j = 0; j < ny; ++j)
+                for (int i = 0; i < nx; ++i)
+                    changed |= relax(i, j);
+            for (int j = ny - 1; j >= 0; --j)
+                for (int i = nx - 1; i >= 0; --i)
+                    changed |= relax(i, j);
+            if (!changed)
+                break;
         }
-        return changed;
+        for (double &v : e)
+            v = std::isfinite(v) ? sign * v : inf;
+        return e;
     };
-    for (int pass = 0; pass < 4 * (nx + ny); ++pass) {
-        bool changed = false;
-        for (int j = 0; j < ny; ++j)
-            for (int i = 0; i < nx; ++i)
-                changed |= relax(i, j);
-        for (int j = ny - 1; j >= 0; --j)
-            for (int i = nx - 1; i >= 0; --i)
-                changed |= relax(i, j);
-        if (!changed)
-            break;
+    std::vector<double> g     = envelope(1.);
+    std::vector<double> upper = envelope(-1.);
+    {
+        // Nodes of the top that a surface misses by more than half a layer.
+        size_t off_lower = 0, off_upper = 0, nodes = 0;
+        for (size_t n = 0; n < h.size(); ++n)
+            if (std::isfinite(h[n])) {
+                ++nodes;
+                off_lower += h[n] - g[n] > 0.5 * params.layer_height;
+                off_upper += upper[n] - h[n] > 0.5 * params.layer_height;
+            }
+        if (off_upper + nodes / 50 < off_lower)
+            g.swap(upper);
     }
 
     // Around the footprint the envelope rises away from the object, which would bend the outermost
