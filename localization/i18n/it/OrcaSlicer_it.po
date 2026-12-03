@@ -40782,3 +40782,31 @@ msgstr "Larghezza della transizione attorno a una zona dipinta, in cui la temper
 # AI Translated
 msgid "Temperature change in °C and flow in percent of each zone. The depth and the gradient of the zones are set in Strength > Walls of the print settings or of this object."
 msgstr "Variazione di temperatura in °C e flusso in percentuale di ogni zona. La profondità e il gradiente delle zone si impostano in Resistenza > Pareti delle impostazioni di stampa o di questo oggetto."
+
+# AI Translated
+msgid "Flow by temperature"
+msgstr "Flusso in base alla temperatura"
+
+# AI Translated
+msgid "Calibration of a foaming filament (LW-PLA): the flow that keeps the part to size at each nozzle temperature, as temperature:flow pairs, e.g. 210:100, 230:80, 250:65, read from a temperature tower. Every extrusion is scaled by the flow at the temperature the nozzle actually has at that moment, modelled from the hotend's heating and cooling rate, relative to the flow at the nozzle temperature. Leave the flows of painted zones at 100 when using it. Empty turns it off."
+msgstr "Calibrazione di un filamento espandente (LW-PLA): il flusso che mantiene il pezzo a misura a ogni temperatura dell'ugello, come coppie temperatura:flusso, ad es. 210:100, 230:80, 250:65, ricavate da una torre di temperatura. Ogni estrusione è scalata del flusso alla temperatura che l'ugello ha davvero in quel momento (modellata dalle velocità di riscaldamento e raffreddamento dell'hotend), rispetto al flusso alla temperatura dell'ugello. Lasciare in tal caso i flussi delle zone dipinte a 100. Vuoto lo disattiva."
+
+# AI Translated
+msgid "Cooling rate"
+msgstr "Velocità di raffreddamento"
+
+# AI Translated
+msgid "How fast the nozzle cools down when its temperature is lowered while printing. Used to time temperature changes and to model the nozzle temperature of painted zones."
+msgstr "Quanto velocemente si raffredda l'ugello quando la sua temperatura viene abbassata durante la stampa. Serve a programmare i cambi di temperatura e a modellare la temperatura dell'ugello nelle zone dipinte."
+
+# AI Translated
+msgid "Heating rate"
+msgstr "Velocità di riscaldamento"
+
+# AI Translated
+msgid "How fast the nozzle heats up when its temperature is raised while printing. Used to time temperature changes and to model the nozzle temperature of painted zones."
+msgstr "Quanto velocemente si scalda l'ugello quando la sua temperatura viene alzata durante la stampa. Serve a programmare i cambi di temperatura e a modellare la temperatura dell'ugello nelle zone dipinte."
+
+# AI Translated
+msgid "Painted zones: some passes are too short for the nozzle to reach the zone's temperature (too cold or too hot for most of the pass: %1% / %2%). Make these zones larger, print them slower, or lengthen the look-ahead time."
+msgstr "Zone dipinte: alcuni passaggi sono troppo brevi perché l'ugello raggiunga la temperatura della zona (troppo freddo o caldo per la maggior parte del passaggio: %1% / %2%). Ingrandire queste zone, stamparle più lentamente o allungare il tempo di anticipo."

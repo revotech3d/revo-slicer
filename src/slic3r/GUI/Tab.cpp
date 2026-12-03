@@ -4976,6 +4976,7 @@ void TabFilament::build()
         optgroup->append_single_option_line("adaptive_nozzle_temperature_boost");
         optgroup->append_single_option_line("adaptive_nozzle_temperature_drop");
         optgroup->append_single_option_line("adaptive_nozzle_temperature_lead");
+        optgroup->append_single_option_line("adaptive_nozzle_temperature_flow");
 
         optgroup = page->new_optgroup(L("Bed temperature"), L"param_bed_temp");
         line = { L("Cool Plate (SuperTack)"),
@@ -6488,6 +6489,10 @@ if (is_marlin_flavor)
             optgroup = page->new_optgroup(L("Layer height limits"), L"param_layer_height");
             optgroup->append_single_option_line("min_layer_height", "printer_extruder_basic_information#extruder-layer-height-limits", extruder_idx);
             optgroup->append_single_option_line("max_layer_height", "printer_extruder_basic_information#extruder-layer-height-limits", extruder_idx);
+
+            optgroup = page->new_optgroup(L("Hotend"), L"param_extruder_temp");
+            optgroup->append_single_option_line("hotend_heating_rate", "", extruder_idx);
+            optgroup->append_single_option_line("hotend_cooling_rate", "", extruder_idx);
 
             optgroup = page->new_optgroup(L("Position"), L"param_position");
             optgroup->append_single_option_line("extruder_offset", "printer_extruder_basic_information#extruder-offset-position", extruder_idx);

@@ -39972,3 +39972,31 @@ msgstr "Largeur de la transition autour d'une zone peinte, dans laquelle la temp
 # AI Translated
 msgid "Temperature change in °C and flow in percent of each zone. The depth and the gradient of the zones are set in Strength > Walls of the print settings or of this object."
 msgstr "Variation de température en °C et débit en pourcentage de chaque zone. La profondeur et le dégradé des zones se règlent dans Solidité > Parois des réglages d'impression ou de cet objet."
+
+# AI Translated
+msgid "Flow by temperature"
+msgstr "Débit selon la température"
+
+# AI Translated
+msgid "Calibration of a foaming filament (LW-PLA): the flow that keeps the part to size at each nozzle temperature, as temperature:flow pairs, e.g. 210:100, 230:80, 250:65, read from a temperature tower. Every extrusion is scaled by the flow at the temperature the nozzle actually has at that moment, modelled from the hotend's heating and cooling rate, relative to the flow at the nozzle temperature. Leave the flows of painted zones at 100 when using it. Empty turns it off."
+msgstr "Calibration d'un filament moussant (LW-PLA) : le débit qui garde la pièce à la cote à chaque température de buse, en paires température:débit, p. ex. 210:100, 230:80, 250:65, relevées sur une tour de température. Chaque extrusion est mise à l'échelle par le débit à la température que la buse a réellement à cet instant (modélisée d'après les vitesses de chauffe et de refroidissement de la hotend), par rapport au débit à la température de buse. Laissez alors les débits des zones peintes à 100. Vide le désactive."
+
+# AI Translated
+msgid "Cooling rate"
+msgstr "Vitesse de refroidissement"
+
+# AI Translated
+msgid "How fast the nozzle cools down when its temperature is lowered while printing. Used to time temperature changes and to model the nozzle temperature of painted zones."
+msgstr "Vitesse à laquelle la buse refroidit quand sa température est abaissée pendant l'impression. Sert à planifier les changements de température et à modéliser la température de la buse dans les zones peintes."
+
+# AI Translated
+msgid "Heating rate"
+msgstr "Vitesse de chauffe"
+
+# AI Translated
+msgid "How fast the nozzle heats up when its temperature is raised while printing. Used to time temperature changes and to model the nozzle temperature of painted zones."
+msgstr "Vitesse à laquelle la buse chauffe quand sa température est augmentée pendant l'impression. Sert à planifier les changements de température et à modéliser la température de la buse dans les zones peintes."
+
+# AI Translated
+msgid "Painted zones: some passes are too short for the nozzle to reach the zone's temperature (too cold or too hot for most of the pass: %1% / %2%). Make these zones larger, print them slower, or lengthen the look-ahead time."
+msgstr "Zones peintes : certains passages sont trop courts pour que la buse atteigne la température de la zone (trop froide ou trop chaude pendant la majeure partie du passage : %1% / %2%). Agrandissez ces zones, imprimez-les plus lentement ou allongez le temps d’anticipation."

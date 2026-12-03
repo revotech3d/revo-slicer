@@ -7020,6 +7020,17 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionFloats{ 3. });
 
+    def = this->add("adaptive_nozzle_temperature_flow", coStrings);
+    def->label = L("Flow by temperature");
+    // TRN: Keep the example "210:100, 230:80, 250:65" unchanged, it is the format of the value.
+    def->tooltip = L("Calibration of a foaming filament (LW-PLA): the flow that keeps the part to size at each nozzle temperature, "
+                     "as temperature:flow pairs, e.g. 210:100, 230:80, 250:65, read from a temperature tower. "
+                     "Every extrusion is scaled by the flow at the temperature the nozzle actually has at that moment, "
+                     "modelled from the hotend's heating and cooling rate, relative to the flow at the nozzle temperature. "
+                     "Leave the flows of painted zones at 100 when using it. Empty turns it off.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionStrings{ "" });
+
     def = this->add("minimum_sparse_infill_area", coFloat);
     def->label = L("Minimum sparse infill threshold");
     def->category = L("Strength");
@@ -9308,10 +9319,22 @@ void PrintConfigDef::init_fff_params()
     def->set_default_value(new ConfigOptionFloats{0});
 
     def = this->add("hotend_cooling_rate", coFloats);
+    def->label = L("Cooling rate");
+    def->tooltip = L("How fast the nozzle cools down when its temperature is lowered while printing. "
+                     "Used to time temperature changes and to model the nozzle temperature of painted zones.");
+    def->sidetext = u8"\u2103/s";
+    def->min = 0.1;
+    def->mode = comAdvanced;
     def->nullable = true;
     def->set_default_value(new ConfigOptionFloatsNullable{2});
 
     def = this->add("hotend_heating_rate", coFloats);
+    def->label = L("Heating rate");
+    def->tooltip = L("How fast the nozzle heats up when its temperature is raised while printing. "
+                     "Used to time temperature changes and to model the nozzle temperature of painted zones.");
+    def->sidetext = u8"\u2103/s";
+    def->min = 0.1;
+    def->mode = comAdvanced;
     def->nullable = true;
     def->set_default_value(new ConfigOptionFloatsNullable{2});
 

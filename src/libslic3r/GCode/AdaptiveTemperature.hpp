@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../GCodeReader.hpp"
@@ -27,6 +28,13 @@ class PrintConfig;
 // Regions with a zone_nozzle_temperature_offset (reinforced or foamed zones set by modifiers) are wrapped
 // in zone markers by GCode; their extrusions add the offset to the temperature above, with or without
 // the flow and layer time terms, and the look-ahead heats the nozzle before the zone starts.
+//
+// The filter follows the temperature the nozzle actually has: every M104 starts a linear change towards its target at
+// the hotend's heating or cooling rate, and an M109 reaches its target at once. With a flow curve (a foaming filament
+// calibrated at several temperatures), the E of every extrusion after the first layer is scaled by
+// curve(modelled temperature) / curve(reference temperature), so the part keeps its size while the nozzle heats
+// into a zone and cools out of it. The model also counts the zone passes printed mostly before the nozzle reached
+// the zone's temperature, which are too short for the hotend.
 class AdaptiveTemperature
 {
 public:
@@ -41,7 +49,16 @@ public:
         double filament_area    = 0.;  // mm²
         int    range_low        = 0;
         int    range_high       = 0;
+        double heat_rate        = 2.;  // °C/s
+        double cool_rate        = 2.;  // °C/s
+        int    reference        = 0;   // °C at which the flow curve gives the calibrated flow
+        std::vector<std::pair<double, double>> flow_curve; // (°C, flow) sorted by temperature, empty = off
     };
+
+    // "210:100, 230:80" -> {{210, 1.0}, {230, 0.8}}; malformed pairs are skipped.
+    static std::vector<std::pair<double, double>> parse_flow_curve(const std::string &text);
+    // Piecewise linear, constant beyond the ends; 1 for an empty curve.
+    static double flow_at(const std::vector<std::pair<double, double>> &curve, double temperature);
 
     // emit(temperature, tool) returns the G-code line(s) setting the nozzle temperature without waiting.
     AdaptiveTemperature(const PrintConfig &config, bool zones, std::function<std::string(int, int)> emit);
@@ -53,7 +70,12 @@ public:
     bool        enabled() const;
     std::string process_layer(std::string gcode);
 
-    static constexpr int step = 2;
+    // Zone passes printed mostly more than `zone_tolerance` °C away from the zone's temperature, and all zone passes.
+    size_t cold_zone_passes() const { return m_cold_passes; }
+    size_t zone_passes() const { return m_passes; }
+
+    static constexpr int    step           = 2;
+    static constexpr double zone_tolerance = 5.;
 
 private:
     std::vector<Tool>                      m_tools;
@@ -65,9 +87,16 @@ private:
     std::vector<int>                       m_base;   // per tool, 0 = unknown
     std::vector<int>                       m_last;   // per tool, last requested temperature
     size_t                                 m_layer = 0;
+    bool                                   m_relative_e = false;
+    double                                 m_e_shift = 0.;   // absolute E: added to every E after a scaled extrusion
+    std::vector<int>                       m_target; // per tool, temperature the heater works towards
+    std::vector<double>                    m_temp;   // per tool, modelled nozzle temperature
+    size_t                                 m_passes = 0, m_cold_passes = 0;
 
     const Tool &tool(int idx) const { return m_tools[std::min<size_t>(size_t(std::max(idx, 0)), m_tools.size() - 1)]; }
     void        set_tool(int idx);
+    void        init_model();
+    bool        scales_flow() const;
 };
 
 } // namespace Slic3r

@@ -41378,3 +41378,31 @@ msgstr "Szerokość przejścia wokół malowanej strefy, w którym temperatura i
 # AI Translated
 msgid "Temperature change in °C and flow in percent of each zone. The depth and the gradient of the zones are set in Strength > Walls of the print settings or of this object."
 msgstr "Zmiana temperatury w °C i przepływ w procentach dla każdej strefy. Głębokość i gradient stref ustawia się w Struktura > Ściany w ustawieniach druku albo tego obiektu."
+
+# AI Translated
+msgid "Flow by temperature"
+msgstr "Przepływ wg temperatury"
+
+# AI Translated
+msgid "Calibration of a foaming filament (LW-PLA): the flow that keeps the part to size at each nozzle temperature, as temperature:flow pairs, e.g. 210:100, 230:80, 250:65, read from a temperature tower. Every extrusion is scaled by the flow at the temperature the nozzle actually has at that moment, modelled from the hotend's heating and cooling rate, relative to the flow at the nozzle temperature. Leave the flows of painted zones at 100 when using it. Empty turns it off."
+msgstr "Kalibracja spieniającego się filamentu (LW-PLA): przepływ, przy którym część trzyma wymiar w danej temperaturze dyszy, jako pary temperatura:przepływ, np. 210:100, 230:80, 250:65, odczytane z wieży temperatur. Każda ekstruzja jest skalowana przepływem dla temperatury, jaką dysza faktycznie ma w tej chwili (modelowanej z szybkości grzania i chłodzenia hotendu), względem przepływu w temperaturze dyszy. Przy tej opcji zostaw przepływy malowanych stref na 100. Puste pole wyłącza."
+
+# AI Translated
+msgid "Cooling rate"
+msgstr "Szybkość chłodzenia"
+
+# AI Translated
+msgid "How fast the nozzle cools down when its temperature is lowered while printing. Used to time temperature changes and to model the nozzle temperature of painted zones."
+msgstr "Jak szybko stygnie dysza po obniżeniu temperatury w trakcie druku. Służy do wyliczania czasu zmian temperatury i do modelowania temperatury dyszy w malowanych strefach."
+
+# AI Translated
+msgid "Heating rate"
+msgstr "Szybkość grzania"
+
+# AI Translated
+msgid "How fast the nozzle heats up when its temperature is raised while printing. Used to time temperature changes and to model the nozzle temperature of painted zones."
+msgstr "Jak szybko nagrzewa się dysza po podniesieniu temperatury w trakcie druku. Służy do wyliczania czasu zmian temperatury i do modelowania temperatury dyszy w malowanych strefach."
+
+# AI Translated
+msgid "Painted zones: some passes are too short for the nozzle to reach the zone's temperature (too cold or too hot for most of the pass: %1% / %2%). Make these zones larger, print them slower, or lengthen the look-ahead time."
+msgstr "Malowane strefy: część przejść jest za krótka, żeby dysza doszła do temperatury strefy (za zimno albo za gorąco przez większość przejścia: %1% / %2%). Powiększ te strefy, drukuj je wolniej albo wydłuż czas wyprzedzenia."

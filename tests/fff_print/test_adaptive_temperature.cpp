@@ -1,4 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
+#include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 #include <string>
 #include <vector>
@@ -53,7 +55,33 @@ std::string layer(const std::vector<double> &flows, bool relative = true)
     return g;
 }
 
+std::vector<double> e_values(const std::string &gcode)
+{
+    std::vector<double> out;
+    GCodeReader         reader;
+    reader.parse_buffer(gcode, [&out](GCodeReader &, const GCodeReader::GCodeLine &line) {
+        float e;
+        if (line.cmd_is("G1") && line.has('X') && line.has_value('E', e))
+            out.push_back(e);
+    });
+    return out;
+}
+
+// A foaming filament: full flow at 200 °C, half at 240 °C, heater at 10 °C/s, no flow or layer time terms.
+AdaptiveTemperature::Tool foam_tool()
+{
+    auto t       = tool();
+    t.enabled    = false;
+    t.reference  = 200;
+    t.heat_rate  = 10.;
+    t.cool_rate  = 10.;
+    t.flow_curve = AdaptiveTemperature::parse_flow_curve("240:50, 200:100");
+    return t;
+}
+
 } // namespace
+
+using Catch::Matchers::WithinAbs;
 
 TEST_CASE("Adaptive temperature leaves the first layer alone and follows the flow on the next ones", "[AdaptiveTemperature]")
 {
@@ -148,4 +176,63 @@ TEST_CASE("Adaptive temperature reaches the full zone temperature in a short zon
     const std::string out = at.process_layer(layer({5., 5., 5.}) + AdaptiveTemperature::zone_marker(5) + layer({5.}) +
                                              AdaptiveTemperature::zone_marker(0) + layer({5., 5., 5.}));
     CHECK(out.find("M104 S215") != std::string::npos);
+}
+
+TEST_CASE("Adaptive temperature reads a flow curve and interpolates it", "[AdaptiveTemperature]")
+{
+    const auto curve = AdaptiveTemperature::parse_flow_curve("230:80; 210:100,bad, 250:65");
+    REQUIRE(curve.size() == 3);
+    CHECK(curve.front().first == 210.);
+    CHECK_THAT(AdaptiveTemperature::flow_at(curve, 200.), WithinAbs(1.0, 1e-9));
+    CHECK_THAT(AdaptiveTemperature::flow_at(curve, 220.), WithinAbs(0.9, 1e-9));
+    CHECK_THAT(AdaptiveTemperature::flow_at(curve, 260.), WithinAbs(0.65, 1e-9));
+    CHECK_THAT(AdaptiveTemperature::flow_at({}, 230.), WithinAbs(1.0, 1e-9));
+}
+
+TEST_CASE("Adaptive temperature scales the flow by the temperature the nozzle has while it heats", "[AdaptiveTemperature]")
+{
+    const bool relative = GENERATE(true, false);
+    AdaptiveTemperature at({foam_tool()}, false, relative, emit);
+    REQUIRE(at.enabled());
+    at.process_layer("M109 S200\n");
+    // Heating from 200 to 240 at 10 °C/s over four 1 s moves: mean temperatures 205, 215, 225, 235,
+    // flows 1 - 0.5 * (T - 200) / 40 of the flow at 200 °C.
+    const std::string out = at.process_layer("M104 S240\n" + layer({1., 1., 1., 1.}, relative));
+    const std::vector<double> flows{0.9375, 0.8125, 0.6875, 0.5625};
+    const auto                e = e_values(out);
+    REQUIRE(e.size() == flows.size());
+    double sum = 0.;
+    for (size_t i = 0; i < flows.size(); ++i) {
+        sum += flows[i];
+        CHECK_THAT(e[i], WithinAbs(relative ? flows[i] : sum, 1e-4));
+    }
+}
+
+TEST_CASE("Adaptive temperature keeps absolute E consistent after a scaled extrusion", "[AdaptiveTemperature]")
+{
+    AdaptiveTemperature at({foam_tool()}, false, false, emit);
+    at.process_layer("M109 S200\n");
+    const std::string out = at.process_layer("M104 S240\nG1 F600\nG1 X10 E1\nG1 E0.2\nG92 E0\nG1 X20 E1\n");
+    // 1 s at a mean of 205 °C extrudes 0.9375; the retraction keeps its length, and after G92 the shift is gone.
+    CHECK(out.find("G1 E0.13750") != std::string::npos);
+    const auto e = e_values(out);
+    REQUIRE(e.size() == 2);
+    // The 0.08 s retraction heats the nozzle on to 210.8 °C, so the second move runs from 210.8 to 220.8 °C, mean 215.8.
+    CHECK_THAT(e[1], WithinAbs(1. - 0.5 * 15.8 / 40., 1e-4));
+}
+
+TEST_CASE("Adaptive temperature counts zone passes too short for the heater", "[AdaptiveTemperature]")
+{
+    auto t      = tool();
+    t.enabled   = false;
+    t.reference = 210;
+    const double rate = GENERATE(1., 50.);
+    t.heat_rate = t.cool_rate = rate;
+    AdaptiveTemperature at({t}, true, true, emit);
+    at.process_layer("M109 S210\n");
+    // A 3 s pass in a +30 °C zone: at 1 °C/s the nozzle never gets near 240 °C, at 50 °C/s it does at once.
+    at.process_layer(layer({5., 5., 5.}) + AdaptiveTemperature::zone_marker(30) + layer({5., 5., 5.}) +
+                     AdaptiveTemperature::zone_marker(0) + layer({5., 5., 5.}));
+    CHECK(at.zone_passes() == 1);
+    CHECK(at.cold_zone_passes() == (rate < 10. ? 1u : 0u));
 }

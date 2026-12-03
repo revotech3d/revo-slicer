@@ -40033,3 +40033,31 @@ msgstr "Ancho de la transición alrededor de una zona pintada, en la que la temp
 # AI Translated
 msgid "Temperature change in °C and flow in percent of each zone. The depth and the gradient of the zones are set in Strength > Walls of the print settings or of this object."
 msgstr "Cambio de temperatura en °C y flujo en porcentaje de cada zona. La profundidad y el degradado de las zonas se ajustan en Fuerza > Perímetros de los ajustes de impresión o de este objeto."
+
+# AI Translated
+msgid "Flow by temperature"
+msgstr "Flujo según temperatura"
+
+# AI Translated
+msgid "Calibration of a foaming filament (LW-PLA): the flow that keeps the part to size at each nozzle temperature, as temperature:flow pairs, e.g. 210:100, 230:80, 250:65, read from a temperature tower. Every extrusion is scaled by the flow at the temperature the nozzle actually has at that moment, modelled from the hotend's heating and cooling rate, relative to the flow at the nozzle temperature. Leave the flows of painted zones at 100 when using it. Empty turns it off."
+msgstr "Calibración de un filamento espumante (LW-PLA): el flujo que mantiene la pieza a medida en cada temperatura de la boquilla, como pares temperatura:flujo, p. ej. 210:100, 230:80, 250:65, leídos de una torre de temperatura. Cada extrusión se escala con el flujo a la temperatura que la boquilla tiene realmente en ese momento (modelada a partir de las velocidades de calentamiento y enfriamiento del hotend), respecto al flujo a la temperatura de la boquilla. Deje entonces los flujos de las zonas pintadas en 100. Vacío lo desactiva."
+
+# AI Translated
+msgid "Cooling rate"
+msgstr "Velocidad de enfriamiento"
+
+# AI Translated
+msgid "How fast the nozzle cools down when its temperature is lowered while printing. Used to time temperature changes and to model the nozzle temperature of painted zones."
+msgstr "Lo rápido que se enfría la boquilla cuando se baja su temperatura durante la impresión. Se usa para programar los cambios de temperatura y para modelar la temperatura de la boquilla en las zonas pintadas."
+
+# AI Translated
+msgid "Heating rate"
+msgstr "Velocidad de calentamiento"
+
+# AI Translated
+msgid "How fast the nozzle heats up when its temperature is raised while printing. Used to time temperature changes and to model the nozzle temperature of painted zones."
+msgstr "Lo rápido que se calienta la boquilla cuando se sube su temperatura durante la impresión. Se usa para programar los cambios de temperatura y para modelar la temperatura de la boquilla en las zonas pintadas."
+
+# AI Translated
+msgid "Painted zones: some passes are too short for the nozzle to reach the zone's temperature (too cold or too hot for most of the pass: %1% / %2%). Make these zones larger, print them slower, or lengthen the look-ahead time."
+msgstr "Zonas pintadas: algunas pasadas son demasiado cortas para que la boquilla alcance la temperatura de la zona (demasiado fría o caliente durante la mayor parte de la pasada: %1% / %2%). Agrande estas zonas, imprímalas más despacio o alargue el tiempo de anticipación."

@@ -4971,6 +4971,14 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                 file.write(m_wipe_tower->finalize(*this));
         }
     }
+    if (m_adaptive_temperature && m_adaptive_temperature->cold_zone_passes() > 0)
+        print.active_step_add_warning(
+            PrintStateBase::WarningLevel::NON_CRITICAL,
+            // TRN: %1% and %2% are numbers of zone passes, e.g. "12 / 40".
+            Slic3r::format(_(L("Painted zones: some passes are too short for the nozzle to reach the zone's temperature "
+                               "(too cold or too hot for most of the pass: %1% / %2%). Make these zones larger, print them "
+                               "slower, or lengthen the look-ahead time.")),
+                           m_adaptive_temperature->cold_zone_passes(), m_adaptive_temperature->zone_passes()));
     //BBS: the last retraction
     // Write end commands to file.
     file.write(this->retract(false, true));
