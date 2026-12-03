@@ -77,3 +77,32 @@ TEST_CASE("A zone painted on one side reaches through the part in every layer", 
     }
     CHECK(zone_layers == 20);
 }
+
+TEST_CASE("A painted zone raises the nozzle temperature in the G-code", "[ZonePainting]")
+{
+    // The same block, 250 °C nozzle with room up to 260 °C: the reinforced zone (+5) prints at 255 °C.
+    DynamicPrintConfig config = DynamicPrintConfig::full_print_config();
+    config.set_deserialize_strict({
+        {"layer_height", "0.2"},
+        {"initial_layer_print_height", "0.2"},
+        {"nozzle_temperature", "250"},
+        {"nozzle_temperature_initial_layer", "250"},
+        {"nozzle_temperature_range_low", "190"},
+        {"nozzle_temperature_range_high", "260"},
+        {"zone_paint_reinforced_offset", "5"},
+        {"gcode_comments", "1"},
+    });
+
+    Print print;
+    Model model;
+    Test::init_print({TriangleMesh(its_make_cube(20, 20, 4))}, print, model, config);
+    paint_max_x_side(*model.objects.front()->volumes.front());
+    print.apply(model, config);
+    const std::string gcode = Test::gcode(print);
+
+    size_t markers = 0;
+    for (size_t pos = gcode.find(";ZONE_TEMP:5"); pos != std::string::npos; pos = gcode.find(";ZONE_TEMP:5", pos + 1))
+        ++markers;
+    CHECK(markers >= 19); // every layer but the first one, which keeps its temperature
+    CHECK(gcode.find("M104 S255") != std::string::npos);
+}
