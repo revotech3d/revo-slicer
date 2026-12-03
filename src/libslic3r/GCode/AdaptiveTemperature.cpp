@@ -30,8 +30,12 @@ AdaptiveTemperature::AdaptiveTemperature(const PrintConfig &config, bool zones, 
         m_tools.push_back(t);
     }
     m_reader.apply_config(config);
+    // Start from the configured temperature: a print whose first layer runs at the same temperature never sets it
+    // again in the layers, and a zone needs a base to add its offset to.
     m_base.assign(m_tools.size(), 0);
     m_last.assign(m_tools.size(), 0);
+    for (size_t i = 0; i < m_tools.size(); ++i)
+        m_base[i] = m_last[i] = config.nozzle_temperature.get_at(i);
 }
 
 AdaptiveTemperature::AdaptiveTemperature(std::vector<Tool> tools, bool zones, bool relative_e, std::function<std::string(int, int)> emit)
