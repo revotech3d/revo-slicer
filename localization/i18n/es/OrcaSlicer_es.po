@@ -40182,3 +40182,11 @@ msgstr "Relleno ondulado"
 # AI Translated
 msgid "Every second layer of sparse infill rises and falls in a gentle wave of up to half a layer, and the layer above fills the troughs, so the infill layers interlock instead of meeting on a flat plane. Only where both layers have sparse infill. Experimental: use the same height for all layers."
 msgstr "Una de cada dos capas de relleno escaso sube y baja en una ola suave de hasta media capa, y la capa de encima rellena los valles, así las capas de relleno encajan en lugar de encontrarse en un plano. Solo donde ambas capas tienen relleno escaso. Experimental: usa la misma altura en todas las capas."
+
+# AI Translated
+msgid "Arc overhangs"
+msgstr "Voladizos en arcos"
+
+# AI Translated
+msgid "Fill overhangs that hang in the air with concentric arcs that grow out of the supported edge, each arc leaning on the previous one, so even 90 degree overhangs print without supports. The arcs print slowly with the overhang speed and fan. Experimental."
+msgstr "Rellena los voladizos que cuelgan en el aire con arcos concéntricos que crecen desde el borde apoyado, cada arco apoyado en el anterior, así incluso los voladizos de 90 grados se imprimen sin soportes. Los arcos se imprimen despacio, con la velocidad y el ventilador de voladizos. Experimental."

@@ -40122,3 +40122,11 @@ msgstr "Remplissage ondulé"
 # AI Translated
 msgid "Every second layer of sparse infill rises and falls in a gentle wave of up to half a layer, and the layer above fills the troughs, so the infill layers interlock instead of meeting on a flat plane. Only where both layers have sparse infill. Experimental: use the same height for all layers."
 msgstr "Une couche sur deux du remplissage clairsemé monte et descend en une douce vague d’au plus une demi-couche, et la couche du dessus remplit les creux : les couches de remplissage s’imbriquent au lieu de se rencontrer sur un plan. Seulement là où les deux couches ont un remplissage clairsemé. Expérimental : utilisez la même hauteur pour toutes les couches."
+
+# AI Translated
+msgid "Arc overhangs"
+msgstr "Surplombs en arcs"
+
+# AI Translated
+msgid "Fill overhangs that hang in the air with concentric arcs that grow out of the supported edge, each arc leaning on the previous one, so even 90 degree overhangs print without supports. The arcs print slowly with the overhang speed and fan. Experimental."
+msgstr "Remplit les surplombs qui pendent dans le vide avec des arcs concentriques qui partent du bord soutenu, chaque arc s’appuyant sur le précédent, si bien que même les surplombs à 90 degrés s’impriment sans supports. Les arcs s’impriment lentement, avec la vitesse et le ventilateur des surplombs. Expérimental."

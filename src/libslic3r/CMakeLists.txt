@@ -77,6 +77,8 @@ set(lisbslic3r_sources
     Arachne/WallToolPaths.hpp
     ArcFitter.cpp
     ArcFitter.hpp
+    ArcOverhangs.cpp
+    ArcOverhangs.hpp
     Arrange.cpp
     Arrange.hpp
     BlacklistedLibraryCheck.cpp

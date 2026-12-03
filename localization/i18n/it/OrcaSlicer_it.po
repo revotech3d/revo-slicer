@@ -40937,3 +40937,11 @@ msgstr "Riempimento ondulato"
 # AI Translated
 msgid "Every second layer of sparse infill rises and falls in a gentle wave of up to half a layer, and the layer above fills the troughs, so the infill layers interlock instead of meeting on a flat plane. Only where both layers have sparse infill. Experimental: use the same height for all layers."
 msgstr "Uno strato su due del riempimento rado sale e scende in un’onda leggera fino a mezzo strato, e lo strato sopra riempie gli avvallamenti, così gli strati di riempimento si incastrano invece di incontrarsi su un piano. Solo dove entrambi gli strati hanno riempimento rado. Sperimentale: usa la stessa altezza per tutti gli strati."
+
+# AI Translated
+msgid "Arc overhangs"
+msgstr "Sbalzi ad archi"
+
+# AI Translated
+msgid "Fill overhangs that hang in the air with concentric arcs that grow out of the supported edge, each arc leaning on the previous one, so even 90 degree overhangs print without supports. The arcs print slowly with the overhang speed and fan. Experimental."
+msgstr "Riempie gli sbalzi sospesi nel vuoto con archi concentrici che crescono dal bordo sostenuto, ognuno appoggiato al precedente, così anche gli sbalzi a 90 gradi si stampano senza supporti. Gli archi si stampano lentamente, con velocità e ventola degli sbalzi. Sperimentale."

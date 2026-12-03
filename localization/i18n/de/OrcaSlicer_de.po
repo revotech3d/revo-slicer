@@ -40684,3 +40684,11 @@ msgstr "Wellenfüllung"
 # AI Translated
 msgid "Every second layer of sparse infill rises and falls in a gentle wave of up to half a layer, and the layer above fills the troughs, so the infill layers interlock instead of meeting on a flat plane. Only where both layers have sparse infill. Experimental: use the same height for all layers."
 msgstr "Jede zweite Schicht der dünnen Füllung hebt und senkt sich in einer sanften Welle von bis zu einer halben Schicht, und die Schicht darüber füllt die Täler, sodass sich die Füllschichten verzahnen, statt auf einer flachen Ebene aufeinanderzutreffen. Nur dort, wo beide Schichten dünne Füllung haben. Experimentell: Verwenden Sie für alle Schichten dieselbe Höhe."
+
+# AI Translated
+msgid "Arc overhangs"
+msgstr "Bogen-Überhänge"
+
+# AI Translated
+msgid "Fill overhangs that hang in the air with concentric arcs that grow out of the supported edge, each arc leaning on the previous one, so even 90 degree overhangs print without supports. The arcs print slowly with the overhang speed and fan. Experimental."
+msgstr "Füllt frei hängende Überhänge mit konzentrischen Bögen, die von der gestützten Kante aus wachsen, wobei sich jeder Bogen auf den vorherigen stützt, sodass selbst 90-Grad-Überhänge ohne Stützen gedruckt werden. Die Bögen werden langsam mit Überhanggeschwindigkeit und -lüfter gedruckt. Experimentell."

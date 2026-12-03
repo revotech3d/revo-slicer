@@ -1926,6 +1926,15 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("arc_overhangs", coBool);
+    def->label = L("Arc overhangs");
+    def->category = L("Quality");
+    def->tooltip = L("Fill overhangs that hang in the air with concentric arcs that grow out of the supported edge, each arc "
+                     "leaning on the previous one, so even 90 degree overhangs print without supports. The arcs print slowly "
+                     "with the overhang speed and fan. Experimental.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("overhang_reverse", coBool);
     def->label = L("Reverse on even");
     def->full_label = L("Overhang reversal");

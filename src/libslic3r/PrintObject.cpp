@@ -19,6 +19,7 @@
 #include "MutablePolygon.hpp"
 #include "PerimeterGenerator.hpp"
 #include "PrintBase.hpp"
+#include "ArcOverhangs.hpp"
 #include "StaggeredPerimeters.hpp"
 #include "WaveInfill.hpp"
 #include "PrintConfig.hpp"
@@ -622,6 +623,43 @@ void PrintObject::make_perimeters()
     );
     m_print->throw_if_canceled();
     BOOST_LOG_TRIVIAL(debug) << "Generating perimeters in parallel - end";
+
+    // Arc overhangs, see ArcOverhangs.hpp: arcs grown from the supported edge replace the infill of the overhang.
+    for (size_t layer_idx = 1; layer_idx < m_layers.size(); ++layer_idx) {
+        const ExPolygons &below = m_layers[layer_idx - 1]->lslices;
+        for (LayerRegion *layerm : m_layers[layer_idx]->regions()) {
+            if (!layerm->region().config().arc_overhangs.value)
+                continue;
+            const Flow    flow    = layerm->flow(frExternalPerimeter);
+            const coord_t spacing = flow.scaled_spacing();
+            const ExPolygons overhangs = diff_ex(to_expolygons(layerm->slices.surfaces), offset(below, 0.5f * float(spacing)));
+            auto arcs_collection = std::make_unique<ExtrusionEntityCollection>();
+            arcs_collection->no_sort = true;
+            ExPolygons covered;
+            for (const ExPolygon &overhang : overhangs) {
+                // Only real overhangs: wider than a few lines.
+                if (overhang.area() < 9. * double(spacing) * double(spacing) || offset_ex(overhang, -float(spacing)).empty())
+                    continue;
+                ArcOverhang arcs = arc_overhang(overhang, below, spacing);
+                for (Polyline &arc : arcs.arcs) {
+                    ExtrusionPath path(erOverhangPerimeter, flow.mm3_per_mm(), flow.width(), float(m_layers[layer_idx]->height));
+                    path.polyline = Polyline3(arc);
+                    arcs_collection->append(std::move(path));
+                }
+                append(covered, std::move(arcs.covered));
+            }
+            if (arcs_collection->entities.empty())
+                continue;
+            // Print the arcs before the walls, which then rest on them.
+            layerm->perimeters.entities.insert(layerm->perimeters.entities.begin(), arcs_collection.release());
+            layerm->fill_expolygons = diff_ex(layerm->fill_expolygons, covered);
+            Surfaces kept;
+            for (const Surface &surface : layerm->fill_surfaces.surfaces)
+                for (ExPolygon &ex : diff_ex(surface.expolygon, covered))
+                    kept.emplace_back(surface, std::move(ex));
+            layerm->fill_surfaces.surfaces = std::move(kept);
+        }
+    }
 
     // Staggered (brick layer) walls, see StaggeredPerimeters.hpp.
     for (size_t layer_idx = 0; layer_idx < m_layers.size(); ++layer_idx)
@@ -1543,6 +1581,7 @@ bool PrintObject::invalidate_state_by_config_options(
             || opt_key == "min_width_top_surface"
             || opt_key == "only_one_wall_first_layer"
             || opt_key == "extra_perimeters_on_overhangs"
+            || opt_key == "arc_overhangs"
             || opt_key == "detect_overhang_wall"
             || opt_key == "initial_layer_line_width"
             || opt_key == "inner_wall_line_width"

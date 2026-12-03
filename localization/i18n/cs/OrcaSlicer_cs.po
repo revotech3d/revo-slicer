@@ -41378,3 +41378,11 @@ msgstr "Vlnitá výplň"
 # AI Translated
 msgid "Every second layer of sparse infill rises and falls in a gentle wave of up to half a layer, and the layer above fills the troughs, so the infill layers interlock instead of meeting on a flat plane. Only where both layers have sparse infill. Experimental: use the same height for all layers."
 msgstr "Každá druhá vrstva řídké výplně stoupá a klesá v mírné vlně až o půl vrstvy a vrstva nad ní vyplní údolí, takže vrstvy výplně do sebe zapadají místo toho, aby se stýkaly v rovině. Jen tam, kde obě vrstvy mají řídkou výplň. Experimentální: použijte stejnou výšku pro všechny vrstvy."
+
+# AI Translated
+msgid "Arc overhangs"
+msgstr "Převisy oblouky"
+
+# AI Translated
+msgid "Fill overhangs that hang in the air with concentric arcs that grow out of the supported edge, each arc leaning on the previous one, so even 90 degree overhangs print without supports. The arcs print slowly with the overhang speed and fan. Experimental."
+msgstr "Vyplní převisy visící ve vzduchu soustřednými oblouky, které rostou od podepřené hrany a každý se opírá o předchozí, takže i převisy pod úhlem 90 stupňů se tisknou bez podpor. Oblouky se tisknou pomalu, s rychlostí a ventilátorem pro převisy. Experimentální."

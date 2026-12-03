@@ -41546,3 +41546,11 @@ msgstr "Wypełnienie falowane"
 # AI Translated
 msgid "Every second layer of sparse infill rises and falls in a gentle wave of up to half a layer, and the layer above fills the troughs, so the infill layers interlock instead of meeting on a flat plane. Only where both layers have sparse infill. Experimental: use the same height for all layers."
 msgstr "Co druga warstwa rzadkiego wypełnienia unosi się i opada łagodną falą o wysokości do pół warstwy, a warstwa powyżej wypełnia doliny, więc warstwy wypełnienia zazębiają się zamiast stykać się na płaskiej powierzchni. Tylko tam, gdzie obie warstwy mają rzadkie wypełnienie. Funkcja eksperymentalna: używaj tej samej wysokości dla wszystkich warstw."
+
+# AI Translated
+msgid "Arc overhangs"
+msgstr "Nawisy łukami"
+
+# AI Translated
+msgid "Fill overhangs that hang in the air with concentric arcs that grow out of the supported edge, each arc leaning on the previous one, so even 90 degree overhangs print without supports. The arcs print slowly with the overhang speed and fan. Experimental."
+msgstr "Wypełnia nawisy wiszące w powietrzu koncentrycznymi łukami, które rosną od podpartej krawędzi, a każdy łuk opiera się na poprzednim, więc nawet nawisy pod kątem 90 stopni drukują się bez podpór. Łuki drukują się wolno, z prędkością i wentylatorem dla nawisów. Funkcja eksperymentalna."
