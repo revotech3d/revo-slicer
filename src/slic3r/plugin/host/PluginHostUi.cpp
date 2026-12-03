@@ -260,7 +260,7 @@ auto run_on_ui_blocking(Fn&& fn) -> std::invoke_result_t<Fn&>
 {
     using R = std::invoke_result_t<Fn&>;
     if (wxTheApp == nullptr)
-        throw std::runtime_error("OrcaSlicer application is not initialized");
+        throw std::runtime_error("[r]evo Slicer application is not initialized");
 
     if (wxIsMainThread()) {
         py::gil_scoped_release nogil;
@@ -268,7 +268,7 @@ auto run_on_ui_blocking(Fn&& fn) -> std::invoke_result_t<Fn&>
     }
 
     if (app_closing())
-        throw std::runtime_error("OrcaSlicer is closing");
+        throw std::runtime_error("[r]evo Slicer is closing");
 
     // Shared with the queued task, which can outlive an abandoned wait. The task only touches fn
     // after claiming the call, and a claimed call is always waited for, so fn is still alive then.
@@ -299,7 +299,7 @@ auto run_on_ui_blocking(Fn&& fn) -> std::invoke_result_t<Fn&>
     while (fut.wait_for(std::chrono::milliseconds(50)) != std::future_status::ready) {
         int expected = UiCallPending;
         if (app_closing() && call->state.compare_exchange_strong(expected, UiCallAbandoned))
-            throw std::runtime_error("OrcaSlicer is closing");
+            throw std::runtime_error("[r]evo Slicer is closing");
     }
     return fut.get();
 }
@@ -385,7 +385,7 @@ py::object ui_create_window(const std::string& html, const std::string& title, i
     const bool modal = (style & WINDOW_MODAL) != 0;
 
     if (wxTheApp == nullptr)
-        throw std::runtime_error("OrcaSlicer application is not initialized");
+        throw std::runtime_error("[r]evo Slicer application is not initialized");
 
     // The whole wxWindow/webview creation is deferred to a clean main-loop iteration.
     // The WebKit backends deliver script messages synchronously from inside the native
@@ -499,7 +499,7 @@ py::object ui_create_dock_panel(const std::string& html, const std::string& titl
     const int         h            = height > 0 ? height : 480;
 
     if (wxTheApp == nullptr)
-        throw std::runtime_error("OrcaSlicer application is not initialized");
+        throw std::runtime_error("[r]evo Slicer application is not initialized");
 
     // Deferred and pre-bound for the same reasons as create_window().
     const int new_id = UiRegistry::instance().reserve_id();

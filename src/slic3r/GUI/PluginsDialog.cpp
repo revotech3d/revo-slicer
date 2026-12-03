@@ -993,8 +993,8 @@ bool PluginsDialog::prompt_enable_full_access(const std::string& plugin_key)
                "Full access turns off permission auditing for this plugin: its file system, network, "
                "process, thread and event permissions are no longer checked. The plugin can read and "
                "write most files your user account can access, including startup scripts, SSH keys "
-               "and a writable OrcaSlicer installation. Modifying startup or application files can "
-               "let code run outside these checks. Direct Python access to OrcaSlicer's "
+               "and a writable [r]evo Slicer installation. Modifying startup or application files can "
+               "let code run outside these checks. Direct Python access to [r]evo Slicer's "
                "configuration, secret, certificate and install-state paths stays blocked, but "
                "subprocesses are not restricted. Full access is not a sandbox.\n\n"
                "Only enable this for a plugin you trust."),

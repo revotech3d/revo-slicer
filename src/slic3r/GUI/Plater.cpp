@@ -10071,11 +10071,11 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                                                  _sparse_infill_pattern == ipLockedZag;
                         if (!is_safe_to_rotate) {
                             wxString msg_text = _(
-                                L("This project was created with an OrcaSlicer 2.3.1-alpha and uses "
+                                L("This project was created with an [r]evo Slicer 2.3.1-alpha and uses "
                                   "infill rotation template settings that may not work properly with your current infill pattern. "
                                   "This could result in weak support or print quality issues."));
                             msg_text += "\n\n" +
-                                        _(L("Would you like OrcaSlicer to automatically fix this by clearing the rotation template settings?"));
+                                        _(L("Would you like [r]evo Slicer to automatically fix this by clearing the rotation template settings?"));
                             MessageDialog dialog(wxGetApp().plater(), msg_text, "", wxICON_WARNING | wxYES | wxNO);
                             dialog.SetButtonLabel(wxID_YES, _L("Yes"));
                             dialog.SetButtonLabel(wxID_NO, _L("No"));
@@ -15235,7 +15235,7 @@ void Plater::priv::set_project_name(const wxString& project_name)
     if (!m_project_name.IsEmpty())
         wxGetApp().mainframe->update_title_colour_after_set_title();
 #else
-    wxGetApp().mainframe->SetTitle(m_project_name + " - OrcaSlicer");
+    wxGetApp().mainframe->SetTitle(m_project_name + " - [r]evo Slicer");
     wxGetApp().mainframe->topbar()->SetTitle(m_project_name);
 #endif
 }
@@ -15255,7 +15255,7 @@ void Plater::priv::update_title_dirty_status()
     wxGetApp().mainframe->SetTitle(title);
     wxGetApp().mainframe->update_title_colour_after_set_title();
 #else
-    wxGetApp().mainframe->SetTitle(title + " - OrcaSlicer");
+    wxGetApp().mainframe->SetTitle(title + " - [r]evo Slicer");
     wxGetApp().mainframe->topbar()->SetTitle(title);
 #endif    
 }
@@ -18130,7 +18130,7 @@ void Plater::calib_flowrate(bool is_linear, int pass, InfillPattern pattern) {
         return;
     wxString calib_name;
     if (is_linear) {
-        calib_name = pass == 2 ? _L("Orca YOLO Flow Calibration - Perfectionist version") : _L("Orca YOLO Flow Calibration");
+        calib_name = pass == 2 ? _L("[r]evo YOLO Flow Calibration - Perfectionist version") : _L("[r]evo YOLO Flow Calibration");
     } else
         calib_name = wxString::Format(_L("Flowrate Test - Pass%d"), pass);
 

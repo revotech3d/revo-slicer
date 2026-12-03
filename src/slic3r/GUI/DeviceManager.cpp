@@ -452,7 +452,7 @@ wxString MachineObject::get_printer_type_display_str() const
     if (!display_name.empty())
         return display_name;
     else if (printer_type == "orcasonar")
-        return "OrcaSonar Printer";
+        return "[r]evo Sonar Printer";
     else
         return _L("Unknown");
 }

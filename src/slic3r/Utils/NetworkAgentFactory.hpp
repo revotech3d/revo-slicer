@@ -28,7 +28,7 @@ using PrinterAgentFactory =
 struct PrinterAgentInfo
 {
     std::string         id;           // Registry/config key, e.g. "orca" or a plugin AgentInfo::id
-    std::string         display_name; // e.g., "Orca Native", "Bambu Lab"
+    std::string         display_name; // e.g., "[r]evo Native", "Bambu Lab"
     std::string         plugin_identifier;     // Empty for built-ins, otherwise <plugin_key>;<uuid>;<capability_name>
     PrinterAgentFactory factory;      // Function to create the agent
 

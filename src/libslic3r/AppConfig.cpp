@@ -116,7 +116,7 @@ bool AppConfig::get_stealth_mode()
 
 bool AppConfig::get_hide_login_side_panel()
 {
-    return get_bool("hide_login_side_panel");
+    return true; // [r]evo Slicer: no Orca or Bambu cloud login on the home page
 }
 
 void AppConfig::reset()
