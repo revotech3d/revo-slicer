@@ -1379,6 +1379,7 @@ std::shared_ptr<const NonPlanarField> PrintObject::build_nonplanar_field() const
     params.z_base        = m_layers[1]->print_z;
     params.layer_height  = layer_height;
     params.gap_width     = this->config().nonplanar_gap_width.value;
+    params.conical_angle = this->config().nonplanar_conical_angle.value;
     // The curved layers stretch and squeeze, so they must stay inside the layer height limits of every nozzle the object uses.
     std::vector<unsigned int> extruders = this->object_extruders();
     if (extruders.empty())
@@ -1438,8 +1439,26 @@ void PrintObject::slice_volumes()
     std::vector<float>                   slice_zs      = zs_from_layers(m_layers);
     std::vector<VolumeSlices> objSliceByVolume;
     m_nonplanar_field.reset();
-    if (!slice_zs.empty() && this->config().nonplanar_layers.value)
+    if (!slice_zs.empty() && this->config().nonplanar_layers.value) {
         m_nonplanar_field = this->build_nonplanar_field();
+        // Conical layers lowered outwards make the flattened object taller than the object: add layers of the same height
+        // on top. The empty ones are removed below.
+        if (m_nonplanar_field->conical()) {
+            const coordf_t zmin   = m_slicing_params.object_print_z_min;
+            const coordf_t height = m_layers.back()->height;
+            while (m_layers.back()->print_z - zmin < m_nonplanar_field->top() - EPSILON) {
+                Layer *prev  = m_layers.back();
+                Layer *layer = new Layer(prev->id() + 1, this, height, prev->print_z + height, prev->print_z - zmin + 0.5 * height);
+                prev->upper_layer  = layer;
+                layer->lower_layer = prev;
+                layer->m_regions.reserve(m_shared_regions->all_regions.size());
+                for (const std::unique_ptr<PrintRegion> &pr : m_shared_regions->all_regions)
+                    layer->m_regions.emplace_back(new LayerRegion(layer, pr.get()));
+                m_layers.emplace_back(layer);
+            }
+            slice_zs = zs_from_layers(m_layers);
+        }
+    }
     if (!slice_zs.empty()) {
         objSliceByVolume = slice_volumes_inner(
             print->config(), this->config(), this->trafo_centered(),

@@ -22,6 +22,16 @@ Because the slope of `g` is bounded, `k` and with it the extrusion multiplier ch
 
 The clearance angle comes from the toolhead geometry in the printer settings: `atan(flat_belt_head_clearance_z / flat_belt_head_clearance_y)`, the nozzle reach below the toolhead over the distance to its edge.
 
+## Conical mode
+
+`nonplanar_conical_angle` replaces the column map by cones around the centre of the object's footprint, for overhangs rather than tops. A cone lowered outwards (positive angle) puts every point of an outward overhang on the layer below it; a negative angle serves inward overhangs. With `s(x, y) = -r tan(a)`, `r` the distance from the centre and `a` the angle clamped to the toolhead clearance angle:
+
+- Curving: `z = z' + s * clamp((z' - z_base) / R, 0, 1)`.
+- Flattening is the closed-form inverse: linear inside the ramp, `z' = z - s` above it.
+- Extrusion is scaled by the curved thickness of the layer over the flat one, `1 + s / R` inside the ramp and `1` above it.
+
+The ramp `R` lets the cones grow out of the flat base without dipping below it. `R` is a whole number of layers, large enough that the ramp layers stay within half a layer of the nominal height and inside the nozzle's layer height limits. Cones lowered outwards make the flattened mesh taller than the object, so `slice_volumes()` appends layers of the same height up to the flattened top. The top of the object is printed in conical layers like the rest, and there is no slope direction.
+
 ## Pipeline hooks
 
 - `PrintObject::build_nonplanar_field()` (in `PrintObjectSlice.cpp`) builds the map from the object's model parts in the slicing frame once the layers exist, and `slice_volume()` slices every volume through `NonPlanarField::flatten()`. Flattening first splits edges above `z_base` that are longer than 1 mm in XY. The split depends only on the edge, so both triangles of a shared edge split it the same way and the mesh stays watertight.

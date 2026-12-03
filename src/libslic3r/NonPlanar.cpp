@@ -37,6 +37,41 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
     field->m_cell         = params.cell;
     field->m_z_base       = params.z_base;
     field->m_layer_height = params.layer_height;
+    if (params.conical_angle != 0.) {
+        const double angle = std::clamp(params.conical_angle, -params.max_angle_deg, params.max_angle_deg);
+        field->m_conical   = true;
+        field->m_tan       = std::tan(angle * PI / 180.);
+        field->m_center    = 0.5 * (bb_min + bb_max);
+        double r_max = 0.;
+        for (const indexed_triangle_set &its : parts)
+            for (const stl_vertex &v : its.vertices)
+                r_max = std::max(r_max, (Vec2d(v.x(), v.y()) - field->m_center).norm());
+        // In the ramp the layers are 1 + s / R times as thick: keep that within half a layer either way
+        // and inside the nozzle's layer height limits.
+        double room = 0.5;
+        if (field->m_tan > 0. && params.min_thickness > 0.)
+            room = std::min(room, 1. - params.min_thickness / params.layer_height);
+        if (field->m_tan < 0. && params.max_thickness > 0.)
+            room = std::min(room, params.max_thickness / params.layer_height - 1.);
+        const double rise = r_max * std::abs(field->m_tan);
+        if (rise > EPSILON && room < 0.05) {
+            // TRN Non-planar layers, conical mode. %1%: layer height in mm.
+            error = format(_u8L("Non-planar layers: conical layers need room to grow thinner and thicker than the layer height (%1% mm). "
+                                "Pick a layer height between the printer's layer height limits."),
+                           float_to_string_decimal_point(params.layer_height, 3));
+            return nullptr;
+        }
+        // A whole number of layers, so the ramp ends on a layer boundary.
+        field->m_ramp  = std::max(1., std::ceil(rise / room / params.layer_height - EPSILON)) * params.layer_height;
+        // Height of the flattened object: cones lowered outwards lift the outer columns in the flat frame.
+        field->m_top = params.z_base;
+        for (const indexed_triangle_set &its : parts)
+            for (const stl_vertex &v : its.vertices)
+                field->m_top = std::max(field->m_top, field->flatten_z(Vec2d(v.x(), v.y()), double(v.z())));
+        field->m_k_min = field->m_tan > 0. ? 1. - rise / field->m_ramp : 1.;
+        field->m_k_max = field->m_tan < 0. ? 1. + rise / field->m_ramp : 1.;
+        return field;
+    }
     const double cell     = params.cell;
     const double margin   = 2. * cell;
     field->m_origin       = bb_min - Vec2d(margin, margin);
@@ -254,6 +289,8 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
 
 double NonPlanarField::k(const Vec2d &p) const
 {
+    if (m_conical)
+        return 1.;
     const double fx = std::clamp((p.x() - m_origin.x()) / m_cell, 0., double(m_nx - 1) - 1e-6);
     const double fy = std::clamp((p.y() - m_origin.y()) / m_cell, 0., double(m_ny - 1) - 1e-6);
     const int    i = int(fx), j = int(fy);
@@ -264,12 +301,31 @@ double NonPlanarField::k(const Vec2d &p) const
 
 double NonPlanarField::flatten_z(const Vec2d &p, double z) const
 {
-    return z > m_z_base ? m_z_base + (z - m_z_base) / this->k(p) : z;
+    if (z <= m_z_base)
+        return z;
+    if (m_conical) {
+        // Inverse of curve_z: linear inside the ramp, a plain shift above it.
+        const double s = this->cone_shift(p);
+        return z < m_z_base + m_ramp + s ? (z + s * m_z_base / m_ramp) / (1. + s / m_ramp) : z - s;
+    }
+    return m_z_base + (z - m_z_base) / this->k(p);
 }
 
 double NonPlanarField::curve_z(const Vec2d &p, double z_flat) const
 {
-    return z_flat > m_z_base ? m_z_base + (z_flat - m_z_base) * this->k(p) : z_flat;
+    if (z_flat <= m_z_base)
+        return z_flat;
+    if (m_conical)
+        return z_flat + this->cone_shift(p) * std::min(1., (z_flat - m_z_base) / m_ramp);
+    return m_z_base + (z_flat - m_z_base) * this->k(p);
+}
+
+double NonPlanarField::flow_scale(const Vec2d &p, double z_flat) const
+{
+    if (!m_conical)
+        return this->k(p);
+    // Thickness of the curved layer whose flat top is z_flat, over the flat layer height.
+    return (this->curve_z(p, z_flat) - this->curve_z(p, z_flat - m_layer_height)) / m_layer_height;
 }
 
 void NonPlanarField::flatten(indexed_triangle_set &its, double max_edge) const
@@ -337,7 +393,7 @@ void NonPlanarField::flatten(indexed_triangle_set &its, double max_edge) const
     const double snap = 0.25 * m_layer_height;
     for (stl_vertex &v : its.vertices) {
         double z = this->flatten_z(Vec2d(v.x(), v.y()), double(v.z()));
-        if (z > m_top && z < m_top + snap)
+        if (!m_conical && z > m_top && z < m_top + snap)
             z = m_top;
         v.z() = float(z);
     }
@@ -470,7 +526,7 @@ std::string NonPlanarGCode::process_layer(const std::string &gcode, double print
             if (l.has_axis('I')) w.emit_axis('I', l.val[int('I')], GCodeFormatter::xyz_digits(m_high_precision));
             if (l.has_axis('J')) w.emit_axis('J', l.val[int('J')], GCodeFormatter::xyz_digits(m_high_precision));
             if (l.has_axis('R')) w.emit_axis('R', l.val[int('R')], GCodeFormatter::xyz_digits(m_high_precision));
-            if (l.has_axis('E')) emit_e(w, de > 0. && curved ? de * field.k(0.5 * (from + to) - m_origin) : de);
+            if (l.has_axis('E')) emit_e(w, de > 0. && curved ? de * field.flow_scale(0.5 * (from + to) - m_origin, m_layer_z) : de);
             if (l.has_axis('F')) w.emit_f(l.val[int('F')]);
             w.emit_comment(true, comment);
             w.append_to(out);
@@ -486,7 +542,7 @@ std::string NonPlanarGCode::process_layer(const std::string &gcode, double print
             if (l.has_axis('X')) w.emit_axis('X', to.x(), GCodeFormatter::xyz_digits(m_high_precision));
             if (l.has_axis('Y')) w.emit_axis('Y', to.y(), GCodeFormatter::xyz_digits(m_high_precision));
             if (l.has_axis('Z') || (curved && moves)) w.emit_z(curved_z(to, z_to));
-            if (l.has_axis('E')) emit_e(w, de > 0. && curved && moves ? de * field.k(to - m_origin) : de);
+            if (l.has_axis('E')) emit_e(w, de > 0. && curved && moves ? de * field.flow_scale(to - m_origin, m_layer_z) : de);
             if (l.has_axis('F')) w.emit_f(l.val[int('F')]);
             w.emit_comment(true, comment);
             w.append_to(out);
@@ -505,7 +561,7 @@ std::string NonPlanarGCode::process_layer(const std::string &gcode, double print
             w.emit_z(curved_z(p, zc));
             if (l.has_axis('E')) {
                 const double e = de / pieces;
-                emit_e(w, e > 0. ? e * field.k(from + (to - from) * (0.5 * (t0 + t1)) - m_origin) : e);
+                emit_e(w, e > 0. ? e * field.flow_scale(from + (to - from) * (0.5 * (t0 + t1)) - m_origin, m_layer_z) : e);
             }
             if (i == 1 && l.has_axis('F'))
                 w.emit_f(l.val[int('F')]);

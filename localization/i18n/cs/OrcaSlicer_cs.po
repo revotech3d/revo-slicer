@@ -41386,3 +41386,16 @@ msgstr "Převisy oblouky"
 # AI Translated
 msgid "Fill overhangs that hang in the air with concentric arcs that grow out of the supported edge, each arc leaning on the previous one, so even 90 degree overhangs print without supports. The arcs print slowly with the overhang speed and fan. Experimental."
 msgstr "Vyplní převisy visící ve vzduchu soustřednými oblouky, které rostou od podepřené hrany a každý se opírá o předchozí, takže i převisy pod úhlem 90 stupňů se tisknou bez podpor. Oblouky se tisknou pomalu, s rychlostí a ventilátorem pro převisy. Experimentální."
+
+# AI Translated
+msgid "Conical layers"
+msgstr "Kuželové vrstvy"
+
+# AI Translated
+msgid "Instead of following the top, print the curved layers as cones around the center of the object. A positive angle lowers the layers towards the outside, so overhangs leaning outwards rest on the layer below; a negative angle does the same for overhangs leaning inwards. The angle is limited by the toolhead clearance. The cones grow out of the flat first layers over a few layers. 0 turns it off."
+msgstr "Místo sledování horní plochy tiskne zakřivené vrstvy jako kužele kolem středu objektu. Kladný úhel snižuje vrstvy směrem ven, takže převisy nakloněné ven spočívají na vrstvě pod nimi; záporný úhel dělá totéž pro převisy nakloněné dovnitř. Úhel je omezen volným prostorem tiskové hlavy. Kužele vyrůstají z plochých prvních vrstev během několika vrstev. 0 vypíná."
+
+# AI Translated
+#, possible-boost-format
+msgid "Non-planar layers: conical layers need room to grow thinner and thicker than the layer height (%1% mm). Pick a layer height between the printer's layer height limits."
+msgstr "Neplanární vrstvy: kuželové vrstvy potřebují rezervu, aby mohly být tenčí i silnější než výška vrstvy (%1% mm). Zvolte výšku vrstvy v mezích výšky vrstvy tiskárny."

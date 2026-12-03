@@ -1156,7 +1156,7 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
     toggle_line("ironing_speed", has_ironing || has_support_ironing, -1, _L("Enable ironing or support ironing to edit ironing speed."));
 
     bool has_nonplanar = config->opt_bool("nonplanar_layers");
-    for (auto el : {"nonplanar_gap_width", "nonplanar_top_along_slope"})
+    for (auto el : {"nonplanar_gap_width", "nonplanar_top_along_slope", "nonplanar_conical_angle"})
         toggle_line(el, has_nonplanar, -1, _L("Enable non-planar layers to use this setting."));
 
     bool has_zaa = config->opt_bool("zaa_enabled");

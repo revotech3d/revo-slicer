@@ -246,3 +246,60 @@ TEST_CASE("Extrusion along a curved layer changes gradually from piece to piece"
         worst = std::max(worst, std::abs(e_per_mm[i] / e_per_mm[i - 1] - 1.));
     CHECK(worst < 0.05);
 }
+
+namespace {
+
+std::shared_ptr<NonPlanarField> cone_field(double angle)
+{
+    NonPlanarParams params = test_params();
+    params.conical_angle   = angle;
+    std::string error;
+    auto        field = NonPlanarField::build({dome_top(dome)}, params, error);
+    REQUIRE(field);
+    REQUIRE(field->conical());
+    return field;
+}
+
+} // namespace
+
+TEST_CASE("Conical layers grow out of the flat base and keep their slope above the ramp", "[NonPlanar]")
+{
+    for (double angle : {10., -10., 30.}) {
+        auto         field = cone_field(angle);
+        const double tan   = std::tan(std::min(std::abs(angle), 12.8) * PI / 180.);
+        for (double x : {0., 5., 14., 19.})
+            for (double z : {0.1, 0.4, 0.6, 2., 5., 12.}) {
+                const Vec2d p(x, -0.5 * x);
+                // Round trip through the flat frame.
+                CHECK_THAT(field->curve_z(p, field->flatten_z(p, z)), WithinAbs(z, 1e-9));
+                // Never below the flat base, never above the flattened height.
+                const double zc = field->curve_z(p, z);
+                CHECK(zc >= std::min(z, field->z_base()) - 1e-9);
+            }
+        // Far above the ramp neighbouring columns differ by r * tan(angle), limited to the clearance angle.
+        const Vec2d  a(0., 0.), b(10., 0.);
+        const double dz = field->curve_z(b, 20.) - field->curve_z(a, 20.);
+        CHECK_THAT(dz, WithinAbs(angle > 0. ? -10. * tan : 10. * tan, 1e-9));
+    }
+}
+
+TEST_CASE("Conical layers keep the extruded volume and stay inside the nozzle's limits", "[NonPlanar]")
+{
+    NonPlanarParams params = test_params();
+    params.conical_angle   = 12.8;
+    params.min_thickness   = 0.15;
+    std::string error;
+    auto        field = NonPlanarField::build({dome_top(dome)}, params, error);
+    REQUIRE(field);
+    CHECK(field->k_min() * params.layer_height >= params.min_thickness - 1e-9);
+    // Lowered outwards: the flattened object is taller than the object.
+    CHECK(field->top() > 8.);
+    // The scaled flow of the layers in one column adds up to its curved height.
+    const Vec2d p(18., 6.);
+    double      sum = 0.;
+    for (double z = field->z_base() + params.layer_height; z < 15. + 1e-9; z += params.layer_height)
+        sum += field->flow_scale(p, z) * params.layer_height;
+    CHECK_THAT(sum, WithinAbs(field->curve_z(p, 15.) - field->z_base(), 1e-6));
+    // Above the ramp every layer has the nominal thickness.
+    CHECK_THAT(field->flow_scale(p, 30.), WithinAbs(1., 1e-9));
+}

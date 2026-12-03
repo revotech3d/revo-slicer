@@ -1503,7 +1503,7 @@ static std::vector<std::string> s_Preset_print_options{
     "seam_slope_steps",
     "seam_slope_inner_walls",
     "scarf_overhang_threshold",
-    "nonplanar_layers", "nonplanar_gap_width", "nonplanar_top_along_slope",
+    "nonplanar_layers", "nonplanar_gap_width", "nonplanar_top_along_slope", "nonplanar_conical_angle",
     "interlocking_beam",
     "interlocking_orientation",
     "interlocking_beam_layer_count",

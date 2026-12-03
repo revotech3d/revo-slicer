@@ -5319,6 +5319,19 @@ void PrintConfigDef::init_fff_params()
     def->mode     = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("nonplanar_conical_angle", coFloat);
+    def->label    = L("Conical layers");
+    def->category = L("Quality");
+    def->tooltip  = L("Instead of following the top, print the curved layers as cones around the center of the object. "
+                      "A positive angle lowers the layers towards the outside, so overhangs leaning outwards rest on the layer below; "
+                      "a negative angle does the same for overhangs leaning inwards. The angle is limited by the toolhead clearance. "
+                      "The cones grow out of the flat first layers over a few layers. 0 turns it off.");
+    def->sidetext = u8"°";	// degrees, don't need translation
+    def->min      = -45;
+    def->max      = 45;
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(0.));
+
     def = this->add("zaa_enabled", coBool);
     def->label    = L("Z contouring enabled");
     def->category = L("Quality");

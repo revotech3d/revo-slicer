@@ -40945,3 +40945,16 @@ msgstr "Sbalzi ad archi"
 # AI Translated
 msgid "Fill overhangs that hang in the air with concentric arcs that grow out of the supported edge, each arc leaning on the previous one, so even 90 degree overhangs print without supports. The arcs print slowly with the overhang speed and fan. Experimental."
 msgstr "Riempie gli sbalzi sospesi nel vuoto con archi concentrici che crescono dal bordo sostenuto, ognuno appoggiato al precedente, così anche gli sbalzi a 90 gradi si stampano senza supporti. Gli archi si stampano lentamente, con velocità e ventola degli sbalzi. Sperimentale."
+
+# AI Translated
+msgid "Conical layers"
+msgstr "Strati conici"
+
+# AI Translated
+msgid "Instead of following the top, print the curved layers as cones around the center of the object. A positive angle lowers the layers towards the outside, so overhangs leaning outwards rest on the layer below; a negative angle does the same for overhangs leaning inwards. The angle is limited by the toolhead clearance. The cones grow out of the flat first layers over a few layers. 0 turns it off."
+msgstr "Invece di seguire la parte superiore, stampa gli strati curvi come coni attorno al centro dell'oggetto. Un angolo positivo abbassa gli strati verso l'esterno, così le sporgenze inclinate verso l'esterno poggiano sullo strato sottostante; un angolo negativo fa lo stesso per le sporgenze inclinate verso l'interno. L'angolo è limitato dallo spazio libero della testina. I coni nascono dai primi strati piatti nell'arco di alcuni strati. 0 lo disattiva."
+
+# AI Translated
+#, possible-boost-format
+msgid "Non-planar layers: conical layers need room to grow thinner and thicker than the layer height (%1% mm). Pick a layer height between the printer's layer height limits."
+msgstr "Strati non planari: gli strati conici hanno bisogno di margine per diventare più sottili e più spessi dell'altezza strato (%1% mm). Scegli un'altezza strato entro i limiti di altezza strato della stampante."

@@ -41554,3 +41554,16 @@ msgstr "Nawisy łukami"
 # AI Translated
 msgid "Fill overhangs that hang in the air with concentric arcs that grow out of the supported edge, each arc leaning on the previous one, so even 90 degree overhangs print without supports. The arcs print slowly with the overhang speed and fan. Experimental."
 msgstr "Wypełnia nawisy wiszące w powietrzu koncentrycznymi łukami, które rosną od podpartej krawędzi, a każdy łuk opiera się na poprzednim, więc nawet nawisy pod kątem 90 stopni drukują się bez podpór. Łuki drukują się wolno, z prędkością i wentylatorem dla nawisów. Funkcja eksperymentalna."
+
+# AI Translated
+msgid "Conical layers"
+msgstr "Warstwy stożkowe"
+
+# AI Translated
+msgid "Instead of following the top, print the curved layers as cones around the center of the object. A positive angle lowers the layers towards the outside, so overhangs leaning outwards rest on the layer below; a negative angle does the same for overhangs leaning inwards. The angle is limited by the toolhead clearance. The cones grow out of the flat first layers over a few layers. 0 turns it off."
+msgstr "Zamiast podążać za górą, drukuje zakrzywione warstwy jako stożki wokół środka obiektu. Dodatni kąt obniża warstwy w stronę zewnętrzną, więc nawisy pochylone na zewnątrz opierają się na warstwie poniżej; ujemny kąt robi to samo dla nawisów pochylonych do środka. Kąt jest ograniczony prześwitem głowicy. Stożki wyrastają z płaskich pierwszych warstw w ciągu kilku warstw. 0 wyłącza."
+
+# AI Translated
+#, possible-boost-format
+msgid "Non-planar layers: conical layers need room to grow thinner and thicker than the layer height (%1% mm). Pick a layer height between the printer's layer height limits."
+msgstr "Warstwy nieplanarne: warstwy stożkowe muszą mieć zapas, by być cieńsze i grubsze niż wysokość warstwy (%1% mm). Wybierz wysokość warstwy pomiędzy limitami wysokości warstwy drukarki."

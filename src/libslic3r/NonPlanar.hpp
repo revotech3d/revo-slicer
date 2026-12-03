@@ -23,6 +23,14 @@ namespace Slic3r {
 //
 // Layers up to z_base stay flat, so the first layers lie on the bed as usual. The flattened top is
 // a whole number of layers above z_base, which makes the last layer follow g exactly.
+//
+// Conical mode (conical_angle != 0) replaces the column map by cones around the center of the object,
+// so overhangs pointing outwards (positive angle) or inwards (negative angle) lean on the layer below:
+//
+//   s(x, y)  = -r(x, y) * tan(angle), r the distance from the center
+//   curve:   z  = z' + s * ramp(z'),   ramp = clamp((z' - z_base) / R, 0, 1), extrusion scaled by dz/dz'
+//
+// The ramp of height R lets the cones grow out of the flat base without going below it.
 struct NonPlanarParams
 {
     double max_angle_deg { 12.8 }; // steepest slope the toolhead clears
@@ -34,6 +42,8 @@ struct NonPlanarParams
     // Gaps in the top up to this width (slots between lamellae, grooves) are bridged in the height field,
     // so the curved layers follow the tops of the lamellae instead of dipping into every slot (0 = off).
     double gap_width     { 0. };
+    // Slope of the conical layers, degrees (0 = layers follow the top of the model).
+    double conical_angle { 0. };
 };
 
 class NonPlanarField
@@ -45,8 +55,11 @@ public:
                                                  const NonPlanarParams                   &params,
                                                  std::string                             &error);
 
-    // Thickness ratio of the layers at p (1 outside the curved part).
+    // Thickness ratio of the layers at p (1 outside the curved part, 1 in conical mode).
     double k(const Vec2d &p) const;
+    // Thickness ratio of the curved layer through (p, z_flat): the factor its extrusion is scaled by.
+    double flow_scale(const Vec2d &p, double z_flat) const;
+    bool   conical() const { return m_conical; }
     double flatten_z(const Vec2d &p, double z) const;
     double curve_z(const Vec2d &p, double z_flat) const;
     // Flatten a mesh given in the slicing frame. Edges above z_base longer than max_edge in XY are
@@ -54,6 +67,7 @@ public:
     void   flatten(indexed_triangle_set &its, double max_edge = 1.) const;
 
     double z_base() const { return m_z_base; }
+    // Top of the flattened object (in conical mode the highest flattened vertex).
     double top() const { return m_top; }
     double layer_height() const { return m_layer_height; }
     double k_min() const { return m_k_min; }
@@ -69,6 +83,11 @@ private:
     double              m_k_min { 1. };
     double              m_k_max { 1. };
     double              m_slope_direction { -1. };
+    bool                m_conical { false };
+    Vec2d               m_center { Vec2d::Zero() };
+    double              m_tan { 0. };  // tan(conical_angle)
+    double              m_ramp { 1. }; // R
+    double              cone_shift(const Vec2d &p) const { return -(p - m_center).norm() * m_tan; }
     Vec2d               m_origin { Vec2d::Zero() };
     double              m_cell { 0.5 };
     int                 m_nx { 0 };
