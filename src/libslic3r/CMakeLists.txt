@@ -385,6 +385,8 @@ set(lisbslic3r_sources
     MTUtils.hpp
     MultiMaterialSegmentation.cpp
     MultiMaterialSegmentation.hpp
+    ZoneSweep.cpp
+    ZoneSweep.hpp
     MultiPoint.cpp
     MultiPoint.hpp
     MutablePolygon.cpp

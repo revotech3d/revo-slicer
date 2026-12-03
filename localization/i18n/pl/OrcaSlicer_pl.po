@@ -41589,8 +41589,8 @@ msgid "Painted zone depth"
 msgstr "Głębokość malowanej strefy"
 
 # AI Translated
-msgid "How deep a zone painted on the surface with the zone brush reaches into the object. 0 extends it through the whole cross-section, up to the zones painted elsewhere."
-msgstr "Jak głęboko strefa namalowana na powierzchni pędzlem stref sięga w głąb obiektu. 0 rozciąga ją na cały przekrój, aż do stref namalowanych w innych miejscach."
+msgid "How deep a zone painted on the surface with the zone brush reaches into the object, straight in from the paint. 0 takes it through the whole object behind the paint."
+msgstr "Jak głęboko strefa namalowana na powierzchni pędzlem stref sięga w głąb obiektu, prosto od malowania. 0 przeprowadza ją przez cały obiekt za malowaniem."
 
 # AI Translated
 msgid "Entering zone painting"

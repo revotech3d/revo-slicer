@@ -40980,8 +40980,8 @@ msgid "Painted zone depth"
 msgstr "Profondità della zona dipinta"
 
 # AI Translated
-msgid "How deep a zone painted on the surface with the zone brush reaches into the object. 0 extends it through the whole cross-section, up to the zones painted elsewhere."
-msgstr "Quanto in profondità una zona dipinta sulla superficie con il pennello zone entra nell'oggetto. 0 la estende su tutta la sezione, fino alle zone dipinte altrove."
+msgid "How deep a zone painted on the surface with the zone brush reaches into the object, straight in from the paint. 0 takes it through the whole object behind the paint."
+msgstr "Quanto in profondità una zona dipinta sulla superficie con il pennello zone entra nell'oggetto, dritta dalla pittura. 0 la fa passare attraverso tutto l'oggetto dietro la pittura."
 
 # AI Translated
 msgid "Entering zone painting"

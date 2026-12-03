@@ -7,6 +7,7 @@ add_executable(${_TEST_NAME}_tests
 	test_adaptive_temperature.cpp
 	test_arc_overhangs.cpp
 	test_stress_aligned.cpp
+	test_zone_sweep.cpp
 	test_calib.cpp
 	test_cooling.cpp
 	test_extrusion_entity.cpp

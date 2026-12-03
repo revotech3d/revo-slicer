@@ -6115,8 +6115,8 @@ void PrintConfigDef::init_fff_params()
     def = this->add("zone_paint_depth", coFloat);
     def->label = L("Painted zone depth");
     def->category = L("Strength");
-    def->tooltip = L("How deep a zone painted on the surface with the zone brush reaches into the object. "
-                     "0 extends it through the whole cross-section, up to the zones painted elsewhere.");
+    def->tooltip = L("How deep a zone painted on the surface with the zone brush reaches into the object, straight in from the paint. "
+                     "0 takes it through the whole object behind the paint.");
     def->sidetext = L("mm");
     def->min = 0;
     def->max = 1000;

@@ -20,6 +20,7 @@
 #include "PrintConfig.hpp"
 #include "TriangleMeshSlicer.hpp"
 #include "Surface.hpp"
+#include "ZoneSweep.hpp"
 #include "libslic3r.h"
 
 #include <numeric>
@@ -2515,8 +2516,33 @@ std::vector<std::vector<ExPolygons>> zone_segmentation_by_painting(const PrintOb
     // The unpainted shells must not: on a rounded part nearly every layer lies within the shell thickness of a top or
     // a bottom, and as a colour of its own the unpainted shell would cut the painted sides away.
     const float max_width = float(print_object.config().zone_paint_depth.value);
-    return segmentation_by_painting(print_object, extract_facets_info, num_facets_states, max_width, 0.f, false,
-                                    IncludeTopAndBottomLayers::PaintedOnly, throw_on_cancel_callback);
+    std::vector<std::vector<ExPolygons>> zones = segmentation_by_painting(print_object, extract_facets_info, num_facets_states, max_width, 0.f,
+                                                                          false, IncludeTopAndBottomLayers::PaintedOnly, throw_on_cancel_callback);
+
+    // The segmentation splits a layer between the painted and the unpainted outline, so a zone painted on one side of
+    // a part stops halfway through it. A zone is meant to reach through the part behind the paint: sweep the painted
+    // stretches of the outline inward, through the whole part or zone_paint_depth deep.
+    const double depth = max_width > 0.f ? scaled<double>(max_width) : scaled<double>(1e4);
+    tbb::parallel_for(tbb::blocked_range<size_t>(0, zones.size()), [&](const tbb::blocked_range<size_t> &range) {
+        for (size_t layer_idx = range.begin(); layer_idx < range.end(); ++layer_idx) {
+            throw_on_cancel_callback();
+            std::vector<ExPolygons> &layer_zones = zones[layer_idx];
+            if (layer_zones[0].empty() && layer_zones[1].empty())
+                continue;
+            const Layer &layer = *print_object.get_layer(int(layer_idx));
+            ExPolygons   islands;
+            for (const LayerRegion *layerm : layer.regions())
+                append(islands, to_expolygons(layerm->slices.surfaces));
+            islands = union_ex(islands);
+            for (ExPolygons &zone : layer_zones)
+                if (!zone.empty())
+                    zone = union_ex(zone, zone_sweep_inward(islands, zone, depth));
+            // Where both sweeps meet, the zone painted there first (reinforced) keeps the overlap.
+            if (!layer_zones[0].empty() && !layer_zones[1].empty())
+                layer_zones[1] = diff_ex(layer_zones[1], layer_zones[0]);
+        }
+    });
+    return zones;
 }
 
 } // namespace Slic3r
