@@ -1,0 +1,12 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Strong Wall @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "RBg8zxAPHFBavtva",
+	"instantiation": "true",
+	"staggered_perimeters": "1",
+	"wave_infill": "1",
+	"wall_loops": "4",
+	"sparse_infill_density": "25%"
+}

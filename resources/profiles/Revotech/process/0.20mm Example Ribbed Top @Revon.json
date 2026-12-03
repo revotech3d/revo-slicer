@@ -1,0 +1,14 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Ribbed Top @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "Us0TTExOuEv2epxk",
+	"instantiation": "true",
+	"nonplanar_layers": "1",
+	"enable_arc_fitting": "0",
+	"nonplanar_gap_width": "4",
+	"nonplanar_top_along_slope": "1",
+	"top_surface_pattern": "monotonicline",
+	"top_shell_layers": "5"
+}

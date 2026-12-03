@@ -1,0 +1,12 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Flared Cup @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "7dlSk8Mk2Ju5cFWh",
+	"instantiation": "true",
+	"nonplanar_layers": "1",
+	"enable_arc_fitting": "0",
+	"nonplanar_conical_angle": "12.8",
+	"wall_loops": "3"
+}

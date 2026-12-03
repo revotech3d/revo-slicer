@@ -1,0 +1,30 @@
+{
+	"type": "process",
+	"name": "0.20mm Example LW-PLA Zones @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "bBC0zcNraHhkp5Tb",
+	"instantiation": "true",
+	"zone_paint_temperatures": [
+		"5",
+		"20",
+		"10",
+		"15",
+		"25",
+		"30",
+		"-5",
+		"-10"
+	],
+	"zone_paint_flows": [
+		"100%",
+		"70%",
+		"100%",
+		"100%",
+		"100%",
+		"100%",
+		"100%",
+		"100%"
+	],
+	"zone_paint_gradient": "6",
+	"zone_paint_depth": "0"
+}

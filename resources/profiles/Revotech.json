@@ -1,6 +1,6 @@
 {
 	"name": "Revotech",
-	"version": "02.05.00.13",
+	"version": "02.05.00.14",
 	"force_update": "0",
 	"description": "Revotech – drukarki Revon (Revo OS)",
 	"machine_model_list": [
@@ -139,6 +139,46 @@
 		{
 			"name": "0.60mm Standard @Revon 1.2 nozzle",
 			"sub_path": "process/0.60mm Standard @Revon 1.2 nozzle.json"
+		},
+		{
+			"name": "0.20mm Example Bracket @Revon",
+			"sub_path": "process/0.20mm Example Bracket @Revon.json"
+		},
+		{
+			"name": "0.20mm Example Dome @Revon",
+			"sub_path": "process/0.20mm Example Dome @Revon.json"
+		},
+		{
+			"name": "0.20mm Example Flared Cup @Revon",
+			"sub_path": "process/0.20mm Example Flared Cup @Revon.json"
+		},
+		{
+			"name": "0.20mm Example Funnel @Revon",
+			"sub_path": "process/0.20mm Example Funnel @Revon.json"
+		},
+		{
+			"name": "0.20mm Example Inward Bowl @Revon",
+			"sub_path": "process/0.20mm Example Inward Bowl @Revon.json"
+		},
+		{
+			"name": "0.20mm Example LW-PLA Zones @Revon",
+			"sub_path": "process/0.20mm Example LW-PLA Zones @Revon.json"
+		},
+		{
+			"name": "0.20mm Example Overhang Shelf @Revon",
+			"sub_path": "process/0.20mm Example Overhang Shelf @Revon.json"
+		},
+		{
+			"name": "0.20mm Example Ribbed Top @Revon",
+			"sub_path": "process/0.20mm Example Ribbed Top @Revon.json"
+		},
+		{
+			"name": "0.20mm Example Strong Wall @Revon",
+			"sub_path": "process/0.20mm Example Strong Wall @Revon.json"
+		},
+		{
+			"name": "0.20mm Example Torus @Revon",
+			"sub_path": "process/0.20mm Example Torus @Revon.json"
 		}
 	],
 	"filament_list": [

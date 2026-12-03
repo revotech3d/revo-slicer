@@ -1,0 +1,9 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Overhang Shelf @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "8EoO9CDOdtxLvsyb",
+	"instantiation": "true",
+	"arc_overhangs": "1"
+}

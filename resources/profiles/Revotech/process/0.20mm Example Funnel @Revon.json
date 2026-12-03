@@ -1,0 +1,14 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Funnel @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "gnLVcvXG1l5iN1Am",
+	"instantiation": "true",
+	"nonplanar_layers": "1",
+	"enable_arc_fitting": "0",
+	"top_surface_pattern": "radial",
+	"top_shell_layers": "6",
+	"wall_loops": "4",
+	"ironing_type": "topmost"
+}

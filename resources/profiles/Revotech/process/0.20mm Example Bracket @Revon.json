@@ -1,0 +1,12 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Bracket @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "CHGuV5fYMvqbnP3I",
+	"instantiation": "true",
+	"stress_aligned_infill": "1",
+	"sparse_infill_pattern": "rectilinear",
+	"sparse_infill_density": "30%",
+	"wall_loops": "4"
+}
