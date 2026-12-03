@@ -236,3 +236,36 @@ TEST_CASE("Adaptive temperature counts zone passes too short for the heater", "[
     CHECK(at.zone_passes() == 1);
     CHECK(at.cold_zone_passes() == (rate < 10. ? 1u : 0u));
 }
+
+TEST_CASE("Adaptive temperature cools slow extrusions below the filament temperature", "[AdaptiveTemperature]")
+{
+    auto t   = tool();
+    t.reduce = 10.;
+    // Almost no flow: 210 - 10. Full flow: 210 + 20, the ends of one straight line.
+    auto run = [&t](const std::vector<double> &flows) {
+        AdaptiveTemperature at({t}, false, true, emit);
+        at.process_layer("M104 S210\n");
+        return temperatures(at.process_layer(layer(flows)));
+    };
+    CHECK(run({0.01, 0.01, 0.01, 0.01}) == std::vector<int>{200});
+    CHECK(run({20., 20., 20., 20.}) == std::vector<int>{230});
+}
+
+TEST_CASE("Adaptive temperature counts short moves with the flow their acceleration lets them reach", "[AdaptiveTemperature]")
+{
+    // 1 mm zigzag moves at a nominal 100 mm/s and the maximum flow. Reversing at every end, at 1000 mm/s² a move
+    // peaks at sqrt(1000 * 1) = 31.6 mm/s and takes 0.063 s instead of 0.01 s, so it runs at 16 % of the flow.
+    std::string zigzag = "G1 F6000\n";
+    for (int i = 0; i < 60; ++i)
+        zigzag += std::string(i % 2 == 0 ? "G1 X1" : "G1 X0") + " E0.2\n";
+    auto run = [&](const std::string &accel) {
+        AdaptiveTemperature at({tool()}, false, true, emit);
+        at.process_layer("M104 S210\n");
+        return temperatures(at.process_layer(accel + zigzag));
+    };
+    CHECK(run("") == std::vector<int>{230});
+    const auto slow = run("M204 S1000\n");
+    REQUIRE(slow.size() == 1);
+    CHECK(slow.front() >= 212);
+    CHECK(slow.front() <= 214);
+}

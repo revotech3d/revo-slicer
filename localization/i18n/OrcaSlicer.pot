@@ -33828,3 +33828,9 @@ msgstr ""
 
 msgid "The XY motors drive a CoreXY gantry, so each of them moves along a diagonal of the bed. Off for a Cartesian printer, where one motor moves X and the other Y."
 msgstr ""
+
+msgid "Decrease at low flow"
+msgstr ""
+
+msgid "How much cooler the nozzle is when extruding with almost no flow, such as slow outer walls and small details. Together with the increase at maximum flow it makes one straight line from this decrease at no flow to the increase at the maximum volumetric speed, so slow walls print cooler and fast infill hotter. The flow of each move accounts for acceleration, so short moves count with the flow they really reach."
+msgstr ""

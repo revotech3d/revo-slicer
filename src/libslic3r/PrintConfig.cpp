@@ -7017,6 +7017,18 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionFloats{ 15. });
 
+    def = this->add("adaptive_nozzle_temperature_reduce", coFloats);
+    def->label = L("Decrease at low flow");
+    def->tooltip = L("How much cooler the nozzle is when extruding with almost no flow, such as slow outer walls and small details. "
+                     "Together with the increase at maximum flow it makes one straight line from this decrease at no flow "
+                     "to the increase at the maximum volumetric speed, so slow walls print cooler and fast infill hotter. "
+                     "The flow of each move accounts for acceleration, so short moves count with the flow they really reach.");
+    def->sidetext = u8"℃";
+    def->min = 0;
+    def->max = 40;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloats{ 0. });
+
     def = this->add("adaptive_nozzle_temperature_drop", coFloats);
     def->label = L("Decrease on short layers");
     def->tooltip = L("How much cooler the nozzle is on a layer that prints in almost no time. "

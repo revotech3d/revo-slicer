@@ -23,6 +23,7 @@ AdaptiveTemperature::AdaptiveTemperature(const PrintConfig &config, bool zones, 
         t.enabled          = config.adaptive_nozzle_temperature.get_at(i);
         t.boost            = config.adaptive_nozzle_temperature_boost.get_at(i);
         t.drop             = config.adaptive_nozzle_temperature_drop.get_at(i);
+        t.reduce           = config.adaptive_nozzle_temperature_reduce.get_at(i);
         t.lead             = config.adaptive_nozzle_temperature_lead.get_at(i);
         t.max_flow         = config.filament_max_volumetric_speed.get_at(i);
         t.short_layer_time = config.slow_down_layer_time.get_at(i);
@@ -42,6 +43,9 @@ AdaptiveTemperature::AdaptiveTemperature(const PrintConfig &config, bool zones, 
     }
     m_reader.apply_config(config);
     m_relative_e = config.use_relative_e_distances.value;
+    // Until the G-code sets an acceleration (M204, SET_VELOCITY_LIMIT), moves accelerate at the machine limit.
+    if (!config.machine_max_acceleration_extruding.values.empty())
+        m_accel = std::max(0., config.machine_max_acceleration_extruding.get_at(0));
     // Start from the configured temperature: a print whose first layer runs at the same temperature never sets it
     // again in the layers, and a zone needs a base to add its offset to.
     m_base.assign(m_tools.size(), 0);
@@ -118,7 +122,7 @@ bool AdaptiveTemperature::scales_flow() const
 bool AdaptiveTemperature::enabled() const
 {
     return m_zones || scales_flow() ||
-           std::any_of(m_tools.begin(), m_tools.end(), [](const Tool &t) { return t.enabled && (t.boost > 0. || t.drop > 0.); });
+           std::any_of(m_tools.begin(), m_tools.end(), [](const Tool &t) { return t.enabled && (t.boost > 0. || t.drop > 0. || t.reduce > 0.); });
 }
 
 void AdaptiveTemperature::set_tool(int idx)
@@ -208,6 +212,11 @@ std::string AdaptiveTemperature::process_layer(std::string gcode)
         double      e        = 0.; // E value as written
         double      de       = 0.; // E distance
         bool        reset_e  = false; // G92 E
+        double      len      = 0.; // mm of XYZ motion
+        double      speed    = 0.; // mm/s requested
+        double      accel    = 0.; // mm/s² in force
+        double      u[3]     = {0., 0., 0.}; // direction of the motion (an arc: of its chord)
+        bool        stop     = false; // the toolhead stands still before this line (E-only move, dwell)
     };
     std::vector<Rec> recs;
     double           layer_time = 0.;
@@ -232,6 +241,15 @@ std::string AdaptiveTemperature::process_layer(std::string gcode)
             }
         } else if (cmd == "G92") {
             r.reset_e = line.has('E');
+        } else if (cmd == "M204") {
+            float a = 0.f;
+            if (line.has_value('P', a) || line.has_value('S', a))
+                m_accel = a;
+        } else if (cmd == "SET_VELOCITY_LIMIT") {
+            if (const size_t p = r.raw.find("ACCEL="); p != std::string::npos)
+                m_accel = std::strtod(r.raw.c_str() + p + 6, nullptr);
+        } else if (cmd == "G4" || cmd == "M400") {
+            r.stop = true;
         } else if (cmd == "G0" || cmd == "G1" || cmd == "G2" || cmd == "G3") {
             const double len   = move_length(reader, line, cmd == "G2" || cmd == "G3", cmd == "G3");
             const double de    = line.dist_E(reader);
@@ -241,19 +259,89 @@ std::string AdaptiveTemperature::process_layer(std::string gcode)
                 r.e     = std::strtod(r.raw.c_str() + pos, nullptr);
             }
             r.de = de;
-            const double speed = line.new_F(reader) / 60.;
-            if (speed > 0.) {
-                r.dur = (len > 0. ? len : std::abs(de)) / speed;
-                if (len > 0. && de > 0. && r.dur > 0.)
-                    r.flow = de * tool(m_tool).filament_area / r.dur;
+            r.speed = line.new_F(reader) / 60.;
+            r.accel = m_accel;
+            if (len > 0.) {
+                r.len  = len;
+                r.u[0] = line.dist_X(reader) / len;
+                r.u[1] = line.dist_Y(reader) / len;
+                r.u[2] = line.dist_Z(reader) / len;
+            } else if (r.speed > 0.) {
+                r.dur  = std::abs(de) / r.speed; // retraction: the toolhead stands still
+                r.stop = true;
             }
         }
         r.tool = m_tool;
         r.base = m_base[m_tool];
         r.zone = m_zone;
-        layer_time += r.dur;
         recs.push_back(std::move(r));
     });
+
+    // Time and flow of each move from its acceleration, not only from its feed rate: short moves never reach their
+    // speed, so their real flow is lower than the feed rate says. Junction speeds follow Klipper's planner (junction
+    // deviation from the square corner velocity), then a forward and a backward pass limit them by the acceleration.
+    {
+        std::vector<size_t> mv;
+        for (size_t i = 0; i < recs.size(); ++i)
+            if (recs[i].len > 0. && recs[i].speed > 0.)
+                mv.push_back(i);
+        // j[k]: speed at the start of move mv[k]; j[mv.size()]: at the end of the last one.
+        std::vector<double> j(mv.size() + 1, 0.);
+        for (size_t k = 1; k < mv.size(); ++k) {
+            const Rec &a = recs[mv[k - 1]], &b = recs[mv[k]];
+            bool stopped = false;
+            for (size_t i = mv[k - 1] + 1; i <= mv[k]; ++i)
+                stopped |= recs[i].stop;
+            if (stopped)
+                continue;
+            double v2 = std::min(a.speed, b.speed);
+            v2 *= v2;
+            if (a.accel > 0. && b.accel > 0.) {
+                const double cos_theta = -(a.u[0] * b.u[0] + a.u[1] * b.u[1] + a.u[2] * b.u[2]);
+                if (cos_theta > 0.999999)
+                    v2 = 0.;
+                else {
+                    const double c   = std::max(cos_theta, -0.999999);
+                    const double sh  = std::sqrt(0.5 * (1. - c));
+                    const double rjd = sh / (1. - sh);
+                    const double th  = sh / std::sqrt(0.5 * (1. + c));
+                    const double jd2 = rjd * m_scv * m_scv * (M_SQRT2 - 1.); // R_jd * junction_deviation * accel
+                    v2 = std::min({v2, jd2, 0.5 * a.len * th * a.accel, 0.5 * b.len * th * b.accel});
+                }
+            }
+            j[k] = std::sqrt(std::max(v2, 0.));
+        }
+        for (size_t k = 1; k < mv.size(); ++k) {
+            const Rec &a = recs[mv[k - 1]];
+            if (a.accel > 0.)
+                j[k] = std::min(j[k], std::sqrt(j[k - 1] * j[k - 1] + 2. * a.accel * a.len));
+        }
+        for (size_t k = mv.size(); k-- > 1;) {
+            const Rec &b = recs[mv[k]];
+            if (b.accel > 0.)
+                j[k] = std::min(j[k], std::sqrt(j[k + 1] * j[k + 1] + 2. * b.accel * b.len));
+        }
+        for (size_t k = 0; k < mv.size(); ++k) {
+            Rec         &r  = recs[mv[k]];
+            const double v  = r.speed, a = r.accel, v0 = std::min(j[k], v), v1 = std::min(j[k + 1], v);
+            if (a <= 0.) {
+                r.dur = r.len / v;
+                continue;
+            }
+            const double d_acc = (v * v - v0 * v0) / (2. * a), d_dec = (v * v - v1 * v1) / (2. * a);
+            if (d_acc + d_dec <= r.len)
+                r.dur = (v - v0) / a + (v - v1) / a + (r.len - d_acc - d_dec) / v;
+            else {
+                const double vp = std::sqrt(std::max((2. * a * r.len + v0 * v0 + v1 * v1) / 2., 0.));
+                r.dur = (vp - v0) / a + (vp - v1) / a;
+            }
+        }
+    }
+    for (Rec &r : recs) {
+        if (r.len > 0. && r.de > 0. && r.dur > 0.)
+            r.flow = r.de * tool(r.tool).filament_area / r.dur;
+        layer_time += r.dur;
+    }
 
     const bool first_layer = m_layer++ == 0;
 
@@ -269,7 +357,7 @@ std::string AdaptiveTemperature::process_layer(std::string gcode)
         if (t.enabled) {
             const double q    = t.max_flow > 0. ? std::min(r.flow / t.max_flow, 1.) : 0.;
             const double fast = t.short_layer_time > 0. ? std::max(1. - layer_time / t.short_layer_time, 0.) : 0.;
-            want[i] += t.boost * q - t.drop * fast;
+            want[i] += t.boost * q - t.reduce * (1. - q) - t.drop * fast;
         }
     }
 

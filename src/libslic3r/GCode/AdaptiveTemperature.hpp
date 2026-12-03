@@ -17,9 +17,12 @@ class PrintConfig;
 // too quickly to cool, by inserting M104 lines into each layer's finished G-code.
 //
 // The temperature of each extrusion is
-//     base + boost * min(flow / max_flow, 1) - drop * max(1 - layer_time / short_layer_time, 0)
+//     base + boost * q - reduce * (1 - q) - drop * max(1 - layer_time / short_layer_time, 0),   q = min(flow / max_flow, 1)
 // where base is the last temperature the G-code itself set for the tool (M104/M109), flow is the
-// move's volumetric flow and layer_time the layer's estimated time (without acceleration). Before each
+// move's volumetric flow and layer_time the layer's estimated time. Slow walls print cooler than base when
+// `reduce` is set, fast infill hotter. The time of each move comes from a small motion planner (acceleration from
+// M204 / SET_VELOCITY_LIMIT, junction speeds from the square corner velocity), so short moves that never reach their
+// feed rate count with the flow they really have. Before each
 // extrusion the time-weighted mean of that temperature over the next `lead` seconds of extrusion is
 // requested, so the heater starts changing before the flow does. A new M104 is written only when the
 // request moves by at least `step` degrees. The result is clamped to the filament's temperature range,
@@ -43,6 +46,7 @@ public:
         bool   enabled          = false;
         double boost            = 0.;  // °C added at the maximum volumetric speed
         double drop             = 0.;  // °C removed on a layer printed in no time
+        double reduce           = 0.;  // °C removed at no flow
         double lead             = 3.;  // s of upcoming extrusion averaged into each request
         double max_flow         = 0.;  // mm³/s
         double short_layer_time = 0.;  // s, below which the drop applies
@@ -88,6 +92,8 @@ private:
     std::vector<int>                       m_last;   // per tool, last requested temperature
     size_t                                 m_layer = 0;
     bool                                   m_relative_e = false;
+    double                                 m_accel = 0.;     // mm/s² in force, 0 = moves at their feed rate
+    double                                 m_scv   = 5.;     // square corner velocity, mm/s
     double                                 m_e_shift = 0.;   // absolute E: added to every E after a scaled extrusion
     std::vector<int>                       m_target; // per tool, temperature the heater works towards
     std::vector<double>                    m_temp;   // per tool, modelled nozzle temperature

@@ -40826,3 +40826,11 @@ msgstr "Motori CoreXY"
 # AI Translated
 msgid "The XY motors drive a CoreXY gantry, so each of them moves along a diagonal of the bed. Off for a Cartesian printer, where one motor moves X and the other Y."
 msgstr "I motori XY azionano un portale CoreXY, quindi ciascuno muove la testina lungo una diagonale del piano. Disattivato per una stampante cartesiana, in cui un motore muove X e l'altro Y."
+
+# AI Translated
+msgid "Decrease at low flow"
+msgstr "Riduzione a basso flusso"
+
+# AI Translated
+msgid "How much cooler the nozzle is when extruding with almost no flow, such as slow outer walls and small details. Together with the increase at maximum flow it makes one straight line from this decrease at no flow to the increase at the maximum volumetric speed, so slow walls print cooler and fast infill hotter. The flow of each move accounts for acceleration, so short moves count with the flow they really reach."
+msgstr "Di quanto l'ugello è più freddo quando estrude quasi senza flusso, come su pareti esterne lente e piccoli dettagli. Insieme all'aumento al flusso massimo forma un'unica retta, da questa riduzione a flusso nullo all'aumento alla velocità volumetrica massima, così le pareti lente si stampano più fredde e il riempimento veloce più caldo. Il flusso di ogni movimento tiene conto dell'accelerazione, quindi i movimenti brevi contano con il flusso che raggiungono davvero."

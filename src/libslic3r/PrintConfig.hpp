@@ -2162,6 +2162,7 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionBools,              adaptive_nozzle_temperature))
     ((ConfigOptionFloats,             adaptive_nozzle_temperature_boost))
     ((ConfigOptionFloats,             adaptive_nozzle_temperature_drop))
+    ((ConfigOptionFloats,             adaptive_nozzle_temperature_reduce))
     ((ConfigOptionFloats,             adaptive_nozzle_temperature_lead))
     ((ConfigOptionStrings,            adaptive_nozzle_temperature_flow))
     ((ConfigOptionBool,               spiral_mode))

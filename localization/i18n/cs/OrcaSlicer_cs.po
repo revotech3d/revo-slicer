@@ -41261,3 +41261,11 @@ msgstr "Motory CoreXY"
 # AI Translated
 msgid "The XY motors drive a CoreXY gantry, so each of them moves along a diagonal of the bed. Off for a Cartesian printer, where one motor moves X and the other Y."
 msgstr "Motory XY pohánějí portál CoreXY, takže každý z nich pohybuje hlavou po úhlopříčce podložky. Vypněte pro kartézskou tiskárnu, kde jeden motor pohybuje osou X a druhý osou Y."
+
+# AI Translated
+msgid "Decrease at low flow"
+msgstr "Snížení při malém průtoku"
+
+# AI Translated
+msgid "How much cooler the nozzle is when extruding with almost no flow, such as slow outer walls and small details. Together with the increase at maximum flow it makes one straight line from this decrease at no flow to the increase at the maximum volumetric speed, so slow walls print cooler and fast infill hotter. The flow of each move accounts for acceleration, so short moves count with the flow they really reach."
+msgstr "O kolik je tryska chladnější, když extruduje téměř bez průtoku, např. na pomalých vnějších stěnách a drobných detailech. Spolu se zvýšením při maximálním průtoku tvoří jednu přímku od tohoto snížení při nulovém průtoku po zvýšení při maximální objemové rychlosti, takže pomalé stěny se tisknou chladněji a rychlá výplň tepleji. Průtok každého pohybu zohledňuje zrychlení, takže krátké pohyby se počítají s průtokem, kterého skutečně dosáhnou."

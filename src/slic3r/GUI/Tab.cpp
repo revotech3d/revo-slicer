@@ -4974,6 +4974,7 @@ void TabFilament::build()
 
         optgroup->append_single_option_line("adaptive_nozzle_temperature");
         optgroup->append_single_option_line("adaptive_nozzle_temperature_boost");
+        optgroup->append_single_option_line("adaptive_nozzle_temperature_reduce");
         optgroup->append_single_option_line("adaptive_nozzle_temperature_drop");
         optgroup->append_single_option_line("adaptive_nozzle_temperature_lead");
         optgroup->append_single_option_line("adaptive_nozzle_temperature_flow");
@@ -5363,7 +5364,7 @@ void TabFilament::toggle_options()
         toggle_option("pressure_advance", pa, 256 + variant_index, pressure_advance_reason);
 
         const bool adaptive_temperature = m_config->opt_bool("adaptive_nozzle_temperature", 0);
-        for (const char *key : {"adaptive_nozzle_temperature_boost", "adaptive_nozzle_temperature_drop", "adaptive_nozzle_temperature_lead"})
+        for (const char *key : {"adaptive_nozzle_temperature_boost", "adaptive_nozzle_temperature_reduce", "adaptive_nozzle_temperature_drop", "adaptive_nozzle_temperature_lead"})
             toggle_option(key, adaptive_temperature, -1, _L("Enable adaptive nozzle temperature to use this setting."));
 
         //Orca: Enable the plates that should be visible when multi bed support is enabled or a BBL printer is selected; otherwise, enable only the plate visible for the selected bed type.
