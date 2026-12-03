@@ -40958,3 +40958,55 @@ msgstr "Invece di seguire la parte superiore, stampa gli strati curvi come coni 
 #, possible-boost-format
 msgid "Non-planar layers: conical layers need room to grow thinner and thicker than the layer height (%1% mm). Pick a layer height between the printer's layer height limits."
 msgstr "Strati non planari: gli strati conici hanno bisogno di margine per diventare più sottili e più spessi dell'altezza strato (%1% mm). Scegli un'altezza strato entro i limiti di altezza strato della stampante."
+
+# AI Translated
+msgid "Reinforced zone temperature"
+msgstr "Temperatura zona rinforzata"
+
+# AI Translated
+msgid "Nozzle temperature change for the zones painted as reinforced with the zone brush. A higher temperature bonds the layers better."
+msgstr "Variazione della temperatura dell'ugello per le zone dipinte come rinforzate con il pennello zone. Una temperatura più alta unisce meglio gli strati."
+
+# AI Translated
+msgid "Lightweight zone temperature"
+msgstr "Temperatura zona alleggerita"
+
+# AI Translated
+msgid "Nozzle temperature change for the zones painted as lightweight with the zone brush. A higher temperature foams a lightweight filament (LW-PLA) more, so the zone gets lighter."
+msgstr "Variazione della temperatura dell'ugello per le zone dipinte come alleggerite con il pennello zone. Una temperatura più alta fa schiumare di più un filamento leggero (LW-PLA), quindi la zona diventa più leggera."
+
+# AI Translated
+msgid "Painted zone depth"
+msgstr "Profondità della zona dipinta"
+
+# AI Translated
+msgid "How deep a zone painted on the surface with the zone brush reaches into the object. 0 extends it through the whole cross-section, up to the zones painted elsewhere."
+msgstr "Quanto in profondità una zona dipinta sulla superficie con il pennello zone entra nell'oggetto. 0 la estende su tutta la sezione, fino alle zone dipinte altrove."
+
+# AI Translated
+msgid "Entering zone painting"
+msgstr "Accesso alla pittura zone"
+
+# AI Translated
+msgid "Leaving zone painting"
+msgstr "Uscita dalla pittura zone"
+
+# AI Translated
+msgid "Zone painting editing"
+msgstr "Modifica pittura zone"
+
+# AI Translated
+msgid "Zone painting"
+msgstr "Pittura zone"
+
+# AI Translated
+msgid "The temperatures and the depth of the zones are set in Strength > Walls of the print settings or of this object."
+msgstr "Le temperature e la profondità delle zone si impostano in Resistenza > Pareti nelle impostazioni di stampa o di questo oggetto."
+
+# AI Translated
+msgid "Paint reinforced zone"
+msgstr "Dipingi zona rinforzata"
+
+# AI Translated
+msgid "Paint lightweight zone"
+msgstr "Dipingi zona alleggerita"

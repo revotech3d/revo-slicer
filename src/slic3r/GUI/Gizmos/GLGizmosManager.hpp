@@ -94,6 +94,7 @@ public:
         FdmSupports,
         Seam,
         FuzzySkin,
+        Zones,
         MmSegmentation,
         TextureDisplacement,
         Emboss,

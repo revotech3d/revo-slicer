@@ -3483,6 +3483,8 @@ void Print::process(long long *time_cost_with_cache, bool use_cache)
                 return false;
             if (!model_volume1.fuzzy_skin_facets.equals(model_volume2.fuzzy_skin_facets))
                 return false;
+            if (!model_volume1.zone_facets.equals(model_volume2.zone_facets))
+                return false;
             if (model_volume1.config.get() != model_volume2.config.get())
                 return false;
         }

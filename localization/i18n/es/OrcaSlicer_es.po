@@ -40203,3 +40203,55 @@ msgstr "En lugar de seguir la parte superior, imprime las capas curvas como cono
 #, possible-boost-format
 msgid "Non-planar layers: conical layers need room to grow thinner and thicker than the layer height (%1% mm). Pick a layer height between the printer's layer height limits."
 msgstr "Capas no planas: las capas cónicas necesitan margen para ser más finas y más gruesas que la altura de capa (%1% mm). Elige una altura de capa dentro de los límites de altura de capa de la impresora."
+
+# AI Translated
+msgid "Reinforced zone temperature"
+msgstr "Temperatura de la zona reforzada"
+
+# AI Translated
+msgid "Nozzle temperature change for the zones painted as reinforced with the zone brush. A higher temperature bonds the layers better."
+msgstr "Cambio de la temperatura de la boquilla para las zonas pintadas como reforzadas con el pincel de zonas. Una temperatura más alta une mejor las capas."
+
+# AI Translated
+msgid "Lightweight zone temperature"
+msgstr "Temperatura de la zona ligera"
+
+# AI Translated
+msgid "Nozzle temperature change for the zones painted as lightweight with the zone brush. A higher temperature foams a lightweight filament (LW-PLA) more, so the zone gets lighter."
+msgstr "Cambio de la temperatura de la boquilla para las zonas pintadas como ligeras con el pincel de zonas. Una temperatura más alta espuma más un filamento ligero (LW-PLA), por lo que la zona queda más ligera."
+
+# AI Translated
+msgid "Painted zone depth"
+msgstr "Profundidad de la zona pintada"
+
+# AI Translated
+msgid "How deep a zone painted on the surface with the zone brush reaches into the object. 0 extends it through the whole cross-section, up to the zones painted elsewhere."
+msgstr "Hasta qué profundidad llega dentro del objeto una zona pintada en la superficie con el pincel de zonas. 0 la extiende por toda la sección, hasta las zonas pintadas en otros lugares."
+
+# AI Translated
+msgid "Entering zone painting"
+msgstr "Entrando en el pintado de zonas"
+
+# AI Translated
+msgid "Leaving zone painting"
+msgstr "Saliendo del pintado de zonas"
+
+# AI Translated
+msgid "Zone painting editing"
+msgstr "Edición del pintado de zonas"
+
+# AI Translated
+msgid "Zone painting"
+msgstr "Pintado de zonas"
+
+# AI Translated
+msgid "The temperatures and the depth of the zones are set in Strength > Walls of the print settings or of this object."
+msgstr "Las temperaturas y la profundidad de las zonas se ajustan en Fuerza > Perímetros de los ajustes de impresión o de este objeto."
+
+# AI Translated
+msgid "Paint reinforced zone"
+msgstr "Pintar zona reforzada"
+
+# AI Translated
+msgid "Paint lightweight zone"
+msgstr "Pintar zona ligera"

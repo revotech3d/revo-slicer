@@ -121,6 +121,8 @@ static inline void model_volume_list_copy_configs(ModelObject &model_object_dst,
         mv_dst.mmu_segmentation_facets.assign(mv_src.mmu_segmentation_facets);
         assert(mv_dst.fuzzy_skin_facets.id() == mv_src.fuzzy_skin_facets.id());
         mv_dst.fuzzy_skin_facets.assign(mv_src.fuzzy_skin_facets);
+        assert(mv_dst.zone_facets.id() == mv_src.zone_facets.id());
+        mv_dst.zone_facets.assign(mv_src.zone_facets);
         //FIXME what to do with the materials?
         // mv_dst.m_material_id = mv_src.m_material_id;
         ++ i_src;
@@ -812,6 +814,14 @@ int  print_region_ref_cnt(const PrintRegion &r) { return r.m_ref_cnt; }
 // Verify whether the PrintRegions of a PrintObject are still valid, possibly after updating the region configs.
 // Before region configs are updated, callback_invalidate() is called to possibly stop background processing.
 // Returns false if this object needs to be resliced because regions were merged or split.
+// [r]evo: configuration of a region split off by a painted zone (1 = reinforced, 2 = light).
+static PrintRegionConfig zone_painted_region_config(const PrintRegionConfig &parent, int state)
+{
+    PrintRegionConfig cfg = parent;
+    cfg.zone_nozzle_temperature_offset.value = state == 1 ? parent.zone_paint_reinforced_offset.value : parent.zone_paint_light_offset.value;
+    return cfg;
+}
+
 bool verify_update_print_object_regions(
     ModelVolumePtrs                     model_volumes,
     const PrintRegionConfig            &default_region_config,
@@ -940,6 +950,23 @@ bool verify_update_print_object_regions(
         }
     }
 
+    // Verify and / or update PrintRegions produced by zone painting. Their parents were verified above.
+    for (const PrintObjectRegions::LayerRangeRegions &layer_range : print_object_regions.layer_ranges)
+        for (const PrintObjectRegions::ZonePaintedRegion &region : layer_range.zone_painted_regions) {
+            PrintRegionConfig cfg = zone_painted_region_config(region.parent->config(), region.state);
+            if (cfg != region.region->config()) {
+                if (print_region_ref_cnt(*region.region) == 0) {
+                    t_config_option_keys diff = region.region->config().diff(cfg);
+                    callback_invalidate(region.region->config(), cfg, diff);
+                    region.region->config_apply_only(cfg, diff, false);
+                } else {
+                    // The region is shared, thus it is being split. We need to reslice.
+                    return false;
+                }
+            }
+            print_region_ref_inc(*region.region);
+        }
+
     // Lastly verify, whether some regions were not merged.
     {
         std::vector<const PrintRegion*> regions;
@@ -1051,6 +1078,7 @@ static PrintObjectRegions* generate_print_object_regions(
     const std::vector<unsigned int>             &painting_extruders,
     std::vector<int>                            &variant_index,
     const bool                                   has_painted_fuzzy_skin,
+    const bool                                   has_painted_zones,
     // Per-part gradient: slot_per_part_enabled[s-1] is true when mixed slot s has
     // filament_mixed_gradient_per_part on. Empty / all-false preserves legacy behavior.
     const std::vector<bool>                     &slot_per_part_enabled = {})
@@ -1076,6 +1104,7 @@ static PrintObjectRegions* generate_print_object_regions(
             r.volume_regions.clear();
             r.painted_regions.clear();
             r.fuzzy_skin_painted_regions.clear();
+            r.zone_painted_regions.clear();
         }
     } else {
         out->trafo_bboxes = trafo;
@@ -1246,6 +1275,31 @@ static PrintObjectRegions* generate_print_object_regions(
             // Sort the regions by parent region::print_object_region_id() to help the slicing algorithm when applying fuzzy skin segmentation.
             std::sort(layer_range.fuzzy_skin_painted_regions.begin(), layer_range.fuzzy_skin_painted_regions.end(), [&layer_range](auto &l, auto &r) {
                 return l.parent_print_object_region_id(layer_range) < r.parent_print_object_region_id(layer_range);
+            });
+        }
+    }
+
+    if (has_painted_zones) {
+        // A zone can split any region the layers may end up with: the volume regions, the color painted ones and
+        // the fuzzy skin painted ones, each into a reinforced and a light copy.
+        for (PrintObjectRegions::LayerRangeRegions &layer_range : layer_ranges_regions) {
+            std::vector<PrintRegion*> parents;
+            for (const PrintObjectRegions::VolumeRegion &r : layer_range.volume_regions)
+                if (r.region != nullptr && (r.model_volume->is_model_part() || r.model_volume->is_modifier()))
+                    parents.push_back(r.region);
+            for (const PrintObjectRegions::PaintedRegion &r : layer_range.painted_regions)
+                parents.push_back(r.region);
+            for (const PrintObjectRegions::FuzzySkinPaintedRegion &r : layer_range.fuzzy_skin_painted_regions)
+                parents.push_back(r.region);
+            sort_remove_duplicates(parents);
+            for (PrintRegion *parent : parents)
+                for (int state : {1, 2})
+                    layer_range.zone_painted_regions.push_back(
+                        {state, parent, get_create_region(zone_painted_region_config(parent->config(), state), parent->gradient_volume_id())});
+            // Sorted by the parent's region ID, then by state, for apply_zone_segmentation().
+            std::sort(layer_range.zone_painted_regions.begin(), layer_range.zone_painted_regions.end(), [](auto &l, auto &r) {
+                const int lid = l.parent->print_object_region_id(), rid = r.parent->print_object_region_id();
+                return lid < rid || (lid == rid && l.state < r.state);
             });
         }
     }
@@ -1821,7 +1875,8 @@ Print::ApplyStatus Print::apply(const Model &model, DynamicPrintConfig new_full_
         bool solid_or_modifier_differ   = model_volume_list_changed(model_object, model_object_new, solid_or_modifier_types) ||
                                           model_mmu_segmentation_data_changed(model_object, model_object_new) ||
                                           (model_object_new.is_mm_painted() && num_extruders_changed) ||
-                                          model_fuzzy_skin_data_changed(model_object, model_object_new);
+                                          model_fuzzy_skin_data_changed(model_object, model_object_new) ||
+                                          model_zone_data_changed(model_object, model_object_new);
         bool supports_differ            = model_volume_list_changed(model_object, model_object_new, ModelVolumeType::SUPPORT_BLOCKER) ||
                                           model_volume_list_changed(model_object, model_object_new, ModelVolumeType::SUPPORT_ENFORCER);
         bool precise_seam_differ        = model_volume_list_changed(model_object, model_object_new, precise_seam_types);
@@ -2173,6 +2228,7 @@ Print::ApplyStatus Print::apply(const Model &model, DynamicPrintConfig new_full_
                 painting_extruders,
                 print_variant_index,
                 print_object.is_fuzzy_skin_painted(),
+                print_object.is_zone_painted(),
                 slot_per_part_enabled);
         }
         for (auto it = it_print_object; it != it_print_object_end; ++it)

@@ -41399,3 +41399,55 @@ msgstr "Místo sledování horní plochy tiskne zakřivené vrstvy jako kužele 
 #, possible-boost-format
 msgid "Non-planar layers: conical layers need room to grow thinner and thicker than the layer height (%1% mm). Pick a layer height between the printer's layer height limits."
 msgstr "Neplanární vrstvy: kuželové vrstvy potřebují rezervu, aby mohly být tenčí i silnější než výška vrstvy (%1% mm). Zvolte výšku vrstvy v mezích výšky vrstvy tiskárny."
+
+# AI Translated
+msgid "Reinforced zone temperature"
+msgstr "Teplota zesílené zóny"
+
+# AI Translated
+msgid "Nozzle temperature change for the zones painted as reinforced with the zone brush. A higher temperature bonds the layers better."
+msgstr "Změna teploty trysky pro zóny namalované štětcem zón jako zesílené. Vyšší teplota lépe spojuje vrstvy."
+
+# AI Translated
+msgid "Lightweight zone temperature"
+msgstr "Teplota lehké zóny"
+
+# AI Translated
+msgid "Nozzle temperature change for the zones painted as lightweight with the zone brush. A higher temperature foams a lightweight filament (LW-PLA) more, so the zone gets lighter."
+msgstr "Změna teploty trysky pro zóny namalované štětcem zón jako lehké. Vyšší teplota více napění lehký filament (LW-PLA), takže zóna je lehčí."
+
+# AI Translated
+msgid "Painted zone depth"
+msgstr "Hloubka malované zóny"
+
+# AI Translated
+msgid "How deep a zone painted on the surface with the zone brush reaches into the object. 0 extends it through the whole cross-section, up to the zones painted elsewhere."
+msgstr "Jak hluboko do objektu sahá zóna namalovaná na povrch štětcem zón. 0 ji rozšíří přes celý průřez až k zónám namalovaným jinde."
+
+# AI Translated
+msgid "Entering zone painting"
+msgstr "Vstup do malování zón"
+
+# AI Translated
+msgid "Leaving zone painting"
+msgstr "Opuštění malování zón"
+
+# AI Translated
+msgid "Zone painting editing"
+msgstr "Úprava malování zón"
+
+# AI Translated
+msgid "Zone painting"
+msgstr "Malování zón"
+
+# AI Translated
+msgid "The temperatures and the depth of the zones are set in Strength > Walls of the print settings or of this object."
+msgstr "Teploty a hloubka zón se nastavují v Pevnost > Stěny v nastavení tisku nebo tohoto objektu."
+
+# AI Translated
+msgid "Paint reinforced zone"
+msgstr "Malovat zesílenou zónu"
+
+# AI Translated
+msgid "Paint lightweight zone"
+msgstr "Malovat lehkou zónu"

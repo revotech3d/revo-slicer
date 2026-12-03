@@ -1361,6 +1361,76 @@ void apply_fuzzy_skin_segmentation(PrintObject &print_object, ThrowOnCancel thro
     }); // end of parallel_for
 }
 
+// [r]evo: moves the parts of every LayerRegion covered by a painted zone into the region split off for that zone.
+template<typename ThrowOnCancel>
+void apply_zone_segmentation(PrintObject &print_object, ThrowOnCancel throw_on_cancel)
+{
+    // Per layer: [reinforced, light].
+    std::vector<std::vector<ExPolygons>> segmentation = zone_segmentation_by_painting(print_object, throw_on_cancel);
+    assert(segmentation.size() == print_object.layer_count());
+
+    tbb::parallel_for(tbb::blocked_range<size_t>(0, segmentation.size(), std::max(segmentation.size() / 128, size_t(1))), [&print_object, &segmentation, throw_on_cancel](const tbb::blocked_range<size_t> &range) {
+        const auto &layer_ranges   = print_object.shared_regions()->layer_ranges;
+        auto        it_layer_range = layer_range_first(layer_ranges, print_object.get_layer(int(range.begin()))->slice_z);
+
+        for (size_t layer_idx = range.begin(); layer_idx < range.end(); ++layer_idx) {
+            throw_on_cancel();
+
+            Layer &layer = *print_object.get_layer(int(layer_idx));
+            it_layer_range = layer_range_next(layer_ranges, it_layer_range, layer.slice_z);
+            const PrintObjectRegions::LayerRangeRegions &layer_range = *it_layer_range;
+
+            assert(segmentation[layer_idx].size() == 2);
+            const ExPolygons &reinforced = segmentation[layer_idx][0];
+            const ExPolygons &light      = segmentation[layer_idx][1];
+            if (reinforced.empty() && light.empty())
+                continue;
+
+            std::vector<ExPolygons> by_region(layer.region_count());
+            std::vector<bool>       needs_merge(layer.region_count(), false);
+            auto add = [&by_region, &needs_merge](int region_id, ExPolygons &&expolygons) {
+                if (expolygons.empty())
+                    return;
+                if (by_region[region_id].empty())
+                    by_region[region_id] = std::move(expolygons);
+                else {
+                    append(by_region[region_id], std::move(expolygons));
+                    needs_merge[region_id] = true;
+                }
+            };
+            for (int region_id = 0; region_id < layer.region_count(); ++region_id) {
+                const LayerRegion &layer_region = *layer.get_region(region_id);
+                if (layer_region.slices.empty())
+                    continue;
+                const PrintRegion &print_region = layer_region.region();
+                ExPolygons         remaining    = to_expolygons(layer_region.slices.surfaces);
+                bool               split        = false;
+                // layer_range.zone_painted_regions are sorted by parent region ID, then by state.
+                auto it = std::lower_bound(layer_range.zone_painted_regions.begin(), layer_range.zone_painted_regions.end(), region_id,
+                                           [](const PrintObjectRegions::ZonePaintedRegion &z, int id) { return z.parent->print_object_region_id() < id; });
+                for (; it != layer_range.zone_painted_regions.end() && it->parent == &print_region; ++it) {
+                    const ExPolygons &zone = it->state == 1 ? reinforced : light;
+                    // Don't trim by self, it is not reliable.
+                    if (zone.empty() || it->region == &print_region)
+                        continue;
+                    add(it->region->print_object_region_id(), intersection_ex(remaining, zone));
+                    remaining = diff_ex(remaining, zone);
+                    split     = true;
+                }
+                if (split && !remaining.empty())
+                    // Filter out unprintable slivers, see apply_mm_segmentation().
+                    remaining = opening_ex(remaining, scaled<float>(5. * EPSILON));
+                add(region_id, std::move(remaining));
+            }
+
+            for (int region_id = 0; region_id < layer.region_count(); ++region_id) {
+                if (needs_merge[region_id])
+                    by_region[region_id] = closing_ex(by_region[region_id], scaled<float>(10. * EPSILON));
+                layer.get_region(region_id)->slices.set(std::move(by_region[region_id]), stInternal);
+            }
+        }
+    }); // end of parallel_for
+}
 
 // Non-planar layers: the column map of this object, in the frame its layers are sliced in.
 // The first two layers stay flat; above them every layer must have the same height.
@@ -1531,6 +1601,11 @@ void PrintObject::slice_volumes()
 
         BOOST_LOG_TRIVIAL(debug) << "Slicing volumes - Fuzzy skin segmentation";
         apply_fuzzy_skin_segmentation(*this, [print]() { print->throw_if_canceled(); });
+    }
+
+    if (this->model_object()->is_zone_painted()) {
+        BOOST_LOG_TRIVIAL(debug) << "Slicing volumes - Zone segmentation";
+        apply_zone_segmentation(*this, [print]() { print->throw_if_canceled(); });
     }
 
     InterlockingGenerator::generate_interlocking_structure(this, [print]() { print->throw_if_canceled(); });

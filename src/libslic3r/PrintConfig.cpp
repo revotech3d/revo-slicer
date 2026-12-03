@@ -6080,6 +6080,39 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionInt(0));
 
+    def = this->add("zone_paint_reinforced_offset", coInt);
+    def->label = L("Reinforced zone temperature");
+    def->category = L("Strength");
+    def->tooltip = L("Nozzle temperature change for the zones painted as reinforced with the zone brush. "
+                     "A higher temperature bonds the layers better.");
+    def->sidetext = u8"\u2103";
+    def->min = -50;
+    def->max = 50;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionInt(5));
+
+    def = this->add("zone_paint_light_offset", coInt);
+    def->label = L("Lightweight zone temperature");
+    def->category = L("Strength");
+    def->tooltip = L("Nozzle temperature change for the zones painted as lightweight with the zone brush. "
+                     "A higher temperature foams a lightweight filament (LW-PLA) more, so the zone gets lighter.");
+    def->sidetext = u8"\u2103";
+    def->min = -50;
+    def->max = 50;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionInt(20));
+
+    def = this->add("zone_paint_depth", coFloat);
+    def->label = L("Painted zone depth");
+    def->category = L("Strength");
+    def->tooltip = L("How deep a zone painted on the surface with the zone brush reaches into the object. "
+                     "0 extends it through the whole cross-section, up to the zones painted elsewhere.");
+    def->sidetext = L("mm");
+    def->min = 0;
+    def->max = 1000;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(0.));
+
     def = this->add("alternate_extra_wall", coBool);
     def->label = L("Alternate extra wall");
     def->category = L("Strength");

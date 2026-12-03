@@ -2501,4 +2501,16 @@ std::vector<std::vector<ExPolygons>> fuzzy_skin_segmentation_by_painting(const P
     return segmentation_by_painting(print_object, extract_facets_info, num_facets_states, max_external_perimeter_width, 0.f, false, IncludeTopAndBottomLayers::No, throw_on_cancel_callback);
 }
 
+std::vector<std::vector<ExPolygons>> zone_segmentation_by_painting(const PrintObject &print_object, const std::function<void()> &throw_on_cancel_callback) {
+    const size_t num_facets_states = 3; // Unpainted, reinforced (ENFORCER) and light (BLOCKER).
+
+    const auto extract_facets_info = [](const ModelVolume &mv) -> ModelVolumeFacetsInfo {
+        return {mv.zone_facets, mv.is_zone_painted(), false};
+    };
+
+    // A zone fills the volume under the painted surface, so painted tops and bottoms reach into the layers as well.
+    const float max_width = float(print_object.config().zone_paint_depth.value);
+    return segmentation_by_painting(print_object, extract_facets_info, num_facets_states, max_width, 0.f, false, IncludeTopAndBottomLayers::Yes, throw_on_cancel_callback);
+}
+
 } // namespace Slic3r

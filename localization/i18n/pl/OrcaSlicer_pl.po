@@ -41567,3 +41567,55 @@ msgstr "Zamiast podążać za górą, drukuje zakrzywione warstwy jako stożki w
 #, possible-boost-format
 msgid "Non-planar layers: conical layers need room to grow thinner and thicker than the layer height (%1% mm). Pick a layer height between the printer's layer height limits."
 msgstr "Warstwy nieplanarne: warstwy stożkowe muszą mieć zapas, by być cieńsze i grubsze niż wysokość warstwy (%1% mm). Wybierz wysokość warstwy pomiędzy limitami wysokości warstwy drukarki."
+
+# AI Translated
+msgid "Reinforced zone temperature"
+msgstr "Temperatura strefy wzmocnionej"
+
+# AI Translated
+msgid "Nozzle temperature change for the zones painted as reinforced with the zone brush. A higher temperature bonds the layers better."
+msgstr "Zmiana temperatury dyszy dla stref pomalowanych pędzlem stref jako wzmocnione. Wyższa temperatura lepiej łączy warstwy."
+
+# AI Translated
+msgid "Lightweight zone temperature"
+msgstr "Temperatura strefy lekkiej"
+
+# AI Translated
+msgid "Nozzle temperature change for the zones painted as lightweight with the zone brush. A higher temperature foams a lightweight filament (LW-PLA) more, so the zone gets lighter."
+msgstr "Zmiana temperatury dyszy dla stref pomalowanych pędzlem stref jako lekkie. Wyższa temperatura mocniej spienia lekki filament (LW-PLA), więc strefa jest lżejsza."
+
+# AI Translated
+msgid "Painted zone depth"
+msgstr "Głębokość malowanej strefy"
+
+# AI Translated
+msgid "How deep a zone painted on the surface with the zone brush reaches into the object. 0 extends it through the whole cross-section, up to the zones painted elsewhere."
+msgstr "Jak głęboko strefa namalowana na powierzchni pędzlem stref sięga w głąb obiektu. 0 rozciąga ją na cały przekrój, aż do stref namalowanych w innych miejscach."
+
+# AI Translated
+msgid "Entering zone painting"
+msgstr "Wejście w malowanie stref"
+
+# AI Translated
+msgid "Leaving zone painting"
+msgstr "Wyjście z malowania stref"
+
+# AI Translated
+msgid "Zone painting editing"
+msgstr "Edycja malowania stref"
+
+# AI Translated
+msgid "Zone painting"
+msgstr "Malowanie stref"
+
+# AI Translated
+msgid "The temperatures and the depth of the zones are set in Strength > Walls of the print settings or of this object."
+msgstr "Temperatury i głębokość stref ustawia się w Struktura > Ściany w ustawieniach druku albo tego obiektu."
+
+# AI Translated
+msgid "Paint reinforced zone"
+msgstr "Maluj strefę wzmocnioną"
+
+# AI Translated
+msgid "Paint lightweight zone"
+msgstr "Maluj strefę lekką"

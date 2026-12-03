@@ -313,6 +313,18 @@ public:
         int          parent_print_object_region_id(const LayerRangeRegions &layer_range) const;
     };
 
+    // [r]evo: a painted zone splits one of the regions above (volume, color painted or fuzzy skin painted) into
+    // a copy that prints with the zone's nozzle temperature offset.
+    struct ZonePaintedRegion
+    {
+        // 1 = reinforced, 2 = light (EnforcerBlockerType::ENFORCER / BLOCKER).
+        int          state { 1 };
+        // The region split by the zone, from PrintObjectRegions::all_regions.
+        PrintRegion *parent { nullptr };
+        // Pointer to PrintObjectRegions::all_regions.
+        PrintRegion *region { nullptr };
+    };
+
     // One slice over the PrintObject (possibly the whole PrintObject) and a list of ModelVolumes and their bounding boxes
     // possibly clipped by the layer_height_range.
     struct LayerRangeRegions
@@ -328,6 +340,7 @@ public:
         std::vector<VolumeRegion>           volume_regions;
         std::vector<PaintedRegion>          painted_regions;
         std::vector<FuzzySkinPaintedRegion> fuzzy_skin_painted_regions;
+        std::vector<ZonePaintedRegion>      zone_painted_regions;
 
         bool has_volume(const ObjectID id) const {
             auto it = lower_bound_by_predicate(this->volumes.begin(), this->volumes.end(), [id](const VolumeExtents &l) { return l.volume_id < id; });
@@ -519,6 +532,8 @@ public:
     bool                        is_mm_painted()         const { return this->model_object()->is_mm_painted(); }
     // Checks if the model object is painted using the fuzzy skin painting gizmo.
     bool                        is_fuzzy_skin_painted() const { return this->model_object()->is_fuzzy_skin_painted(); }
+    // Checks if the model object is painted using the zone painting gizmo.
+    bool                        is_zone_painted()       const { return this->model_object()->is_zone_painted(); }
 
     // returns 0-based indices of extruders used to print the object (without brim, support and other helper extrusions)
     std::vector<unsigned int>   object_extruders() const;

@@ -1466,6 +1466,7 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionFloat, nonplanar_gap_width))
     ((ConfigOptionBool, nonplanar_top_along_slope))
     ((ConfigOptionFloat, nonplanar_conical_angle))
+    ((ConfigOptionFloat, zone_paint_depth))
     ((ConfigOptionBool, interlocking_beam))
     ((ConfigOptionFloat,interlocking_beam_width))
     ((ConfigOptionFloat,interlocking_orientation))
@@ -1590,6 +1591,8 @@ PRINT_CONFIG_CLASS_DEFINE(
     // Total number of perimeters.
     ((ConfigOptionInt, wall_loops))
     ((ConfigOptionInt, zone_nozzle_temperature_offset))
+    ((ConfigOptionInt, zone_paint_reinforced_offset))
+    ((ConfigOptionInt, zone_paint_light_offset))
     ((ConfigOptionBool, staggered_perimeters))
     ((ConfigOptionBool, wave_infill))
     ((ConfigOptionBool, alternate_extra_wall))
