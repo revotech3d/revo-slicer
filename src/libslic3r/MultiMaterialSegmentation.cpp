@@ -2447,8 +2447,11 @@ std::vector<std::vector<ExPolygons>> segmentation_by_painting(const PrintObject 
 
     // The first index is extruder number (includes default extruder), and the second one is layer number
     std::vector<std::vector<ExPolygons>> top_and_bottom_layers;
-    if (include_top_and_bottom_layers == IncludeTopAndBottomLayers::Yes) {
+    if (include_top_and_bottom_layers != IncludeTopAndBottomLayers::No) {
         top_and_bottom_layers = segmentation_top_and_bottom_layers(print_object, input_expolygons, extract_facets_info, num_facets_states, throw_on_cancel_callback);
+        if (include_top_and_bottom_layers == IncludeTopAndBottomLayers::PaintedOnly)
+            for (ExPolygons &unpainted : top_and_bottom_layers.front())
+                unpainted.clear();
         throw_on_cancel_callback();
     }
 
@@ -2509,8 +2512,11 @@ std::vector<std::vector<ExPolygons>> zone_segmentation_by_painting(const PrintOb
     };
 
     // A zone fills the volume under the painted surface, so painted tops and bottoms reach into the layers as well.
+    // The unpainted shells must not: on a rounded part nearly every layer lies within the shell thickness of a top or
+    // a bottom, and as a colour of its own the unpainted shell would cut the painted sides away.
     const float max_width = float(print_object.config().zone_paint_depth.value);
-    return segmentation_by_painting(print_object, extract_facets_info, num_facets_states, max_width, 0.f, false, IncludeTopAndBottomLayers::Yes, throw_on_cancel_callback);
+    return segmentation_by_painting(print_object, extract_facets_info, num_facets_states, max_width, 0.f, false,
+                                    IncludeTopAndBottomLayers::PaintedOnly, throw_on_cancel_callback);
 }
 
 } // namespace Slic3r

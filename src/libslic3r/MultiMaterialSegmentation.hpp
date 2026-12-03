@@ -36,7 +36,9 @@ using ColoredLines = std::vector<ColoredLine>;
 
 enum class IncludeTopAndBottomLayers {
     Yes,
-    No
+    No,
+    // Only the painted top and bottom areas reach into the layers: unpainted shells do not cut the painted sides.
+    PaintedOnly
 };
 
 struct ModelVolumeFacetsInfo {
