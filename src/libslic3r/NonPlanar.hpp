@@ -31,6 +31,9 @@ struct NonPlanarParams
     double cell          { 0.5 };  // resolution of the height field, mm
     double min_thickness { 0. };   // thinnest curved layer the nozzle prints well, mm (0 = no limit)
     double max_thickness { 0. };   // thickest curved layer the nozzle prints well, mm (0 = no limit)
+    // Gaps in the top up to this width (slots between lamellae, grooves) are bridged in the height field,
+    // so the curved layers follow the tops of the lamellae instead of dipping into every slot (0 = off).
+    double gap_width     { 0. };
 };
 
 class NonPlanarField
@@ -55,6 +58,9 @@ public:
     double layer_height() const { return m_layer_height; }
     double k_min() const { return m_k_min; }
     double k_max() const { return m_k_max; }
+    // Dominant downhill direction of the curved top, radians in [0, pi), or a negative value when the top
+    // is flat. Lines along it run down the slope instead of across it.
+    double slope_direction() const { return m_slope_direction; }
 
 private:
     double              m_z_base { 0. };
@@ -62,6 +68,7 @@ private:
     double              m_layer_height { 0. };
     double              m_k_min { 1. };
     double              m_k_max { 1. };
+    double              m_slope_direction { -1. };
     Vec2d               m_origin { Vec2d::Zero() };
     double              m_cell { 0.5 };
     int                 m_nx { 0 };

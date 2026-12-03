@@ -16,12 +16,19 @@ The whole slicing pipeline (walls, infill, supports, Arachne) works on flat laye
 
 `z_base` is the top of the second layer, so the first layers lie flat on the bed. `top` is a whole number of layers above `z_base`, chosen to balance the thinnest and the thickest layers (`sqrt(min * max)` of `g - z_base`), so the last layer of the flattened mesh is exactly `g`. A curved layer is `(g - z_base) / count` thick, so the count is then clamped so that the thinnest and the thickest curved layers stay within the layer height limits of every nozzle the object prints with (`min_layer_height` / `max_layer_height`, 75 % of the nozzle diameter when unset). When no count fits, slicing stops with an error that names the thicknesses needed and the limits. Where the model is steeper than `a`, its top sticks out above the flat top and is printed with ordinary stepped layers.
 
+`nonplanar_gap_width` bridges narrow gaps in the top before `g` is computed: `h` gets a morphological closing (dilation then erosion over a disc of half the gap width, ignoring nodes outside the footprint). Slots between lamellae or ribs no longer pull `g` down, so the curved layers follow the tops of the lamellae; the bottoms of the slots become top surfaces of inner layers and keep their steps. The map stays exact per column, because flattening and curving use the same `k`.
+
+Because the slope of `g` is bounded, `k` and with it the extrusion multiplier change gradually: neighbouring 1 mm pieces of a curved line differ by a few percent at most.
+
 The clearance angle comes from the toolhead geometry in the printer settings: `atan(flat_belt_head_clearance_z / flat_belt_head_clearance_y)`, the nozzle reach below the toolhead over the distance to its edge.
 
 ## Pipeline hooks
 
 - `PrintObject::build_nonplanar_field()` (in `PrintObjectSlice.cpp`) builds the map from the object's model parts in the slicing frame once the layers exist, and `slice_volume()` slices every volume through `NonPlanarField::flatten()`. Flattening first splits edges above `z_base` that are longer than 1 mm in XY. The split depends only on the edge, so both triangles of a shared edge split it the same way and the mesh stays watertight.
 - `GCode` runs `NonPlanarGCode::process_layer()` on each layer's G-code right after `process_layer()`, before the cooling buffer. G0/G1 moves above `z_base` are cut into pieces of at most 1 mm. Each piece gets the Z of the curved layer, with any lift added on top, so travels follow the layer instead of cutting through printed material. Arcs keep their XY and only get the curved Z.
+
+- `NonPlanarField::slope_direction()` is the dominant downhill direction of `g` (gradients averaged as doubled angles, weighted by their squared length; undefined when less than a third of the slope agrees, as on a dome). With `nonplanar_top_along_slope`, `Fill` lays the top surfaces and the ironing along it, because lines across a slope show as stripes.
+- Ironing needs no special case: the ironing pass of the top layer is curved by `NonPlanarGCode` like every other move of that layer, so it irons the curved surface.
 
 ## Constraints
 

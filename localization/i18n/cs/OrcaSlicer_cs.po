@@ -41350,3 +41350,23 @@ msgstr "Více stěn, hustší výplň a teplejší tryska v zóně"
 # AI Translated
 msgid "Sparse infill and a much hotter nozzle, which foams a lightweight filament"
 msgstr "Řídká výplň a mnohem teplejší tryska, která napění lehký filament"
+
+# AI Translated
+msgid "Bridge gaps narrower than"
+msgstr "Přemostit štěrbiny užší než"
+
+# AI Translated
+msgid "Slots and grooves in the top up to this width (between lamellae or ribs) are bridged when the curved layers are shaped, so the layers follow the tops of the lamellae instead of dipping into every slot. The bottoms of the slots keep their steps. 0 turns it off."
+msgstr "Štěrbiny a drážky v horní části do této šířky (mezi lamelami nebo žebry) se při tvarování ohnutých vrstev přemostí, takže vrstvy vedou po vršku lamel místo propadání do každé štěrbiny. Dna štěrbin si ponechají schody. 0 vypíná."
+
+# AI Translated
+msgid "Top lines along the slope"
+msgstr "Horní linie ve směru spádu"
+
+# AI Translated
+msgid "Lay the top surface and ironing lines along the main slope of the curved top instead of the usual direction. Lines across a slope show as stripes. Has no effect on a top that slopes every way, like a dome."
+msgstr "Klade linie horní plochy a žehlení ve směru hlavního spádu ohnutého vršku místo obvyklého směru. Linie napříč spádem jsou vidět jako pruhy. Nemá vliv na vršek, který klesá do všech stran, jako kopule."
+
+# AI Translated
+msgid "Enable non-planar layers to use this setting."
+msgstr "Pro použití tohoto nastavení zapněte neplanární vrstvy."

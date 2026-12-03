@@ -5290,6 +5290,26 @@ void PrintConfigDef::init_fff_params()
     def->mode     = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("nonplanar_gap_width", coFloat);
+    def->label    = L("Bridge gaps narrower than");
+    def->category = L("Quality");
+    def->tooltip  = L("Slots and grooves in the top up to this width (between lamellae or ribs) are bridged when the curved "
+                      "layers are shaped, so the layers follow the tops of the lamellae instead of dipping into every slot. "
+                      "The bottoms of the slots keep their steps. 0 turns it off.");
+    def->sidetext = L("mm");
+    def->min      = 0;
+    def->max      = 20;
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(0.));
+
+    def = this->add("nonplanar_top_along_slope", coBool);
+    def->label    = L("Top lines along the slope");
+    def->category = L("Quality");
+    def->tooltip  = L("Lay the top surface and ironing lines along the main slope of the curved top instead of the usual "
+                      "direction. Lines across a slope show as stripes. Has no effect on a top that slopes every way, like a dome.");
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("zaa_enabled", coBool);
     def->label    = L("Z contouring enabled");
     def->category = L("Quality");

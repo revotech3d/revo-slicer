@@ -40656,3 +40656,23 @@ msgstr "Mehr Wände, dichtere Füllung und eine heißere Düse in der Zone"
 # AI Translated
 msgid "Sparse infill and a much hotter nozzle, which foams a lightweight filament"
 msgstr "Dünne Füllung und eine viel heißere Düse, die ein Leichtfilament aufschäumt"
+
+# AI Translated
+msgid "Bridge gaps narrower than"
+msgstr "Spalten überbrücken schmaler als"
+
+# AI Translated
+msgid "Slots and grooves in the top up to this width (between lamellae or ribs) are bridged when the curved layers are shaped, so the layers follow the tops of the lamellae instead of dipping into every slot. The bottoms of the slots keep their steps. 0 turns it off."
+msgstr "Schlitze und Rillen in der Oberseite bis zu dieser Breite (zwischen Lamellen oder Rippen) werden beim Formen der gebogenen Schichten überbrückt, sodass die Schichten den Lamellenoberseiten folgen, statt in jeden Schlitz abzutauchen. Die Schlitzböden behalten ihre Stufen. 0 schaltet es aus."
+
+# AI Translated
+msgid "Top lines along the slope"
+msgstr "Oberste Linien entlang des Gefälles"
+
+# AI Translated
+msgid "Lay the top surface and ironing lines along the main slope of the curved top instead of the usual direction. Lines across a slope show as stripes. Has no effect on a top that slopes every way, like a dome."
+msgstr "Legt die Linien der Oberseite und des Bügelns entlang des Hauptgefälles der gebogenen Oberseite statt in der üblichen Richtung. Linien quer zum Gefälle zeigen sich als Streifen. Keine Wirkung bei einer Oberseite, die nach allen Seiten abfällt, wie eine Kuppel."
+
+# AI Translated
+msgid "Enable non-planar layers to use this setting."
+msgstr "Aktivieren Sie nicht-planare Schichten, um diese Einstellung zu verwenden."

@@ -82,6 +82,34 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
                 }
         }
 
+    // Bridge narrow gaps in the top (morphological closing of the height map over the footprint). Nodes
+    // outside the footprint are ignored, so slots that run out to the edge of the top are bridged too.
+    if (params.gap_width > 0.) {
+        const int r = std::max(1, int(std::ceil(0.5 * params.gap_width / cell)));
+        auto pass = [&](const std::vector<double> &in, bool dilate) {
+            std::vector<double> out = in;
+            for (int j = 0; j < ny; ++j)
+                for (int i = 0; i < nx; ++i) {
+                    const size_t n = size_t(j) * nx + i;
+                    if (!std::isfinite(h[n]))
+                        continue;
+                    double v = in[n];
+                    for (int dj = -r; dj <= r; ++dj)
+                        for (int di = -r; di <= r; ++di) {
+                            const int ii = i + di, jj = j + dj;
+                            if (di * di + dj * dj > r * r || ii < 0 || jj < 0 || ii >= nx || jj >= ny ||
+                                !std::isfinite(h[size_t(jj) * nx + ii]))
+                                continue;
+                            const double w = in[size_t(jj) * nx + ii];
+                            v = dilate ? std::max(v, w) : std::min(v, w);
+                        }
+                    out[n] = v;
+                }
+            return out;
+        };
+        h = pass(pass(h, true), false);
+    }
+
     // g: the top lowered to the toolhead slope, g(p) = min_q h(q) + tan(angle) |p - q|.
     // Chamfer distance over 16 directions, forward and backward sweeps until nothing changes.
     const double slope = std::tan(params.max_angle_deg * PI / 180.);
@@ -199,6 +227,27 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
             field->m_k_min = std::min(field->m_k_min, field->m_k[n]);
             field->m_k_max = std::max(field->m_k_max, field->m_k[n]);
         }
+    }
+    // Dominant slope direction: gradients averaged as doubled angles, weighted by their squared length,
+    // so opposite slopes of a ridge agree on the same line direction.
+    double sxx = 0., sxy = 0., total = 0.;
+    for (int j = 1; j + 1 < ny; ++j)
+        for (int i = 1; i + 1 < nx; ++i) {
+            const size_t n = size_t(j) * nx + i;
+            if (!std::isfinite(h[n]) || !std::isfinite(h[n - 1]) || !std::isfinite(h[n + 1]) || !std::isfinite(h[n - nx]) ||
+                !std::isfinite(h[n + nx]))
+                continue;
+            const double gx = (g[n + 1] - g[n - 1]) / (2. * cell), gy = (g[n + nx] - g[n - nx]) / (2. * cell);
+            sxx += gx * gx - gy * gy;
+            sxy += 2. * gx * gy;
+            total += gx * gx + gy * gy;
+        }
+    // A dome slopes every way: no direction then (less than a third of the slope agrees).
+    if (total > 1e-9 && std::hypot(sxx, sxy) > total / 3.) {
+        double a = 0.5 * std::atan2(sxy, sxx);
+        if (a < 0.)
+            a += PI;
+        field->m_slope_direction = a;
     }
     return field;
 }

@@ -40094,3 +40094,23 @@ msgstr "Plus de parois, un remplissage plus dense et une buse plus chaude dans l
 # AI Translated
 msgid "Sparse infill and a much hotter nozzle, which foams a lightweight filament"
 msgstr "Remplissage clairsemé et buse beaucoup plus chaude, qui fait mousser un filament allégé"
+
+# AI Translated
+msgid "Bridge gaps narrower than"
+msgstr "Ponter les fentes plus étroites que"
+
+# AI Translated
+msgid "Slots and grooves in the top up to this width (between lamellae or ribs) are bridged when the curved layers are shaped, so the layers follow the tops of the lamellae instead of dipping into every slot. The bottoms of the slots keep their steps. 0 turns it off."
+msgstr "Les fentes et rainures du dessus jusqu’à cette largeur (entre lamelles ou nervures) sont pontées lors de la mise en forme des couches courbées : les couches suivent le haut des lamelles au lieu de plonger dans chaque fente. Le fond des fentes garde ses marches. 0 désactive."
+
+# AI Translated
+msgid "Top lines along the slope"
+msgstr "Lignes du dessus dans le sens de la pente"
+
+# AI Translated
+msgid "Lay the top surface and ironing lines along the main slope of the curved top instead of the usual direction. Lines across a slope show as stripes. Has no effect on a top that slopes every way, like a dome."
+msgstr "Oriente les lignes de la surface supérieure et du lissage selon la pente principale du dessus courbé au lieu de la direction habituelle. Les lignes en travers d’une pente se voient comme des bandes. Sans effet sur un dessus qui descend dans tous les sens, comme un dôme."
+
+# AI Translated
+msgid "Enable non-planar layers to use this setting."
+msgstr "Activez les couches non planes pour utiliser ce réglage."

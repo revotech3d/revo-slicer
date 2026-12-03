@@ -40154,3 +40154,23 @@ msgstr "Más paredes, relleno más denso y una boquilla más caliente en la zona
 # AI Translated
 msgid "Sparse infill and a much hotter nozzle, which foams a lightweight filament"
 msgstr "Relleno escaso y una boquilla mucho más caliente, que espuma un filamento ligero"
+
+# AI Translated
+msgid "Bridge gaps narrower than"
+msgstr "Puentear ranuras más estrechas que"
+
+# AI Translated
+msgid "Slots and grooves in the top up to this width (between lamellae or ribs) are bridged when the curved layers are shaped, so the layers follow the tops of the lamellae instead of dipping into every slot. The bottoms of the slots keep their steps. 0 turns it off."
+msgstr "Las ranuras y surcos de la parte superior hasta este ancho (entre lamas o nervios) se puentean al dar forma a las capas curvadas, así las capas siguen la parte alta de las lamas en lugar de hundirse en cada ranura. El fondo de las ranuras conserva sus escalones. 0 lo desactiva."
+
+# AI Translated
+msgid "Top lines along the slope"
+msgstr "Líneas superiores a lo largo de la pendiente"
+
+# AI Translated
+msgid "Lay the top surface and ironing lines along the main slope of the curved top instead of the usual direction. Lines across a slope show as stripes. Has no effect on a top that slopes every way, like a dome."
+msgstr "Coloca las líneas de la superficie superior y del planchado a lo largo de la pendiente principal de la parte superior curvada en lugar de la dirección habitual. Las líneas que cruzan una pendiente se ven como franjas. No tiene efecto en una parte superior que cae hacia todos lados, como una cúpula."
+
+# AI Translated
+msgid "Enable non-planar layers to use this setting."
+msgstr "Activa las capas no planas para usar este ajuste."

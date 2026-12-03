@@ -3105,6 +3105,8 @@ void TabPrint::build()
 
         optgroup = page->new_optgroup(L("Non-planar layers"), L"param_z_contouring");
         optgroup->append_single_option_line("nonplanar_layers");
+        optgroup->append_single_option_line("nonplanar_gap_width");
+        optgroup->append_single_option_line("nonplanar_top_along_slope");
 
         optgroup = page->new_optgroup(L("Z contouring"), L"param_z_contouring");
         optgroup->append_single_option_line("zaa_enabled", "quality_settings_z_contouring");

@@ -40909,3 +40909,23 @@ msgstr "Più pareti, riempimento più denso e un ugello più caldo nella zona"
 # AI Translated
 msgid "Sparse infill and a much hotter nozzle, which foams a lightweight filament"
 msgstr "Riempimento rado e un ugello molto più caldo, che fa espandere un filamento alleggerito"
+
+# AI Translated
+msgid "Bridge gaps narrower than"
+msgstr "Collega le fessure più strette di"
+
+# AI Translated
+msgid "Slots and grooves in the top up to this width (between lamellae or ribs) are bridged when the curved layers are shaped, so the layers follow the tops of the lamellae instead of dipping into every slot. The bottoms of the slots keep their steps. 0 turns it off."
+msgstr "Le fessure e le scanalature della sommità fino a questa larghezza (tra lamelle o nervature) vengono collegate nel dare forma agli strati curvi, così gli strati seguono la cima delle lamelle invece di scendere in ogni fessura. Il fondo delle fessure mantiene i gradini. 0 disattiva."
+
+# AI Translated
+msgid "Top lines along the slope"
+msgstr "Linee superiori lungo la pendenza"
+
+# AI Translated
+msgid "Lay the top surface and ironing lines along the main slope of the curved top instead of the usual direction. Lines across a slope show as stripes. Has no effect on a top that slopes every way, like a dome."
+msgstr "Dispone le linee della superficie superiore e della stiratura lungo la pendenza principale della sommità curva invece della direzione abituale. Le linee trasversali a una pendenza si vedono come strisce. Nessun effetto su una sommità che scende in ogni direzione, come una cupola."
+
+# AI Translated
+msgid "Enable non-planar layers to use this setting."
+msgstr "Attiva gli strati non planari per usare questa impostazione."

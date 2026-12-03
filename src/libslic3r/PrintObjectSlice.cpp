@@ -1378,6 +1378,7 @@ std::shared_ptr<const NonPlanarField> PrintObject::build_nonplanar_field() const
     params.max_angle_deg = std::atan2(pc.flat_belt_head_clearance_z.value, pc.flat_belt_head_clearance_y.value) * 180. / PI;
     params.z_base        = m_layers[1]->print_z;
     params.layer_height  = layer_height;
+    params.gap_width     = this->config().nonplanar_gap_width.value;
     // The curved layers stretch and squeeze, so they must stay inside the layer height limits of every nozzle the object uses.
     std::vector<unsigned int> extruders = this->object_extruders();
     if (extruders.empty())

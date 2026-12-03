@@ -41518,3 +41518,23 @@ msgstr "Ściany w cegiełkę"
 # AI Translated
 msgid "Print every second wall half a layer higher, so the walls interlock vertically like bricks and the part is stronger across the layers. The first layer is flat, the second extrudes more and the last one less to keep the top and bottom flat. Experimental: use the same height for all layers."
 msgstr "Drukuje co drugą ścianę pół warstwy wyżej, więc ściany zazębiają się w pionie jak cegły, a część jest mocniejsza w poprzek warstw. Pierwsza warstwa jest płaska, druga wytłacza więcej, a ostatnia mniej, żeby spód i góra zostały płaskie. Funkcja eksperymentalna: używaj tej samej wysokości dla wszystkich warstw."
+
+# AI Translated
+msgid "Bridge gaps narrower than"
+msgstr "Mostkuj szczeliny węższe niż"
+
+# AI Translated
+msgid "Slots and grooves in the top up to this width (between lamellae or ribs) are bridged when the curved layers are shaped, so the layers follow the tops of the lamellae instead of dipping into every slot. The bottoms of the slots keep their steps. 0 turns it off."
+msgstr "Szczeliny i rowki w górze modelu do tej szerokości (między lamelami albo żebrami) są mostkowane przy kształtowaniu wygiętych warstw, więc warstwy biegną po górze lamel zamiast zapadać się w każdą szczelinę. Dna szczelin zostają ze schodkami. 0 wyłącza."
+
+# AI Translated
+msgid "Top lines along the slope"
+msgstr "Linie góry wzdłuż spadku"
+
+# AI Translated
+msgid "Lay the top surface and ironing lines along the main slope of the curved top instead of the usual direction. Lines across a slope show as stripes. Has no effect on a top that slopes every way, like a dome."
+msgstr "Układa linie górnej powierzchni i prasowania wzdłuż głównego spadku wygiętej góry zamiast w zwykłym kierunku. Linie w poprzek spadku widać jako paski. Nie działa na górze, która opada we wszystkie strony, jak kopuła."
+
+# AI Translated
+msgid "Enable non-planar layers to use this setting."
+msgstr "Włącz warstwy nieplanarne, aby użyć tego ustawienia."

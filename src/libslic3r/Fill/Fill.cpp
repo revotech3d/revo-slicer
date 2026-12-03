@@ -19,6 +19,7 @@
 #include "../Geometry.hpp"
 #include "../Layer.hpp"
 #include "../Print.hpp"
+#include "../NonPlanar.hpp"
 #include "../PrintConfig.hpp"
 #include "../Surface.hpp"
 
@@ -53,6 +54,13 @@ namespace Slic3r::FillAdaptive { struct Octree; }
 namespace Slic3r::FillLightning { class Generator; }
 
 namespace Slic3r {
+
+// [r]evo non-planar layers: direction of the top lines along the main slope of the curved top, or -1.
+static double nonplanar_top_direction(const PrintObject &object)
+{
+    const auto &field = object.nonplanar_field();
+    return field && object.config().nonplanar_top_along_slope.value ? field->slope_direction() : -1.;
+}
 
 // Calculate infill rotation angle (in radians) for a given layer from a rotation template.
 // Grammar subset handled (rotation only):
@@ -1045,7 +1053,11 @@ std::vector<SurfaceFill> group_fills(const Layer &layer, LockRegionParam &lock_p
                 } else {
                     const bool top_layer_direction_set    = surface.is_top() && region_config.top_layer_direction.value >= 0.;
                     const bool bottom_layer_direction_set = surface.is_bottom() && region_config.bottom_layer_direction.value >= 0.;
-                    if (top_layer_direction_set || bottom_layer_direction_set) {
+                    const double slope_direction = nonplanar_top_direction(*layer.object());
+                    if (surface.is_top() && slope_direction >= 0.) {
+                        params.angle       = slope_direction;
+                        params.fixed_angle = true;
+                    } else if (top_layer_direction_set || bottom_layer_direction_set) {
                         params.angle = Geometry::deg2rad(top_layer_direction_set ? region_config.top_layer_direction.value : region_config.bottom_layer_direction.value);
                         params.fixed_angle = true;
                     } else {
@@ -1804,6 +1816,10 @@ void Layer::make_ironing()
                 }
                 ironing_params.angle      = ironing_angle;
                 ironing_params.fixed_angle = config.ironing_angle_fixed || top_layer_direction_set || !config.solid_infill_rotate_template.value.empty();
+                if (const double slope_direction = nonplanar_top_direction(*this->object()); slope_direction >= 0.) {
+                    ironing_params.angle       = slope_direction + config.ironing_angle * M_PI / 180.;
+                    ironing_params.fixed_angle = true;
+                }
 				ironing_params.pattern      = config.ironing_pattern;
 				ironing_params.layerm 		= layerm;
 				by_extruder.emplace_back(ironing_params);

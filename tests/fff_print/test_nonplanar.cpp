@@ -157,3 +157,92 @@ TEST_CASE("The last layer follows the top of the object and the flat layers stay
     CHECK(e_total > 4. * field->k_min());
     CHECK(e_total < 4. * field->k_max());
 }
+
+namespace {
+
+// 1 mm wide slots every 5 mm (x = 0, ±5, ±10, ±15, ±20), 3 mm deep, in a flat 8 mm top, open at both ends.
+double lamellae(double x, double /*y*/)
+{
+    const double d = std::abs(std::remainder(x, 5.));
+    return d < 0.5 ? 5. : 8.;
+}
+
+indexed_triangle_set fine_top(double (*height)(double, double))
+{
+    // 0.25 mm grid so the 1 mm slots are resolved.
+    indexed_triangle_set its;
+    const int    n    = 160;
+    const double step = 40. / n;
+    for (int j = 0; j <= n; ++j)
+        for (int i = 0; i <= n; ++i) {
+            const double x = -20. + i * step, y = -20. + j * step;
+            its.vertices.emplace_back(float(x), float(y), float(height(x, y)));
+        }
+    for (int j = 0; j < n; ++j)
+        for (int i = 0; i < n; ++i) {
+            const int a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1;
+            its.indices.emplace_back(a, b, d);
+            its.indices.emplace_back(a, d, c);
+        }
+    return its;
+}
+
+double ramp_x(double x, double /*y*/) { return 6. + 0.1 * x; }
+double ramp_y(double /*x*/, double y) { return 6. + 0.1 * y; }
+
+} // namespace
+
+TEST_CASE("Bridging narrow gaps keeps the curved layers on the tops of the lamellae", "[NonPlanar]")
+{
+    std::string error;
+    NonPlanarParams params = test_params();
+    auto plain = NonPlanarField::build({fine_top(lamellae)}, params, error);
+    REQUIRE(plain);
+    params.gap_width = 2.;
+    auto bridged = NonPlanarField::build({fine_top(lamellae)}, params, error);
+    REQUIRE(bridged);
+    // Without bridging the layers dip into the slot at x = 5; with it they stay level with the lamellae.
+    const Vec2d slot(5., 0.), lamella(7.5, 0.);
+    CHECK(plain->k(slot) < 0.9 * plain->k(lamella));
+    CHECK_THAT(bridged->k(slot), WithinAbs(bridged->k(lamella), 0.02));
+}
+
+TEST_CASE("The slope direction of the curved top follows the main slope and is undefined for a dome", "[NonPlanar]")
+{
+    std::string error;
+    auto along_x = NonPlanarField::build({dome_top(ramp_x)}, test_params(), error);
+    auto along_y = NonPlanarField::build({dome_top(ramp_y)}, test_params(), error);
+    REQUIRE(along_x);
+    REQUIRE(along_y);
+    // Line directions are taken modulo pi.
+    const double ax = along_x->slope_direction(), ay = along_y->slope_direction();
+    CHECK_THAT(std::min(ax, PI - ax), WithinAbs(0., 0.05));
+    CHECK_THAT(ay, WithinAbs(0.5 * PI, 0.05));
+    CHECK(dome_field()->slope_direction() < 0.);
+}
+
+TEST_CASE("Extrusion along a curved layer changes gradually from piece to piece", "[NonPlanar]")
+{
+    // The flow of a curved layer is scaled by the local layer thickness. The thickness follows the slope-limited
+    // top, so neighbouring 1 mm pieces may not differ by more than a few percent: no sudden blobs or gaps.
+    auto           field = dome_field();
+    NonPlanarGCode np(field, true, false);
+    np.set_origin(Vec2d(100., 100.));
+    std::ostringstream top;
+    top << "G1 Z" << field->top() << " F600\nG1 X80 Y95 F3000\nG1 X120 Y95 E4\n";
+    const std::string out = np.process_layer(top.str(), field->top());
+
+    const std::regex    move(R"(G1 X([-\d.]+) Y([-\d.]+) Z([-\d.]+) E([-\d.]+))");
+    std::vector<double> e_per_mm;
+    double              x_prev = -20.;
+    for (std::sregex_iterator it(out.begin(), out.end(), move), end; it != end; ++it) {
+        const double x = std::stod((*it)[1]) - 100.;
+        e_per_mm.push_back(std::stod((*it)[4]) / (x - x_prev));
+        x_prev = x;
+    }
+    REQUIRE(e_per_mm.size() == 40);
+    double worst = 0.;
+    for (size_t i = 1; i < e_per_mm.size(); ++i)
+        worst = std::max(worst, std::abs(e_per_mm[i] / e_per_mm[i - 1] - 1.));
+    CHECK(worst < 0.05);
+}
