@@ -3188,8 +3188,7 @@ void TabPrint::build()
         optgroup->append_single_option_line("wall_loops", "strength_settings_walls#wall-loops");
         optgroup->append_single_option_line("alternate_extra_wall", "strength_settings_walls#alternate-extra-wall");
         optgroup->append_single_option_line("staggered_perimeters");
-        optgroup->append_single_option_line("zone_paint_reinforced_offset");
-        optgroup->append_single_option_line("zone_paint_light_offset");
+        optgroup->append_single_option_line("zone_paint_gradient");
         optgroup->append_single_option_line("zone_paint_depth");
         optgroup->append_single_option_line("detect_thin_wall", "strength_settings_walls#detect-thin-wall");
 

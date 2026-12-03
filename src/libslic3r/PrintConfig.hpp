@@ -1486,6 +1486,11 @@ PRINT_CONFIG_CLASS_DEFINE(
 )
 
 // This object is mapped to Perl as Slic3r::Config::PrintRegion.
+// [r]evo zone brush: number of zones in the palette (zone_paint_temperatures / zone_paint_flows), painted as
+// TriangleSelector states 1..ZONE_PAINT_SLOTS, and the number of steps of a zone gradient (zone_paint_gradient).
+constexpr int ZONE_PAINT_SLOTS          = 8;
+constexpr int ZONE_PAINT_GRADIENT_STEPS = 3;
+
 PRINT_CONFIG_CLASS_DEFINE(
     PrintRegionConfig,
 
@@ -1592,8 +1597,9 @@ PRINT_CONFIG_CLASS_DEFINE(
     // Total number of perimeters.
     ((ConfigOptionInt, wall_loops))
     ((ConfigOptionInt, zone_nozzle_temperature_offset))
-    ((ConfigOptionInt, zone_paint_reinforced_offset))
-    ((ConfigOptionInt, zone_paint_light_offset))
+    ((ConfigOptionInts, zone_paint_temperatures))
+    ((ConfigOptionPercents, zone_paint_flows))
+    ((ConfigOptionFloat, zone_paint_gradient))
     ((ConfigOptionBool, staggered_perimeters))
     ((ConfigOptionBool, wave_infill))
     ((ConfigOptionBool, alternate_extra_wall))

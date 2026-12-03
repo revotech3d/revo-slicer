@@ -814,12 +814,25 @@ int  print_region_ref_cnt(const PrintRegion &r) { return r.m_ref_cnt; }
 // Verify whether the PrintRegions of a PrintObject are still valid, possibly after updating the region configs.
 // Before region configs are updated, callback_invalidate() is called to possibly stop background processing.
 // Returns false if this object needs to be resliced because regions were merged or split.
-// [r]evo: configuration of a region split off by a painted zone (1 = reinforced, 2 = light).
-static PrintRegionConfig zone_painted_region_config(const PrintRegionConfig &parent, int state)
+// [r]evo: configuration of a region split off by a painted zone: palette slot `state` (1-based), gradient step `step`
+// (0 = the zone itself, then outwards, each step closer to the parent's values).
+static PrintRegionConfig zone_painted_region_config(const PrintRegionConfig &parent, int state, int step)
 {
-    PrintRegionConfig cfg = parent;
-    cfg.zone_nozzle_temperature_offset.value = state == 1 ? parent.zone_paint_reinforced_offset.value : parent.zone_paint_light_offset.value;
+    PrintRegionConfig cfg   = parent;
+    const size_t      slot  = size_t(std::max(state, 1) - 1);
+    const double      w     = 1. - double(step) / double(ZONE_PAINT_GRADIENT_STEPS + 1);
+    const int         t0    = parent.zone_nozzle_temperature_offset.value;
+    const int         t1    = parent.zone_paint_temperatures.values.empty() ? t0 : parent.zone_paint_temperatures.get_at(slot);
+    const double      f1    = parent.zone_paint_flows.values.empty() ? 1. : 0.01 * parent.zone_paint_flows.get_at(slot);
+    cfg.zone_nozzle_temperature_offset.value = int(std::lround(t0 + (t1 - t0) * w));
+    cfg.print_flow_ratio.value               = parent.print_flow_ratio.value * (1. + (f1 - 1.) * w);
     return cfg;
+}
+
+// [r]evo: gradient steps of the zones split off `parent` (0 = no gradient).
+static int zone_gradient_steps(const PrintRegionConfig &parent)
+{
+    return parent.zone_paint_gradient.value > 0. ? ZONE_PAINT_GRADIENT_STEPS : 0;
 }
 
 bool verify_update_print_object_regions(
@@ -953,7 +966,14 @@ bool verify_update_print_object_regions(
     // Verify and / or update PrintRegions produced by zone painting. Their parents were verified above.
     for (const PrintObjectRegions::LayerRangeRegions &layer_range : print_object_regions.layer_ranges)
         for (const PrintObjectRegions::ZonePaintedRegion &region : layer_range.zone_painted_regions) {
-            PrintRegionConfig cfg = zone_painted_region_config(region.parent->config(), region.state);
+            // A gradient turned on or off adds or removes regions: reslice.
+            if (region.step > zone_gradient_steps(region.parent->config()))
+                return false;
+            if (region.step == 0 && zone_gradient_steps(region.parent->config()) > 0 &&
+                std::none_of(layer_range.zone_painted_regions.begin(), layer_range.zone_painted_regions.end(),
+                             [&region](const auto &r) { return r.parent == region.parent && r.state == region.state && r.step > 0; }))
+                return false;
+            PrintRegionConfig cfg = zone_painted_region_config(region.parent->config(), region.state, region.step);
             if (cfg != region.region->config()) {
                 if (print_region_ref_cnt(*region.region) == 0) {
                     t_config_option_keys diff = region.region->config().diff(cfg);
@@ -1067,6 +1087,29 @@ void update_volume_bboxes(
 
 // Either a fresh PrintObject, or PrintObject regions were invalidated (merged, split).
 // Generate PrintRegions from scratch.
+// [r]evo: palette slots (1-based) painted with the zone brush on the parts of `model_object`.
+static std::vector<int> painted_zone_slots(const ModelObject &model_object)
+{
+    std::vector<int> out;
+    for (const ModelVolume *mv : model_object.volumes) {
+        if (!mv->is_model_part() || !mv->is_zone_painted())
+            continue;
+        const std::vector<bool> &used = mv->zone_facets.get_data().used_states;
+        bool any = false;
+        for (int slot = 1; slot <= ZONE_PAINT_SLOTS && slot < int(used.size()); ++slot)
+            if (used[slot]) {
+                out.push_back(slot);
+                any = true;
+            }
+        // Paint whose used states were not recorded: assume every slot.
+        if (!any)
+            for (int slot = 1; slot <= ZONE_PAINT_SLOTS; ++slot)
+                out.push_back(slot);
+    }
+    sort_remove_duplicates(out);
+    return out;
+}
+
 static PrintObjectRegions* generate_print_object_regions(
     PrintObjectRegions                          *print_object_regions_old,
     const ModelVolumePtrs                       &model_volumes,
@@ -1078,7 +1121,8 @@ static PrintObjectRegions* generate_print_object_regions(
     const std::vector<unsigned int>             &painting_extruders,
     std::vector<int>                            &variant_index,
     const bool                                   has_painted_fuzzy_skin,
-    const bool                                   has_painted_zones,
+    // [r]evo: palette slots (1-based) painted on the object's parts, empty when it has no zones.
+    const std::vector<int>                      &painted_zone_slots,
     // Per-part gradient: slot_per_part_enabled[s-1] is true when mixed slot s has
     // filament_mixed_gradient_per_part on. Empty / all-false preserves legacy behavior.
     const std::vector<bool>                     &slot_per_part_enabled = {})
@@ -1279,9 +1323,9 @@ static PrintObjectRegions* generate_print_object_regions(
         }
     }
 
-    if (has_painted_zones) {
+    if (!painted_zone_slots.empty()) {
         // A zone can split any region the layers may end up with: the volume regions, the color painted ones and
-        // the fuzzy skin painted ones, each into a reinforced and a light copy.
+        // the fuzzy skin painted ones, each into a copy per painted palette slot, plus the steps of its gradient.
         for (PrintObjectRegions::LayerRangeRegions &layer_range : layer_ranges_regions) {
             std::vector<PrintRegion*> parents;
             for (const PrintObjectRegions::VolumeRegion &r : layer_range.volume_regions)
@@ -1293,13 +1337,15 @@ static PrintObjectRegions* generate_print_object_regions(
                 parents.push_back(r.region);
             sort_remove_duplicates(parents);
             for (PrintRegion *parent : parents)
-                for (int state : {1, 2})
-                    layer_range.zone_painted_regions.push_back(
-                        {state, parent, get_create_region(zone_painted_region_config(parent->config(), state), parent->gradient_volume_id())});
-            // Sorted by the parent's region ID, then by state, for apply_zone_segmentation().
+                for (int state : painted_zone_slots)
+                    for (int step = 0; step <= zone_gradient_steps(parent->config()); ++step)
+                        layer_range.zone_painted_regions.push_back(
+                            {state, step, parent,
+                             get_create_region(zone_painted_region_config(parent->config(), state, step), parent->gradient_volume_id())});
+            // Sorted by the parent's region ID, then by step and state, for apply_zone_segmentation().
             std::sort(layer_range.zone_painted_regions.begin(), layer_range.zone_painted_regions.end(), [](auto &l, auto &r) {
                 const int lid = l.parent->print_object_region_id(), rid = r.parent->print_object_region_id();
-                return lid < rid || (lid == rid && l.state < r.state);
+                return lid < rid || (lid == rid && (l.step < r.step || (l.step == r.step && l.state < r.state)));
             });
         }
     }
@@ -2228,7 +2274,7 @@ Print::ApplyStatus Print::apply(const Model &model, DynamicPrintConfig new_full_
                 painting_extruders,
                 print_variant_index,
                 print_object.is_fuzzy_skin_painted(),
-                print_object.is_zone_painted(),
+                painted_zone_slots(*print_object.model_object()),
                 slot_per_part_enabled);
         }
         for (auto it = it_print_object; it != it_print_object_end; ++it)

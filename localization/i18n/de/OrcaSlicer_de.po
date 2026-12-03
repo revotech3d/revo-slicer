@@ -40483,3 +40483,47 @@ msgstr "Füllung entlang des Bauteils"
 # AI Translated
 msgid "In slender parts of a layer, such as arms, ribs and beams, run the sparse and internal solid infill along the long axis of the part and across it on alternate layers, instead of the fixed infill direction. Loads in slender parts mostly run along them, so the lines carry them in their strongest direction. Parts that are not at least twice as long as wide keep the usual direction."
 msgstr "In schlanken Teilen einer Schicht wie Armen, Rippen und Trägern verläuft die dünne und die innere massive Füllung entlang der Längsachse des Teils und auf jeder zweiten Schicht quer dazu, statt in der festen Füllrichtung. Lasten verlaufen in schlanken Teilen meist entlang des Teils, sodass die Linien sie in ihrer stärksten Richtung tragen. Teile, die nicht mindestens doppelt so lang wie breit sind, behalten die übliche Richtung."
+
+# AI Translated
+msgid "Zone"
+msgstr "Zone"
+
+# AI Translated
+msgid "Paint the selected zone"
+msgstr "Ausgewählte Zone malen"
+
+# AI Translated
+msgid "Paint zone"
+msgstr "Zone malen"
+
+# AI Translated
+msgid "Zone palette change"
+msgstr "Zonenpalette geändert"
+
+# AI Translated
+msgid "Zone temperatures"
+msgstr "Zonentemperaturen"
+
+# AI Translated
+msgid "Nozzle temperature change for each zone of the zone brush palette, in palette order. A higher temperature bonds the layers better, and foams a lightweight filament (LW-PLA) more."
+msgstr "Änderung der Düsentemperatur für jede Zone der Zonenpinsel-Palette, in Palettenreihenfolge. Eine höhere Temperatur verbindet die Schichten besser und schäumt ein Leichtfilament (LW-PLA) stärker auf."
+
+# AI Translated
+msgid "Zone flows"
+msgstr "Zonendurchflüsse"
+
+# AI Translated
+msgid "Flow of each zone of the zone brush palette, in palette order, as a percentage of the normal flow. A foaming filament (LW-PLA) printed hotter expands, so its zone needs less flow to keep its size."
+msgstr "Durchfluss jeder Zone der Zonenpinsel-Palette, in Palettenreihenfolge, in Prozent des normalen Durchflusses. Ein schäumendes Filament (LW-PLA) dehnt sich heißer gedruckt aus, daher braucht seine Zone weniger Durchfluss, um ihre Maße zu halten."
+
+# AI Translated
+msgid "Zone gradient"
+msgstr "Zonenübergang"
+
+# AI Translated
+msgid "Width of the transition around a painted zone, in which the temperature and the flow change from the zone's values to the surrounding ones in steps instead of at once. 0 turns it off."
+msgstr "Breite des Übergangs um eine gemalte Zone, in dem sich Temperatur und Durchfluss stufenweise statt auf einmal von den Werten der Zone zu denen der Umgebung ändern. 0 schaltet ihn aus."
+
+# AI Translated
+msgid "Temperature change in °C and flow in percent of each zone. The depth and the gradient of the zones are set in Strength > Walls of the print settings or of this object."
+msgstr "Temperaturänderung in °C und Durchfluss in Prozent jeder Zone. Tiefe und Übergang der Zonen werden unter Struktur > Wände in den Druckeinstellungen oder bei diesem Objekt eingestellt."

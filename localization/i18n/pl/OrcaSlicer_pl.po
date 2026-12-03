@@ -41334,3 +41334,47 @@ msgstr "Wypełnienie wzdłuż elementu"
 # AI Translated
 msgid "In slender parts of a layer, such as arms, ribs and beams, run the sparse and internal solid infill along the long axis of the part and across it on alternate layers, instead of the fixed infill direction. Loads in slender parts mostly run along them, so the lines carry them in their strongest direction. Parts that are not at least twice as long as wide keep the usual direction."
 msgstr "W smukłych częściach warstwy, takich jak ramiona, żebra i belki, prowadzi rzadkie i wewnętrzne pełne wypełnienie wzdłuż długiej osi elementu, a na co drugiej warstwie w poprzek, zamiast w stałym kierunku wypełnienia. Obciążenia w smukłych elementach biegną głównie wzdłuż nich, więc linie przenoszą je w najmocniejszym kierunku. Części, które nie są co najmniej dwa razy dłuższe niż szersze, zachowują zwykły kierunek."
+
+# AI Translated
+msgid "Zone"
+msgstr "Strefa"
+
+# AI Translated
+msgid "Paint the selected zone"
+msgstr "Maluj wybraną strefę"
+
+# AI Translated
+msgid "Paint zone"
+msgstr "Maluj strefę"
+
+# AI Translated
+msgid "Zone palette change"
+msgstr "Zmiana palety stref"
+
+# AI Translated
+msgid "Zone temperatures"
+msgstr "Temperatury stref"
+
+# AI Translated
+msgid "Nozzle temperature change for each zone of the zone brush palette, in palette order. A higher temperature bonds the layers better, and foams a lightweight filament (LW-PLA) more."
+msgstr "Zmiana temperatury dyszy dla każdej strefy z palety pędzla stref, w kolejności palety. Wyższa temperatura lepiej łączy warstwy i mocniej spienia lekki filament (LW-PLA)."
+
+# AI Translated
+msgid "Zone flows"
+msgstr "Przepływy stref"
+
+# AI Translated
+msgid "Flow of each zone of the zone brush palette, in palette order, as a percentage of the normal flow. A foaming filament (LW-PLA) printed hotter expands, so its zone needs less flow to keep its size."
+msgstr "Przepływ każdej strefy z palety pędzla stref, w kolejności palety, w procentach normalnego przepływu. Spieniający się filament (LW-PLA) drukowany cieplej zwiększa objętość, więc jego strefa potrzebuje mniejszego przepływu, żeby zachować wymiar."
+
+# AI Translated
+msgid "Zone gradient"
+msgstr "Gradient stref"
+
+# AI Translated
+msgid "Width of the transition around a painted zone, in which the temperature and the flow change from the zone's values to the surrounding ones in steps instead of at once. 0 turns it off."
+msgstr "Szerokość przejścia wokół malowanej strefy, w którym temperatura i przepływ zmieniają się od wartości strefy do wartości otoczenia stopniowo, a nie naraz. 0 wyłącza."
+
+# AI Translated
+msgid "Temperature change in °C and flow in percent of each zone. The depth and the gradient of the zones are set in Strength > Walls of the print settings or of this object."
+msgstr "Zmiana temperatury w °C i przepływ w procentach dla każdej strefy. Głębokość i gradient stref ustawia się w Struktura > Ściany w ustawieniach druku albo tego obiektu."

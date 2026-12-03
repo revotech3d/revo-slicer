@@ -65,7 +65,8 @@ std::vector<std::vector<ExPolygons>> multi_material_segmentation_by_painting(con
 // Returns fuzzy skin segmentation based on painting in fuzzy skin segmentation gizmo
 std::vector<std::vector<ExPolygons>> fuzzy_skin_segmentation_by_painting(const PrintObject &print_object, const std::function<void()> &throw_on_cancel_callback);
 
-// [r]evo: zone segmentation based on painting in the zone painting gizmo, per layer [reinforced, light]. A zone painted
+// [r]evo: zone segmentation based on painting in the zone painting gizmo, per layer one ExPolygons per palette slot
+// (slot 1 first). A zone painted
 // on the surface reaches through the whole object behind it, or zone_paint_depth deep.
 std::vector<std::vector<ExPolygons>> zone_segmentation_by_painting(const PrintObject &print_object, const std::function<void()> &throw_on_cancel_callback);
 

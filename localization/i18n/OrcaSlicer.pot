@@ -33762,3 +33762,36 @@ msgid ""
 " fair or a training. Your own printers and orders stay untouched and come "
 "back when you turn it off. Sharing on the local network is off meanwhile."
 msgstr ""
+
+msgid "Zone"
+msgstr ""
+
+msgid "Paint the selected zone"
+msgstr ""
+
+msgid "Paint zone"
+msgstr ""
+
+msgid "Zone palette change"
+msgstr ""
+
+msgid "Zone temperatures"
+msgstr ""
+
+msgid "Nozzle temperature change for each zone of the zone brush palette, in palette order. A higher temperature bonds the layers better, and foams a lightweight filament (LW-PLA) more."
+msgstr ""
+
+msgid "Zone flows"
+msgstr ""
+
+msgid "Flow of each zone of the zone brush palette, in palette order, as a percentage of the normal flow. A foaming filament (LW-PLA) printed hotter expands, so its zone needs less flow to keep its size."
+msgstr ""
+
+msgid "Zone gradient"
+msgstr ""
+
+msgid "Width of the transition around a painted zone, in which the temperature and the flow change from the zone's values to the surrounding ones in steps instead of at once. 0 turns it off."
+msgstr ""
+
+msgid "Temperature change in °C and flow in percent of each zone. The depth and the gradient of the zones are set in Strength > Walls of the print settings or of this object."
+msgstr ""

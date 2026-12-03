@@ -15,9 +15,9 @@
 
 namespace Slic3r::GUI {
 
-// [r]evo zone brush: paints zones that print with a changed nozzle temperature, reinforced with the left
-// mouse button (ENFORCER) and light with the right one (BLOCKER). The temperature changes are the
-// zone_paint_reinforced_offset / zone_paint_light_offset settings of the painted region.
+// [r]evo zone brush: paints zones from a palette of ZONE_PAINT_SLOTS, each printed with its own nozzle temperature
+// change and flow (zone_paint_temperatures / zone_paint_flows, edited in the palette and stored in the object's
+// settings). The left mouse button paints the selected zone, the right one erases.
 class GLGizmoZones : public GLGizmoPainterBase
 {
 public:
@@ -38,7 +38,11 @@ protected:
     std::string get_gizmo_leaving_text() const override { return _u8L("Leaving zone painting"); }
     std::string get_action_snapshot_name() const override { return _u8L("Zone painting editing"); }
 
+    EnforcerBlockerType get_left_button_state_type() const override { return EnforcerBlockerType(m_slot); }
+    EnforcerBlockerType get_right_button_state_type() const override { return EnforcerBlockerType::NONE; }
+
     wchar_t m_current_tool = 0;
+    int     m_slot         = 1; // selected palette slot, 1-based
 
 private:
     bool on_init() override;
@@ -47,6 +51,10 @@ private:
     void update_from_model_object(bool first_update = false) override;
 
     void on_opening() override {}
+
+    // Palette values of the selected object: its own settings, else the print preset's.
+    std::vector<int> zone_values(const char *key) const;
+    void             set_zone_value(const char *key, int slot, int value);
     void on_shutdown() override;
 
     std::map<std::string, wxString>            m_desc;

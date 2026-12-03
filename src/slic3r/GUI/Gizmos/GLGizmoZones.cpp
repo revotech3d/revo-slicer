@@ -2,6 +2,8 @@
 
 #include "libslic3r/Color.hpp"
 #include "libslic3r/Model.hpp"
+#include "libslic3r/PresetBundle.hpp"
+#include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/TriangleSelector.hpp"
 #include "libslic3r/Format/bbs_3mf.hpp"
 
@@ -21,6 +23,8 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstring>
 #include <memory>
 #include <vector>
 
@@ -31,9 +35,12 @@
 namespace Slic3r::GUI {
 
 namespace {
-// Warm for the reinforced zones, cool for the light ones.
-const ColorRGBA ZONE_REINFORCED_COLOR = {1.f, 0.55f, 0.15f, 1.f};
-const ColorRGBA ZONE_LIGHT_COLOR      = {0.35f, 0.75f, 1.f, 1.f};
+// One colour per palette slot: warm for the first (reinforced by default), cool for the second (lightweight), then
+// distinct hues.
+const std::array<ColorRGBA, ZONE_PAINT_SLOTS> ZONE_COLORS = {{
+    {1.f, 0.55f, 0.15f, 1.f}, {0.35f, 0.75f, 1.f, 1.f}, {0.9f, 0.25f, 0.3f, 1.f}, {0.4f, 0.85f, 0.4f, 1.f},
+    {0.7f, 0.45f, 0.95f, 1.f}, {0.95f, 0.85f, 0.25f, 1.f}, {0.2f, 0.75f, 0.7f, 1.f}, {0.95f, 0.5f, 0.75f, 1.f},
+}};
 } // namespace
 
 GLGizmoZones::GLGizmoZones(GLCanvas3D& parent, const std::string& icon_filename, unsigned int sprite_id)
@@ -47,14 +54,13 @@ bool GLGizmoZones::on_init()
 
     m_desc["cursor_size"] = _L("Brush size");
     m_desc["tool_type"]   = _L("Tool type");
-    m_desc["reinforced"]  = _L("Reinforced zone");
-    m_desc["light"]       = _L("Lightweight zone");
+    m_desc["paint"]       = _L("Paint the selected zone");
     m_desc["remove"]      = _L("Erase");
     m_desc["remove_all"]  = _L("Erase all");
 
     m_shortcuts = {
-        {_L("Left mouse button"),         m_desc["reinforced"]},
-        {_L("Right mouse button"),        m_desc["light"]},
+        {_L("Left mouse button"),         m_desc["paint"]},
+        {_L("Right mouse button"),        m_desc["remove"]},
         {shift + _L("Left mouse button"), m_desc["remove"]},
         {ctrl + _L("Mouse wheel"),        m_desc["cursor_size"]}
     };
@@ -131,10 +137,40 @@ void GLGizmoZones::on_render_input_window(float x, float y, float bottom_limit)
     const float drag_left_width         = ImGui::GetStyle().WindowPadding.x + sliders_width - space_size;
     const float max_tooltip_width       = ImGui::GetFontSize() * 20.0f;
 
-    // Legend: the colours of both zones (left / right mouse button, see the shortcuts).
-    ImGuiWrapper::text_colored(ImGuiWrapper::to_ImVec4(ZONE_REINFORCED_COLOR), m_desc.at("reinforced"));
-    ImGuiWrapper::text_colored(ImGuiWrapper::to_ImVec4(ZONE_LIGHT_COLOR), m_desc.at("light"));
-    m_imgui->text_wrapped(_L("The temperatures and the depth of the zones are set in Strength > Walls of the print settings or of this object."),
+    // Palette: one row per zone, its colour selects it; the temperature change and the flow are edited in place and
+    // stored in the object's settings.
+    const std::vector<int> temperatures = zone_values("zone_paint_temperatures");
+    const std::vector<int> flows        = zone_values("zone_paint_flows");
+    ImGui::AlignTextToFramePadding();
+    m_imgui->text(_L("Zone"));
+    ImGui::SameLine(m_imgui->scaled(4.f));
+    m_imgui->text(_L("Temperature"));
+    ImGui::SameLine(m_imgui->scaled(9.f));
+    m_imgui->text(_L("Flow"));
+    for (int slot = 1; slot <= ZONE_PAINT_SLOTS; ++slot) {
+        ImGui::PushID(slot);
+        const bool selected = m_slot == slot;
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, selected ? 2.f : 0.f);
+        ImGui::PushStyleColor(ImGuiCol_Border, ImGuiWrapper::COL_ORCA);
+        if (ImGui::ColorButton("##slot", ImGuiWrapper::to_ImVec4(ZONE_COLORS[slot - 1]), ImGuiColorEditFlags_NoTooltip,
+                               ImVec2(m_imgui->scaled(2.5f), ImGui::GetFrameHeight())))
+            m_slot = slot;
+        ImGui::PopStyleColor();
+        ImGui::PopStyleVar();
+        ImGui::SameLine(m_imgui->scaled(4.f));
+        ImGui::PushItemWidth(m_imgui->scaled(4.5f));
+        int t = slot - 1 < int(temperatures.size()) ? temperatures[slot - 1] : 0;
+        if (ImGui::InputInt("##t", &t, 1, 5, ImGuiInputTextFlags_EnterReturnsTrue))
+            set_zone_value("zone_paint_temperatures", slot, std::clamp(t, -50, 50));
+        ImGui::SameLine(m_imgui->scaled(9.f));
+        int f = slot - 1 < int(flows.size()) ? flows[slot - 1] : 100;
+        if (ImGui::InputInt("##f", &f, 5, 10, ImGuiInputTextFlags_EnterReturnsTrue))
+            set_zone_value("zone_paint_flows", slot, std::clamp(f, 10, 200));
+        ImGui::PopItemWidth();
+        ImGui::PopID();
+    }
+    m_imgui->text_wrapped(_L("Temperature change in °C and flow in percent of each zone. The depth and the gradient of the zones are set in "
+                             "Strength > Walls of the print settings or of this object."),
                           max_tooltip_width);
     ImGui::Separator();
 
@@ -251,13 +287,14 @@ void GLGizmoZones::update_from_model_object(bool first_update)
     const ModelObject* mo = m_c->selection_info()->model_object();
     m_triangle_selectors.clear();
 
-    const std::vector<ColorRGBA> ebt_colors = {GLVolume::NEUTRAL_COLOR, ZONE_REINFORCED_COLOR, ZONE_LIGHT_COLOR};
+    std::vector<ColorRGBA> ebt_colors = {GLVolume::NEUTRAL_COLOR};
+    ebt_colors.insert(ebt_colors.end(), ZONE_COLORS.begin(), ZONE_COLORS.end());
     for (const ModelVolume* mv : mo->volumes) {
         if (! mv->is_model_part())
             continue;
         m_triangle_selectors.emplace_back(std::make_unique<TriangleSelectorPatch>(mv->mesh(), ebt_colors));
-        // The colour table has NONE / reinforced / light only: a higher state in the file is reset to NONE.
-        m_triangle_selectors.back()->deserialize(mv->zone_facets.get_data(), false, EnforcerBlockerType::BLOCKER);
+        // The colour table has NONE and the palette slots: a higher state in the file is reset to NONE.
+        m_triangle_selectors.back()->deserialize(mv->zone_facets.get_data(), false, EnforcerBlockerType(ZONE_PAINT_SLOTS));
         m_triangle_selectors.back()->request_update_render_data();
     }
 }
@@ -269,9 +306,42 @@ PainterGizmoType GLGizmoZones::get_painter_type() const
 
 wxString GLGizmoZones::handle_snapshot_action_name(bool shift_down, GLGizmoPainterBase::Button button_down) const
 {
-    if (shift_down)
+    if (shift_down || button_down != Button::Left)
         return _L("Remove selection");
-    return button_down == Button::Left ? _L("Paint reinforced zone") : _L("Paint lightweight zone");
+    return _L("Paint zone");
+}
+
+std::vector<int> GLGizmoZones::zone_values(const char *key) const
+{
+    const ModelObject *mo = m_c->selection_info()->model_object();
+    const ConfigOption *opt = mo != nullptr && mo->config.has(key) ? mo->config.option(key) :
+                                                                     wxGetApp().preset_bundle->prints.get_edited_preset().config.option(key);
+    std::vector<int> out;
+    if (const auto *ints = dynamic_cast<const ConfigOptionInts *>(opt))
+        out.assign(ints->values.begin(), ints->values.end());
+    else if (const auto *percents = dynamic_cast<const ConfigOptionPercents *>(opt))
+        for (double v : percents->values)
+            out.push_back(int(std::lround(v)));
+    out.resize(ZONE_PAINT_SLOTS, std::strcmp(key, "zone_paint_flows") == 0 ? 100 : 0);
+    return out;
+}
+
+void GLGizmoZones::set_zone_value(const char *key, int slot, int value)
+{
+    ModelObject *mo = m_c->selection_info()->model_object();
+    if (mo == nullptr)
+        return;
+    std::vector<int> values = zone_values(key);
+    if (values[size_t(slot - 1)] == value)
+        return;
+    values[size_t(slot - 1)] = value;
+    Plater::TakeSnapshot snapshot(wxGetApp().plater(), _u8L("Zone palette change"), UndoRedo::SnapshotType::GizmoAction);
+    if (std::strcmp(key, "zone_paint_flows") == 0)
+        mo->config.set_key_value(key, new ConfigOptionPercents(std::vector<double>(values.begin(), values.end())));
+    else
+        mo->config.set_key_value(key, new ConfigOptionInts(values));
+    wxGetApp().obj_list()->object_config_options_changed({mo, nullptr});
+    m_parent.post_event(SimpleEvent(EVT_GLCANVAS_SCHEDULE_BACKGROUND_PROCESS));
 }
 
 } // namespace Slic3r::GUI

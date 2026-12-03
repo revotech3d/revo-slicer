@@ -2506,7 +2506,7 @@ std::vector<std::vector<ExPolygons>> fuzzy_skin_segmentation_by_painting(const P
 }
 
 std::vector<std::vector<ExPolygons>> zone_segmentation_by_painting(const PrintObject &print_object, const std::function<void()> &throw_on_cancel_callback) {
-    const size_t num_facets_states = 3; // Unpainted, reinforced (ENFORCER) and light (BLOCKER).
+    const size_t num_facets_states = ZONE_PAINT_SLOTS + 1; // unpainted, then the palette slots
 
     const auto extract_facets_info = [](const ModelVolume &mv) -> ModelVolumeFacetsInfo {
         return {mv.zone_facets, mv.is_zone_painted(), false};
@@ -2524,24 +2524,25 @@ std::vector<std::vector<ExPolygons>> zone_segmentation_by_painting(const PrintOb
     // stretches of the outline inward, through the whole part or zone_paint_depth deep.
     const double depth = max_width > 0.f ? scaled<double>(max_width) : scaled<double>(1e4);
     auto summary = [&zones](const char *stage) {
-        size_t layers[2] = {0, 0};
-        double area[2]   = {0., 0.};
-        for (const std::vector<ExPolygons> &z : zones)
-            for (size_t s = 0; s < 2 && s < z.size(); ++s)
-                if (!z[s].empty()) {
-                    ++layers[s];
-                    for (const ExPolygon &e : z[s])
-                        area[s] += e.area() * SCALING_FACTOR * SCALING_FACTOR;
+        size_t layers = 0;
+        double area   = 0.;
+        for (const std::vector<ExPolygons> &z : zones) {
+            bool any = false;
+            for (const ExPolygons &slot : z)
+                for (const ExPolygon &e : slot) {
+                    area += e.area() * SCALING_FACTOR * SCALING_FACTOR;
+                    any = true;
                 }
-        BOOST_LOG_TRIVIAL(info) << "Zone segmentation " << stage << ": reinforced " << layers[0] << " layers " << area[0]
-                                << " mm2, lightweight " << layers[1] << " layers " << area[1] << " mm2";
+            layers += any;
+        }
+        BOOST_LOG_TRIVIAL(info) << "Zone segmentation " << stage << ": " << layers << " layers, " << area << " mm2";
     };
     summary("painted");
     tbb::parallel_for(tbb::blocked_range<size_t>(0, zones.size()), [&](const tbb::blocked_range<size_t> &range) {
         for (size_t layer_idx = range.begin(); layer_idx < range.end(); ++layer_idx) {
             throw_on_cancel_callback();
             std::vector<ExPolygons> &layer_zones = zones[layer_idx];
-            if (layer_zones[0].empty() && layer_zones[1].empty())
+            if (std::all_of(layer_zones.begin(), layer_zones.end(), [](const ExPolygons &z) { return z.empty(); }))
                 continue;
             const Layer &layer = *print_object.get_layer(int(layer_idx));
             ExPolygons   islands;
@@ -2551,9 +2552,15 @@ std::vector<std::vector<ExPolygons>> zone_segmentation_by_painting(const PrintOb
             for (ExPolygons &zone : layer_zones)
                 if (!zone.empty())
                     zone = union_ex(zone, zone_sweep_inward(islands, zone, depth));
-            // Where both sweeps meet, the zone painted there first (reinforced) keeps the overlap.
-            if (!layer_zones[0].empty() && !layer_zones[1].empty())
-                layer_zones[1] = diff_ex(layer_zones[1], layer_zones[0]);
+            // Where sweeps meet, the zone earlier in the palette keeps the overlap.
+            Polygons taken;
+            for (ExPolygons &zone : layer_zones) {
+                if (zone.empty())
+                    continue;
+                if (!taken.empty())
+                    zone = diff_ex(zone, taken);
+                polygons_append(taken, to_polygons(zone));
+            }
         }
     });
     summary("swept");

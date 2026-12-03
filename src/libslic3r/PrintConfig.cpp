@@ -6090,27 +6090,39 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionInt(0));
 
-    def = this->add("zone_paint_reinforced_offset", coInt);
-    def->label = L("Reinforced zone temperature");
+    def = this->add("zone_paint_temperatures", coInts);
+    def->label = L("Zone temperatures");
     def->category = L("Strength");
-    def->tooltip = L("Nozzle temperature change for the zones painted as reinforced with the zone brush. "
-                     "A higher temperature bonds the layers better.");
+    // TRN: The slots are the zones of the zone brush palette, in order.
+    def->tooltip = L("Nozzle temperature change for each zone of the zone brush palette, in palette order. "
+                     "A higher temperature bonds the layers better, and foams a lightweight filament (LW-PLA) more.");
     def->sidetext = u8"\u2103";
     def->min = -50;
     def->max = 50;
     def->mode = comAdvanced;
-    def->set_default_value(new ConfigOptionInt(5));
+    def->set_default_value(new ConfigOptionInts{5, 20, 10, 15, 25, 30, -5, -10});
 
-    def = this->add("zone_paint_light_offset", coInt);
-    def->label = L("Lightweight zone temperature");
+    def = this->add("zone_paint_flows", coPercents);
+    def->label = L("Zone flows");
     def->category = L("Strength");
-    def->tooltip = L("Nozzle temperature change for the zones painted as lightweight with the zone brush. "
-                     "A higher temperature foams a lightweight filament (LW-PLA) more, so the zone gets lighter.");
-    def->sidetext = u8"\u2103";
-    def->min = -50;
+    def->tooltip = L("Flow of each zone of the zone brush palette, in palette order, as a percentage of the normal flow. "
+                     "A foaming filament (LW-PLA) printed hotter expands, so its zone needs less flow to keep its size.");
+    def->sidetext = "%";
+    def->min = 10;
+    def->max = 200;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionPercents{100, 100, 100, 100, 100, 100, 100, 100});
+
+    def = this->add("zone_paint_gradient", coFloat);
+    def->label = L("Zone gradient");
+    def->category = L("Strength");
+    def->tooltip = L("Width of the transition around a painted zone, in which the temperature and the flow change from the "
+                     "zone's values to the surrounding ones in steps instead of at once. 0 turns it off.");
+    def->sidetext = L("mm");
+    def->min = 0;
     def->max = 50;
     def->mode = comAdvanced;
-    def->set_default_value(new ConfigOptionInt(20));
+    def->set_default_value(new ConfigOptionFloat(0.));
 
     def = this->add("zone_paint_depth", coFloat);
     def->label = L("Painted zone depth");

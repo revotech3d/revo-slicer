@@ -41173,3 +41173,47 @@ msgstr "Výplň podél dílu"
 # AI Translated
 msgid "In slender parts of a layer, such as arms, ribs and beams, run the sparse and internal solid infill along the long axis of the part and across it on alternate layers, instead of the fixed infill direction. Loads in slender parts mostly run along them, so the lines carry them in their strongest direction. Parts that are not at least twice as long as wide keep the usual direction."
 msgstr "Ve štíhlých částech vrstvy, jako jsou ramena, žebra a nosníky, vede řídkou a vnitřní plnou výplň podél dlouhé osy dílu a v každé druhé vrstvě napříč, místo pevného směru výplně. Zatížení ve štíhlých dílech vede převážně podél nich, takže je linky přenášejí ve svém nejpevnějším směru. Části, které nejsou alespoň dvakrát delší než širší, si ponechají obvyklý směr."
+
+# AI Translated
+msgid "Zone"
+msgstr "Zóna"
+
+# AI Translated
+msgid "Paint the selected zone"
+msgstr "Malovat vybranou zónu"
+
+# AI Translated
+msgid "Paint zone"
+msgstr "Malovat zónu"
+
+# AI Translated
+msgid "Zone palette change"
+msgstr "Změna palety zón"
+
+# AI Translated
+msgid "Zone temperatures"
+msgstr "Teploty zón"
+
+# AI Translated
+msgid "Nozzle temperature change for each zone of the zone brush palette, in palette order. A higher temperature bonds the layers better, and foams a lightweight filament (LW-PLA) more."
+msgstr "Změna teploty trysky pro každou zónu z palety štětce zón, v pořadí palety. Vyšší teplota lépe spojuje vrstvy a více napěňuje lehčený filament (LW-PLA)."
+
+# AI Translated
+msgid "Zone flows"
+msgstr "Průtoky zón"
+
+# AI Translated
+msgid "Flow of each zone of the zone brush palette, in palette order, as a percentage of the normal flow. A foaming filament (LW-PLA) printed hotter expands, so its zone needs less flow to keep its size."
+msgstr "Průtok každé zóny z palety štětce zón, v pořadí palety, v procentech běžného průtoku. Napěňující filament (LW-PLA) tištěný tepleji zvětšuje objem, takže jeho zóna potřebuje menší průtok, aby si udržela rozměr."
+
+# AI Translated
+msgid "Zone gradient"
+msgstr "Přechod zón"
+
+# AI Translated
+msgid "Width of the transition around a painted zone, in which the temperature and the flow change from the zone's values to the surrounding ones in steps instead of at once. 0 turns it off."
+msgstr "Šířka přechodu kolem malované zóny, ve kterém se teplota a průtok mění z hodnot zóny na hodnoty okolí postupně místo najednou. 0 jej vypíná."
+
+# AI Translated
+msgid "Temperature change in °C and flow in percent of each zone. The depth and the gradient of the zones are set in Strength > Walls of the print settings or of this object."
+msgstr "Změna teploty v °C a průtok v procentech pro každou zónu. Hloubka a přechod zón se nastavují v Pevnost > Stěny v nastavení tisku nebo tohoto objektu."

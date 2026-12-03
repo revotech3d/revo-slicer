@@ -40738,3 +40738,47 @@ msgstr "Riempimento lungo la parte"
 # AI Translated
 msgid "In slender parts of a layer, such as arms, ribs and beams, run the sparse and internal solid infill along the long axis of the part and across it on alternate layers, instead of the fixed infill direction. Loads in slender parts mostly run along them, so the lines carry them in their strongest direction. Parts that are not at least twice as long as wide keep the usual direction."
 msgstr "Nelle parti snelle di uno strato, come bracci, nervature e travi, orienta il riempimento sparso e il riempimento solido interno lungo l'asse lungo della parte, e trasversalmente a strati alterni, invece della direzione di riempimento fissa. Nelle parti snelle i carichi corrono soprattutto lungo di esse, quindi le linee li sostengono nella loro direzione più resistente. Le parti che non sono almeno due volte più lunghe che larghe mantengono la direzione consueta."
+
+# AI Translated
+msgid "Zone"
+msgstr "Zona"
+
+# AI Translated
+msgid "Paint the selected zone"
+msgstr "Dipingi la zona selezionata"
+
+# AI Translated
+msgid "Paint zone"
+msgstr "Dipingi zona"
+
+# AI Translated
+msgid "Zone palette change"
+msgstr "Modifica della tavolozza delle zone"
+
+# AI Translated
+msgid "Zone temperatures"
+msgstr "Temperature delle zone"
+
+# AI Translated
+msgid "Nozzle temperature change for each zone of the zone brush palette, in palette order. A higher temperature bonds the layers better, and foams a lightweight filament (LW-PLA) more."
+msgstr "Variazione della temperatura dell'ugello per ogni zona della tavolozza del pennello zone, nell'ordine della tavolozza. Una temperatura più alta unisce meglio gli strati e fa espandere di più un filamento alleggerito (LW-PLA)."
+
+# AI Translated
+msgid "Zone flows"
+msgstr "Flussi delle zone"
+
+# AI Translated
+msgid "Flow of each zone of the zone brush palette, in palette order, as a percentage of the normal flow. A foaming filament (LW-PLA) printed hotter expands, so its zone needs less flow to keep its size."
+msgstr "Flusso di ogni zona della tavolozza del pennello zone, nell'ordine della tavolozza, in percentuale del flusso normale. Un filamento espandente (LW-PLA) stampato più caldo si espande, quindi la sua zona richiede meno flusso per mantenere le dimensioni."
+
+# AI Translated
+msgid "Zone gradient"
+msgstr "Gradiente delle zone"
+
+# AI Translated
+msgid "Width of the transition around a painted zone, in which the temperature and the flow change from the zone's values to the surrounding ones in steps instead of at once. 0 turns it off."
+msgstr "Larghezza della transizione attorno a una zona dipinta, in cui la temperatura e il flusso passano dai valori della zona a quelli circostanti a gradini invece che tutti in una volta. 0 la disattiva."
+
+# AI Translated
+msgid "Temperature change in °C and flow in percent of each zone. The depth and the gradient of the zones are set in Strength > Walls of the print settings or of this object."
+msgstr "Variazione di temperatura in °C e flusso in percentuale di ogni zona. La profondità e il gradiente delle zone si impostano in Resistenza > Pareti delle impostazioni di stampa o di questo oggetto."

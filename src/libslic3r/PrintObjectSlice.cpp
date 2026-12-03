@@ -1365,7 +1365,7 @@ void apply_fuzzy_skin_segmentation(PrintObject &print_object, ThrowOnCancel thro
 template<typename ThrowOnCancel>
 void apply_zone_segmentation(PrintObject &print_object, ThrowOnCancel throw_on_cancel)
 {
-    // Per layer: [reinforced, light].
+    // Per layer, one ExPolygons per palette slot.
     std::vector<std::vector<ExPolygons>> segmentation = zone_segmentation_by_painting(print_object, throw_on_cancel);
     assert(segmentation.size() == print_object.layer_count());
     {
@@ -1386,11 +1386,19 @@ void apply_zone_segmentation(PrintObject &print_object, ThrowOnCancel throw_on_c
             it_layer_range = layer_range_next(layer_ranges, it_layer_range, layer.slice_z);
             const PrintObjectRegions::LayerRangeRegions &layer_range = *it_layer_range;
 
-            assert(segmentation[layer_idx].size() == 2);
-            const ExPolygons &reinforced = segmentation[layer_idx][0];
-            const ExPolygons &light      = segmentation[layer_idx][1];
-            if (reinforced.empty() && light.empty())
+            const std::vector<ExPolygons> &zones = segmentation[layer_idx];
+            if (std::all_of(zones.begin(), zones.end(), [](const ExPolygons &z) { return z.empty(); }))
                 continue;
+            // Gradient step `step` of the zone of slot `state` in a parent region with the gradient `width` (scaled):
+            // the ring between the zone grown by (step - 1) / steps and by step / steps of the width.
+            auto zone_area = [&zones](int state, int step, double width) -> ExPolygons {
+                const ExPolygons &zone = zones[size_t(state - 1)];
+                if (step == 0 || zone.empty())
+                    return zone;
+                const float outer = float(width * step / ZONE_PAINT_GRADIENT_STEPS);
+                const float inner = float(width * (step - 1) / ZONE_PAINT_GRADIENT_STEPS);
+                return diff_ex(offset_ex(zone, outer), inner > 0.f ? offset_ex(zone, inner) : zone);
+            };
 
             std::vector<ExPolygons> by_region(layer.region_count());
             std::vector<bool>       needs_merge(layer.region_count(), false);
@@ -1411,11 +1419,15 @@ void apply_zone_segmentation(PrintObject &print_object, ThrowOnCancel throw_on_c
                 const PrintRegion &print_region = layer_region.region();
                 ExPolygons         remaining    = to_expolygons(layer_region.slices.surfaces);
                 bool               split        = false;
-                // layer_range.zone_painted_regions are sorted by parent region ID, then by state.
+                // layer_range.zone_painted_regions are sorted by parent region ID, then by gradient step and slot: the zones
+                // take their areas first, then their gradient steps take what is left around them, outwards.
+                const double width = scaled<double>(print_region.config().zone_paint_gradient.value);
                 auto it = std::lower_bound(layer_range.zone_painted_regions.begin(), layer_range.zone_painted_regions.end(), region_id,
                                            [](const PrintObjectRegions::ZonePaintedRegion &z, int id) { return z.parent->print_object_region_id() < id; });
                 for (; it != layer_range.zone_painted_regions.end() && it->parent == &print_region; ++it) {
-                    const ExPolygons &zone = it->state == 1 ? reinforced : light;
+                    if (it->state < 1 || it->state > int(zones.size()))
+                        continue;
+                    const ExPolygons zone = zone_area(it->state, it->step, width);
                     // Don't trim by self, it is not reliable.
                     if (zone.empty() || it->region == &print_region)
                         continue;

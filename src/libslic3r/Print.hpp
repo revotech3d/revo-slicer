@@ -317,8 +317,10 @@ public:
     // a copy that prints with the zone's nozzle temperature offset.
     struct ZonePaintedRegion
     {
-        // 1 = reinforced, 2 = light (EnforcerBlockerType::ENFORCER / BLOCKER).
+        // Palette slot, 1 .. ZONE_PAINT_SLOTS (the painted TriangleSelector state).
         int          state { 1 };
+        // 0 for the zone itself, 1 .. ZONE_PAINT_GRADIENT_STEPS for the steps of its gradient, outwards.
+        int          step { 0 };
         // The region split by the zone, from PrintObjectRegions::all_regions.
         PrintRegion *parent { nullptr };
         // Pointer to PrintObjectRegions::all_regions.
