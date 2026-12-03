@@ -18,6 +18,9 @@ if [ -z "$ID" ] && security find-identity -p codesigning 2>/dev/null | grep -q '
 fi
 rm -rf "$DST"
 ditto "$SRC" "$DST"
+# The process shows under the name of the executable (Activity Monitor, Dock): RevoSlicer, not OrcaSlicer.
+mv "$DST/Contents/MacOS/OrcaSlicer" "$DST/Contents/MacOS/RevoSlicer"
+/usr/libexec/PlistBuddy -c "Set :CFBundleExecutable RevoSlicer" "$DST/Contents/Info.plist"
 if [ -n "$ID" ]; then
     echo "revo_local_app: signing with $ID"
     codesign --force --deep --sign "$ID" "$DST"
