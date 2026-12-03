@@ -41,11 +41,12 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
         const double angle = std::clamp(params.conical_angle, -params.max_angle_deg, params.max_angle_deg);
         field->m_conical   = true;
         field->m_tan       = std::tan(angle * PI / 180.);
-        field->m_center    = 0.5 * (bb_min + bb_max);
+        field->m_center    = 0.5 * (bb_min + bb_max) + params.conical_offset;
+        field->m_ring      = std::max(0., params.conical_ring);
         double r_max = 0.;
         for (const indexed_triangle_set &its : parts)
             for (const stl_vertex &v : its.vertices)
-                r_max = std::max(r_max, (Vec2d(v.x(), v.y()) - field->m_center).norm());
+                r_max = std::max(r_max, std::abs((Vec2d(v.x(), v.y()) - field->m_center).norm() - field->m_ring));
         // In the ramp the layers are 1 + s / R times as thick: keep that within half a layer either way
         // and inside the nozzle's layer height limits.
         double room = 0.5;
@@ -231,38 +232,42 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
             g_min = std::min(g_min, g[n] - params.z_base);
             g_max = std::max(g_max, g[n] - params.z_base);
         }
-    if (!(g_min > 2. * params.layer_height)) {
+    if (!(g_max > 2. * params.layer_height)) {
         error = format(_u8L("Non-planar layers: the top of the object comes too close to the flat base (%1% mm). "
                             "Non-planar layers need an object whose top is at least two layers above the base everywhere."),
                        params.z_base);
         return nullptr;
     }
     // Every column gets the same number of curved layers, so a curved layer is (g - z_base) / count thick.
-    // Balance the thinnest and the thickest layers, then keep both inside the nozzle's layer height limits.
-    const double count_best = std::max(1., std::round(std::sqrt(g_min * g_max) / params.layer_height));
+    // Balance the thinnest and the thickest layers within the nozzle's layer height limits. Where the top still asks
+    // for thinner or thicker layers than the nozzle prints (a top that comes close to the base, a tall peak), the
+    // layers keep the nearest thickness the nozzle allows: the curved layers stop following the top there and the
+    // top gets ordinary steps, while the rest of the object stays curved.
+    const double g_lo       = std::max(g_min, 2. * params.layer_height);
+    const double count_best = std::max(1., std::round(std::sqrt(g_lo * g_max) / params.layer_height));
     const double count_lo   = params.max_thickness > 0. ? std::ceil(g_max / params.max_thickness - EPSILON) : 1.;
-    const double count_hi   = params.min_thickness > 0. ? std::floor(g_min / params.min_thickness + EPSILON) : count_best;
-    if (count_lo > std::max(count_hi, 1.)) {
-        // TRN Non-planar layers. %1% and %2%: thinnest and thickest curved layer needed, %3% and %4%: the printer's layer height limits, all in mm.
-        error = format(_u8L("Non-planar layers: the top of this object changes height too much for the nozzle. "
-                            "The curved layers would have to be from %1% mm to %2% mm thick, but the printer allows layers from %3% mm to %4% mm "
-                            "(Printer settings > Extruder > Layer height limits). Use a larger nozzle, widen the limits or scale the object."),
-                       float_to_string_decimal_point(g_min / count_best, 3), float_to_string_decimal_point(g_max / count_best, 3),
-                       float_to_string_decimal_point(params.min_thickness, 3), float_to_string_decimal_point(params.max_thickness, 3));
-        return nullptr;
-    }
-    const double span = std::clamp(count_best, std::max(count_lo, 1.), std::max(count_hi, 1.)) * params.layer_height;
+    const double count_hi   = params.min_thickness > 0. ? std::floor(g_lo / params.min_thickness + EPSILON) : count_best;
+    const double count      = count_lo > std::max(count_hi, 1.) ? count_best
+                                                                 : std::clamp(count_best, std::max(count_lo, 1.), std::max(count_hi, 1.));
+    const double span       = count * params.layer_height;
+    const double k_lo       = params.min_thickness > 0. ? params.min_thickness / params.layer_height : 0.25;
+    const double k_hi       = params.max_thickness > 0. ? params.max_thickness / params.layer_height : 2.;
     field->m_top = params.z_base + span;
     field->m_k.resize(h.size());
     field->m_k_min = inf;
     field->m_k_max = -inf;
+    size_t top_nodes = 0, clamped_nodes = 0;
     for (size_t n = 0; n < h.size(); ++n) {
-        field->m_k[n] = (g[n] - params.z_base) / span;
+        const double k = (g[n] - params.z_base) / span;
+        field->m_k[n]  = std::clamp(k, k_lo, std::max(k_hi, k_lo));
         if (std::isfinite(h[n])) {
+            ++top_nodes;
+            clamped_nodes += field->m_k[n] != k;
             field->m_k_min = std::min(field->m_k_min, field->m_k[n]);
             field->m_k_max = std::max(field->m_k_max, field->m_k[n]);
         }
     }
+    field->m_clamped_share = top_nodes > 0 ? double(clamped_nodes) / double(top_nodes) : 0.;
     // Dominant slope direction: gradients averaged as doubled angles, weighted by their squared length,
     // so opposite slopes of a ridge agree on the same line direction.
     double sxx = 0., sxy = 0., total = 0.;

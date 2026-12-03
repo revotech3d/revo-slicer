@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <memory>
 #include <string>
 #include <vector>
@@ -27,7 +28,8 @@ namespace Slic3r {
 // Conical mode (conical_angle != 0) replaces the column map by cones around the center of the object,
 // so overhangs pointing outwards (positive angle) or inwards (negative angle) lean on the layer below:
 //
-//   s(x, y)  = -r(x, y) * tan(angle), r the distance from the center
+//   s(x, y)  = -r(x, y) * tan(angle), r the distance from the center (from a ring of radius R0 around it:
+//              r = | |p - c| - R0 |, so the layers fall away from the ring on both sides)
 //   curve:   z  = z' + s * ramp(z'),   ramp = clamp((z' - z_base) / R, 0, 1), extrusion scaled by dz/dz'
 //
 // The ramp of height R lets the cones grow out of the flat base without going below it.
@@ -44,6 +46,11 @@ struct NonPlanarParams
     double gap_width     { 0. };
     // Slope of the conical layers, degrees (0 = layers follow the top of the model).
     double conical_angle { 0. };
+    // Center of the cones relative to the center of the object's footprint, mm.
+    Vec2d  conical_offset { Vec2d::Zero() };
+    // Radius of the ridge the layers fall away from on both sides, mm (0 = cones around the center point).
+    // A ring-shaped part, such as a torus, leans on the layer below on its outer and on its inner side.
+    double conical_ring { 0. };
 };
 
 class NonPlanarField
@@ -75,6 +82,9 @@ public:
     // Dominant downhill direction of the curved top, radians in [0, pi), or a negative value when the top
     // is flat. Lines along it run down the slope instead of across it.
     double slope_direction() const { return m_slope_direction; }
+    // Share of the top (0..1) where the curved layers would have to be thinner or thicker than the nozzle allows:
+    // the layers keep the nearest thickness the nozzle prints there, and the top gets ordinary steps.
+    double clamped_share() const { return m_clamped_share; }
 
 private:
     double              m_z_base { 0. };
@@ -83,11 +93,13 @@ private:
     double              m_k_min { 1. };
     double              m_k_max { 1. };
     double              m_slope_direction { -1. };
+    double              m_clamped_share { 0. };
+    double              m_ring { 0. };
     bool                m_conical { false };
     Vec2d               m_center { Vec2d::Zero() };
     double              m_tan { 0. };  // tan(conical_angle)
     double              m_ramp { 1. }; // R
-    double              cone_shift(const Vec2d &p) const { return -(p - m_center).norm() * m_tan; }
+    double              cone_shift(const Vec2d &p) const { return -std::abs((p - m_center).norm() - m_ring) * m_tan; }
     Vec2d               m_origin { Vec2d::Zero() };
     double              m_cell { 0.5 };
     int                 m_nx { 0 };

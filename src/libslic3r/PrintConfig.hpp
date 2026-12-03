@@ -1466,6 +1466,8 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionFloat, nonplanar_gap_width))
     ((ConfigOptionBool, nonplanar_top_along_slope))
     ((ConfigOptionFloat, nonplanar_conical_angle))
+    ((ConfigOptionPoint, nonplanar_conical_center))
+    ((ConfigOptionFloat, nonplanar_conical_ring))
     ((ConfigOptionFloat, zone_paint_depth))
     ((ConfigOptionBool, interlocking_beam))
     ((ConfigOptionFloat,interlocking_beam_width))

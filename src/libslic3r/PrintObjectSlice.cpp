@@ -21,6 +21,7 @@
 #include "Exception.hpp"
 #include "Flow.hpp"
 #include "I18N.hpp"
+#include "format.hpp"
 #include "Layer.hpp"
 #include "Model.hpp"
 #include "MultiMaterialSegmentation.hpp"
@@ -1454,13 +1455,21 @@ void apply_zone_segmentation(PrintObject &print_object, ThrowOnCancel throw_on_c
 // The first two layers stay flat; above them every layer must have the same height.
 std::shared_ptr<const NonPlanarField> PrintObject::build_nonplanar_field() const
 {
+    // Where the object cannot be printed with curved layers, it is printed with ordinary flat layers and a warning
+    // says why, instead of refusing to slice.
+    auto flat = [this](const std::string &why) -> std::shared_ptr<const NonPlanarField> {
+        // TRN %1%: the reason, a sentence of its own.
+        const_cast<PrintObject *>(this)->active_step_add_warning(PrintStateBase::WarningLevel::NON_CRITICAL,
+            format(_u8L("%1% This object is printed with flat layers."), why));
+        return nullptr;
+    };
     if (m_layers.size() < 4)
-        throw Slic3r::SlicingError(_u8L("Non-planar layers: the object is too low."));
+        return flat(_u8L("Non-planar layers: the object is too low."));
     const double layer_height = m_layers[2]->height;
     for (size_t i = 2; i < m_layers.size(); ++ i)
         if (std::abs(m_layers[i]->height - layer_height) > EPSILON)
-            throw Slic3r::SlicingError(_u8L("Non-planar layers need a constant layer height. "
-                                            "Turn off variable layer height and height range modifiers for this object."));
+            return flat(_u8L("Non-planar layers need a constant layer height. "
+                             "Turn off variable layer height and height range modifiers for this object."));
     const PrintConfig &pc = m_print->config();
     NonPlanarParams    params;
     params.max_angle_deg = std::atan2(pc.flat_belt_head_clearance_z.value, pc.flat_belt_head_clearance_y.value) * 180. / PI;
@@ -1468,6 +1477,8 @@ std::shared_ptr<const NonPlanarField> PrintObject::build_nonplanar_field() const
     params.layer_height  = layer_height;
     params.gap_width     = this->config().nonplanar_gap_width.value;
     params.conical_angle = this->config().nonplanar_conical_angle.value;
+    params.conical_offset = this->config().nonplanar_conical_center.value;
+    params.conical_ring   = this->config().nonplanar_conical_ring.value;
     // The curved layers stretch and squeeze, so they must stay inside the layer height limits of every nozzle the object uses.
     std::vector<unsigned int> extruders = this->object_extruders();
     if (extruders.empty())
@@ -1489,7 +1500,13 @@ std::shared_ptr<const NonPlanarField> PrintObject::build_nonplanar_field() const
     std::string error;
     std::shared_ptr<NonPlanarField> field = NonPlanarField::build(parts, params, error);
     if (!field)
-        throw Slic3r::SlicingError(error);
+        return flat(error);
+    if (field->clamped_share() > 0.02)
+        // TRN %1%: share of the top in percent.
+        const_cast<PrintObject *>(this)->active_step_add_warning(PrintStateBase::WarningLevel::NON_CRITICAL,
+            format(_u8L("Non-planar layers: on %1% percent of the top the curved layers would be thinner or thicker than the nozzle prints. "
+                        "They keep the nearest printable thickness there, so that part of the top has ordinary steps."),
+                   int(std::lround(100. * field->clamped_share()))));
     BOOST_LOG_TRIVIAL(info) << "Non-planar layers: angle " << params.max_angle_deg << " deg, base " << params.z_base
                             << " mm, flat top " << field->top() << " mm, curved layers " << layer_height * field->k_min() << " .. "
                             << layer_height * field->k_max() << " mm (limits " << params.min_thickness << " .. " << params.max_thickness << " mm)";
@@ -1531,7 +1548,7 @@ void PrintObject::slice_volumes()
         m_nonplanar_field = this->build_nonplanar_field();
         // Conical layers lowered outwards make the flattened object taller than the object: add layers of the same height
         // on top. The empty ones are removed below.
-        if (m_nonplanar_field->conical()) {
+        if (m_nonplanar_field && m_nonplanar_field->conical()) {
             const coordf_t zmin   = m_slicing_params.object_print_z_min;
             const coordf_t height = m_layers.back()->height;
             while (m_layers.back()->print_z - zmin < m_nonplanar_field->top() - EPSILON) {

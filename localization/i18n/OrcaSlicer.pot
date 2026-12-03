@@ -33834,3 +33834,24 @@ msgstr ""
 
 msgid "How much cooler the nozzle is when extruding with almost no flow, such as slow outer walls and small details. Together with the increase at maximum flow it makes one straight line from this decrease at no flow to the increase at the maximum volumetric speed, so slow walls print cooler and fast infill hotter. The flow of each move accounts for acceleration, so short moves count with the flow they really reach."
 msgstr ""
+
+msgid "%1% This object is printed with flat layers."
+msgstr ""
+
+msgid "Non-planar layers: on %1% percent of the top the curved layers would be thinner or thicker than the nozzle prints. They keep the nearest printable thickness there, so that part of the top has ordinary steps."
+msgstr ""
+
+msgid "Cone center offset"
+msgstr ""
+
+msgid "Moves the center of the conical layers away from the center of the object, seen from above, e.g. onto the axis of a hole that is not in the middle of the part."
+msgstr ""
+
+msgid "Cone ridge radius"
+msgstr ""
+
+msgid "Instead of cones around the center point, the conical layers fall away on both sides of a ring of this radius around it, like a roof bent into a circle. For a ring-shaped part such as a torus, set it to the radius of the middle of the ring: the overhangs on the outer and on the inner side both lean on the layer below. 0 turns it off."
+msgstr ""
+
+msgid "Set an angle for the conical layers to use this setting."
+msgstr ""

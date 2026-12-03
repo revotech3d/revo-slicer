@@ -5342,6 +5342,26 @@ void PrintConfigDef::init_fff_params()
     def->mode     = comAdvanced;
     def->set_default_value(new ConfigOptionFloat(0.));
 
+    def = this->add("nonplanar_conical_center", coPoint);
+    def->label    = L("Cone center offset");
+    def->category = L("Quality");
+    def->tooltip  = L("Moves the center of the conical layers away from the center of the object, seen from above, "
+                      "e.g. onto the axis of a hole that is not in the middle of the part.");
+    def->sidetext = L("mm");
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionPoint(Vec2d(0., 0.)));
+
+    def = this->add("nonplanar_conical_ring", coFloat);
+    def->label    = L("Cone ridge radius");
+    def->category = L("Quality");
+    def->tooltip  = L("Instead of cones around the center point, the conical layers fall away on both sides of a ring of this radius "
+                      "around it, like a roof bent into a circle. For a ring-shaped part such as a torus, set it to the radius of the "
+                      "middle of the ring: the overhangs on the outer and on the inner side both lean on the layer below. 0 turns it off.");
+    def->sidetext = L("mm");
+    def->min      = 0;
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(0.));
+
     def = this->add("zaa_enabled", coBool);
     def->label    = L("Z contouring enabled");
     def->category = L("Quality");

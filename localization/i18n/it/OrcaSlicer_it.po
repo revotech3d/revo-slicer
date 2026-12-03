@@ -40834,3 +40834,31 @@ msgstr "Riduzione a basso flusso"
 # AI Translated
 msgid "How much cooler the nozzle is when extruding with almost no flow, such as slow outer walls and small details. Together with the increase at maximum flow it makes one straight line from this decrease at no flow to the increase at the maximum volumetric speed, so slow walls print cooler and fast infill hotter. The flow of each move accounts for acceleration, so short moves count with the flow they really reach."
 msgstr "Di quanto l'ugello è più freddo quando estrude quasi senza flusso, come su pareti esterne lente e piccoli dettagli. Insieme all'aumento al flusso massimo forma un'unica retta, da questa riduzione a flusso nullo all'aumento alla velocità volumetrica massima, così le pareti lente si stampano più fredde e il riempimento veloce più caldo. Il flusso di ogni movimento tiene conto dell'accelerazione, quindi i movimenti brevi contano con il flusso che raggiungono davvero."
+
+# AI Translated
+msgid "%1% This object is printed with flat layers."
+msgstr "%1% Questo oggetto viene stampato con strati piani."
+
+# AI Translated
+msgid "Non-planar layers: on %1% percent of the top the curved layers would be thinner or thicker than the nozzle prints. They keep the nearest printable thickness there, so that part of the top has ordinary steps."
+msgstr "Strati non planari: sul %1% per cento della superficie superiore gli strati curvi dovrebbero essere più sottili o più spessi di quanto stampa l'ugello. Lì mantengono lo spessore stampabile più vicino, quindi quella parte della superficie ha i normali gradini."
+
+# AI Translated
+msgid "Cone center offset"
+msgstr "Spostamento del centro dei coni"
+
+# AI Translated
+msgid "Moves the center of the conical layers away from the center of the object, seen from above, e.g. onto the axis of a hole that is not in the middle of the part."
+msgstr "Sposta il centro degli strati conici rispetto al centro dell'oggetto visto dall'alto, ad es. sull'asse di un foro che non è al centro del pezzo."
+
+# AI Translated
+msgid "Cone ridge radius"
+msgstr "Raggio del colmo dei coni"
+
+# AI Translated
+msgid "Instead of cones around the center point, the conical layers fall away on both sides of a ring of this radius around it, like a roof bent into a circle. For a ring-shaped part such as a torus, set it to the radius of the middle of the ring: the overhangs on the outer and on the inner side both lean on the layer below. 0 turns it off."
+msgstr "Invece di coni attorno al punto centrale, gli strati scendono su entrambi i lati di un anello di questo raggio, come un tetto piegato a cerchio. Per un pezzo ad anello come un toro, impostare il raggio del centro dell'anello: le sporgenze sul lato esterno e su quello interno poggiano entrambe sullo strato sottostante. 0 lo disattiva."
+
+# AI Translated
+msgid "Set an angle for the conical layers to use this setting."
+msgstr "Impostare un angolo per gli strati conici per usare questa impostazione."

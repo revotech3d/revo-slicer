@@ -14,7 +14,7 @@ The whole slicing pipeline (walls, infill, supports, Arachne) works on flat laye
 - Flattening (mesh, before slicing): `z' = z_base + (z - z_base) / k` above `z_base`.
 - Curving (G-code, after export): `z = z_base + (z' - z_base) * k`, and the extrusion of each piece is multiplied by `k`.
 
-`z_base` is the top of the second layer, so the first layers lie flat on the bed. `top` is a whole number of layers above `z_base`, chosen to balance the thinnest and the thickest layers (`sqrt(min * max)` of `g - z_base`), so the last layer of the flattened mesh is exactly `g`. A curved layer is `(g - z_base) / count` thick, so the count is then clamped so that the thinnest and the thickest curved layers stay within the layer height limits of every nozzle the object prints with (`min_layer_height` / `max_layer_height`, 75 % of the nozzle diameter when unset). When no count fits, slicing stops with an error that names the thicknesses needed and the limits. Where the model is steeper than `a`, its top sticks out above the flat top and is printed with ordinary stepped layers.
+`z_base` is the top of the second layer, so the first layers lie flat on the bed. `top` is a whole number of layers above `z_base`, chosen to balance the thinnest and the thickest layers (`sqrt(min * max)` of `g - z_base`), so the last layer of the flattened mesh is exactly `g`. A curved layer is `(g - z_base) / count` thick, so the count is then clamped so that the thinnest and the thickest curved layers stay within the layer height limits of every nozzle the object prints with (`min_layer_height` / `max_layer_height`, 75 % of the nozzle diameter when unset). Where no count covers the whole top, `k` is clamped to the limits column by column: those columns keep the nearest printable thickness, their top gets ordinary steps, and the export warns with the share of the top concerned. Clamping does not steepen the layers, because a clamped `k` changes no faster than `k`. Where the model is steeper than `a`, its top sticks out above the flat top and is printed with ordinary stepped layers.
 
 `nonplanar_gap_width` bridges narrow gaps in the top before `g` is computed: `h` gets a morphological closing (dilation then erosion over a disc of half the gap width, ignoring nodes outside the footprint). Slots between lamellae or ribs no longer pull `g` down, so the curved layers follow the tops of the lamellae; the bottoms of the slots become top surfaces of inner layers and keep their steps. The map stays exact per column, because flattening and curving use the same `k`.
 
@@ -29,6 +29,8 @@ The clearance angle comes from the toolhead geometry in the printer settings: `a
 - Curving: `z = z' + s * clamp((z' - z_base) / R, 0, 1)`.
 - Flattening is the closed-form inverse: linear inside the ramp, `z' = z - s` above it.
 - Extrusion is scaled by the curved thickness of the layer over the flat one, `1 + s / R` inside the ramp and `1` above it.
+
+`nonplanar_conical_center` moves the centre off the middle of the footprint, onto the axis of an off-centre hole for instance. With `nonplanar_conical_ring` > 0, `r` is the distance from a ring of that radius around the centre, `r = | |p - c| - R0 |`: the layers fall away on both sides of the ring like a roof bent into a circle, so a torus leans on the layer below on its outer and on its inner side.
 
 The ramp `R` lets the cones grow out of the flat base without dipping below it. `R` is a whole number of layers, large enough that the ramp layers stay within half a layer of the nominal height and inside the nozzle's layer height limits. Cones lowered outwards make the flattened mesh taller than the object, so `slice_volumes()` appends layers of the same height up to the flattened top. The top of the object is printed in conical layers like the rest, and there is no slope direction.
 
@@ -50,4 +52,4 @@ The ramp `R` lets the cones grow out of the flat base without dipping below it. 
 - arc fitting off;
 - Z contouring off.
 
-`build_nonplanar_field()` requires a constant layer height above the first layer, and an object whose top stays at least two layers above `z_base` everywhere.
+`build_nonplanar_field()` requires a constant layer height above the first layer, an object at least four layers tall and a top at least two layers above `z_base` somewhere. When one of these fails, or the map cannot be built, the object is printed with flat layers and the slicing step carries a warning that says why, instead of refusing to slice.

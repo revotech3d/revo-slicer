@@ -120,11 +120,14 @@ TEST_CASE("Curved layers stay inside the nozzle's layer height limits", "[NonPla
     CHECK(params.layer_height * field->k_min() >= params.min_thickness - 1e-6);
     CHECK(params.layer_height * field->k_max() <= params.max_thickness + 1e-6);
 
-    SECTION("a range the limits can't cover is refused with a message") {
+    SECTION("where the limits can't cover the top, the layers keep the nearest printable thickness") {
         params.min_thickness = 0.15;
         params.max_thickness = 0.25;
-        CHECK(!NonPlanarField::build({dome_top(+tall)}, params, error));
-        CHECK(error.find("Layer height limits") != std::string::npos);
+        auto clamped = NonPlanarField::build({dome_top(+tall)}, params, error);
+        REQUIRE(clamped);
+        CHECK(clamped->clamped_share() > 0.);
+        CHECK(params.layer_height * clamped->k_min() >= params.min_thickness - 1e-6);
+        CHECK(params.layer_height * clamped->k_max() <= params.max_thickness + 1e-6);
     }
 }
 
@@ -302,4 +305,27 @@ TEST_CASE("Conical layers keep the extruded volume and stay inside the nozzle's 
     CHECK_THAT(sum, WithinAbs(field->curve_z(p, 15.) - field->z_base(), 1e-6));
     // Above the ramp every layer has the nominal thickness.
     CHECK_THAT(field->flow_scale(p, 30.), WithinAbs(1., 1e-9));
+}
+
+TEST_CASE("Conical layers fall away on both sides of a ridge ring around a moved center", "[NonPlanar]")
+{
+    NonPlanarParams params = test_params();
+    params.conical_angle   = 10.;
+    params.conical_ring    = 10.;
+    params.conical_offset  = Vec2d(3., 0.);
+    std::string error;
+    auto        field = NonPlanarField::build({dome_top(dome)}, params, error);
+    REQUIRE(field);
+    // The dome spans -20..20, so the center sits at (3, 0) and the ridge at 10 mm from it.
+    const double z_far = 30.;
+    const double on_ridge = field->curve_z(Vec2d(13., 0.), z_far);
+    const double inside   = field->curve_z(Vec2d(8., 0.), z_far);  // 5 mm inside the ridge
+    const double outside  = field->curve_z(Vec2d(18., 0.), z_far); // 5 mm outside it
+    CHECK_THAT(inside, WithinAbs(outside, 1e-9));
+    CHECK_THAT(on_ridge - inside, WithinAbs(5. * std::tan(10. * PI / 180.), 1e-9));
+    for (double x : {-19., 0., 8., 13., 19.})
+        for (double z : {0.6, 3., 9.}) {
+            const Vec2d p(x, 0.);
+            CHECK_THAT(field->curve_z(p, field->flatten_z(p, z)), WithinAbs(z, 1e-9));
+        }
 }

@@ -40024,3 +40024,31 @@ msgstr "Baisse à faible débit"
 # AI Translated
 msgid "How much cooler the nozzle is when extruding with almost no flow, such as slow outer walls and small details. Together with the increase at maximum flow it makes one straight line from this decrease at no flow to the increase at the maximum volumetric speed, so slow walls print cooler and fast infill hotter. The flow of each move accounts for acceleration, so short moves count with the flow they really reach."
 msgstr "De combien la buse est plus froide quand elle extrude presque sans débit, comme sur les parois extérieures lentes et les petits détails. Avec la hausse au débit maximal, elle forme une seule droite, de cette baisse sans débit jusqu'à la hausse à la vitesse volumétrique maximale : les parois lentes s'impriment plus froides et le remplissage rapide plus chaud. Le débit de chaque mouvement tient compte de l'accélération, donc les mouvements courts comptent avec le débit qu'ils atteignent vraiment."
+
+# AI Translated
+msgid "%1% This object is printed with flat layers."
+msgstr "%1% Cet objet est imprimé avec des couches planes."
+
+# AI Translated
+msgid "Non-planar layers: on %1% percent of the top the curved layers would be thinner or thicker than the nozzle prints. They keep the nearest printable thickness there, so that part of the top has ordinary steps."
+msgstr "Couches non planes : sur %1% pour cent du dessus, les couches courbes devraient être plus fines ou plus épaisses que ce que la buse imprime. Elles y gardent l'épaisseur imprimable la plus proche, donc cette partie du dessus a des marches ordinaires."
+
+# AI Translated
+msgid "Cone center offset"
+msgstr "Décalage du centre des cônes"
+
+# AI Translated
+msgid "Moves the center of the conical layers away from the center of the object, seen from above, e.g. onto the axis of a hole that is not in the middle of the part."
+msgstr "Déplace le centre des couches coniques par rapport au centre de l'objet vu de dessus, p. ex. sur l'axe d'un trou qui n'est pas au milieu de la pièce."
+
+# AI Translated
+msgid "Cone ridge radius"
+msgstr "Rayon de l'arête des cônes"
+
+# AI Translated
+msgid "Instead of cones around the center point, the conical layers fall away on both sides of a ring of this radius around it, like a roof bent into a circle. For a ring-shaped part such as a torus, set it to the radius of the middle of the ring: the overhangs on the outer and on the inner side both lean on the layer below. 0 turns it off."
+msgstr "Au lieu de cônes autour du point central, les couches descendent des deux côtés d'un anneau de ce rayon, comme un toit courbé en cercle. Pour une pièce en anneau comme un tore, indiquez le rayon du milieu de l'anneau : les surplombs côté extérieur et côté intérieur s'appuient alors tous deux sur la couche du dessous. 0 le désactive."
+
+# AI Translated
+msgid "Set an angle for the conical layers to use this setting."
+msgstr "Définissez un angle pour les couches coniques pour utiliser ce réglage."

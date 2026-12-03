@@ -1158,6 +1158,9 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
     bool has_nonplanar = config->opt_bool("nonplanar_layers");
     for (auto el : {"nonplanar_gap_width", "nonplanar_top_along_slope", "nonplanar_conical_angle"})
         toggle_line(el, has_nonplanar, -1, _L("Enable non-planar layers to use this setting."));
+    const bool has_cones = has_nonplanar && config->opt_float("nonplanar_conical_angle") != 0.;
+    for (auto el : {"nonplanar_conical_center", "nonplanar_conical_ring"})
+        toggle_line(el, has_cones, -1, _L("Set an angle for the conical layers to use this setting."));
 
     bool has_zaa = config->opt_bool("zaa_enabled");
     for (auto el : {"zaa_minimize_perimeter_height", "zaa_min_z", "zaa_dont_alternate_fill_direction", "ironing_expansion"})
