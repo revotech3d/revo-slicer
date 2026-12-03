@@ -10,7 +10,12 @@ DST="$ARCH_DIR/[r]evo Slicer.app"
 [ -d "$SRC" ] || { echo "revo_local_app: $SRC not found"; exit 0; }
 echo "revo_local_app: code-signing identities:"
 security find-identity -v -p codesigning || true
+# A self-signed certificate named "Revotech Local Signing" (Keychain Access > Certificate Assistant > Create a
+# Certificate, type Code Signing) is untrusted, so -v does not list it, but codesign can sign with it.
 ID="${REVO_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/"/{print $2; exit}')}"
+if [ -z "$ID" ] && security find-identity -p codesigning 2>/dev/null | grep -q '"Revotech Local Signing"'; then
+    ID="Revotech Local Signing"
+fi
 rm -rf "$DST"
 ditto "$SRC" "$DST"
 if [ -n "$ID" ]; then
