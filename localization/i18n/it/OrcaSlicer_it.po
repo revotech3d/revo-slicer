@@ -41010,3 +41010,11 @@ msgstr "Dipingi zona rinforzata"
 # AI Translated
 msgid "Paint lightweight zone"
 msgstr "Dipingi zona alleggerita"
+
+# AI Translated
+msgid "Infill along the part"
+msgstr "Riempimento lungo la parte"
+
+# AI Translated
+msgid "In slender parts of a layer, such as arms, ribs and beams, run the sparse and internal solid infill along the long axis of the part and across it on alternate layers, instead of the fixed infill direction. Loads in slender parts mostly run along them, so the lines carry them in their strongest direction. Parts that are not at least twice as long as wide keep the usual direction."
+msgstr "Nelle parti snelle di uno strato, come bracci, nervature e travi, orienta il riempimento sparso e il riempimento solido interno lungo l'asse lungo della parte, e trasversalmente a strati alterni, invece della direzione di riempimento fissa. Nelle parti snelle i carichi corrono soprattutto lungo di esse, quindi le linee li sostengono nella loro direzione più resistente. Le parti che non sono almeno due volte più lunghe che larghe mantengono la direzione consueta."

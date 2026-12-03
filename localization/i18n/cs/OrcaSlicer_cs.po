@@ -41451,3 +41451,11 @@ msgstr "Malovat zesílenou zónu"
 # AI Translated
 msgid "Paint lightweight zone"
 msgstr "Malovat lehkou zónu"
+
+# AI Translated
+msgid "Infill along the part"
+msgstr "Výplň podél dílu"
+
+# AI Translated
+msgid "In slender parts of a layer, such as arms, ribs and beams, run the sparse and internal solid infill along the long axis of the part and across it on alternate layers, instead of the fixed infill direction. Loads in slender parts mostly run along them, so the lines carry them in their strongest direction. Parts that are not at least twice as long as wide keep the usual direction."
+msgstr "Ve štíhlých částech vrstvy, jako jsou ramena, žebra a nosníky, vede řídkou a vnitřní plnou výplň podél dlouhé osy dílu a v každé druhé vrstvě napříč, místo pevného směru výplně. Zatížení ve štíhlých dílech vede převážně podél nich, takže je linky přenášejí ve svém nejpevnějším směru. Části, které nejsou alespoň dvakrát delší než širší, si ponechají obvyklý směr."

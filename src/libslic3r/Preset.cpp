@@ -1249,7 +1249,7 @@ static std::vector<std::string> s_Preset_print_options{
     "skin_infill_depth",
     "skin_infill_density",
     "infill_complete_top",
-    "align_infill_direction_to_model",
+    "align_infill_direction_to_model", "stress_aligned_infill",
     "extra_solid_infills",
     "center_of_surface_pattern",
     "separated_infills",

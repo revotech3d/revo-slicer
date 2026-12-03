@@ -40195,3 +40195,11 @@ msgstr "Peindre une zone renforcée"
 # AI Translated
 msgid "Paint lightweight zone"
 msgstr "Peindre une zone allégée"
+
+# AI Translated
+msgid "Infill along the part"
+msgstr "Remplissage le long de la pièce"
+
+# AI Translated
+msgid "In slender parts of a layer, such as arms, ribs and beams, run the sparse and internal solid infill along the long axis of the part and across it on alternate layers, instead of the fixed infill direction. Loads in slender parts mostly run along them, so the lines carry them in their strongest direction. Parts that are not at least twice as long as wide keep the usual direction."
+msgstr "Dans les parties élancées d'une couche, comme les bras, les nervures et les poutres, oriente le remplissage clairsemé et le remplissage plein interne le long de l'axe long de la partie, et en travers une couche sur deux, au lieu de la direction de remplissage fixe. Dans les parties élancées, les charges suivent surtout leur longueur, les lignes les reprennent donc dans leur direction la plus résistante. Les parties qui ne sont pas au moins deux fois plus longues que larges gardent la direction habituelle."

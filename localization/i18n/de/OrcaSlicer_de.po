@@ -40757,3 +40757,11 @@ msgstr "Verstärkte Zone malen"
 # AI Translated
 msgid "Paint lightweight zone"
 msgstr "Leichte Zone malen"
+
+# AI Translated
+msgid "Infill along the part"
+msgstr "Füllung entlang des Bauteils"
+
+# AI Translated
+msgid "In slender parts of a layer, such as arms, ribs and beams, run the sparse and internal solid infill along the long axis of the part and across it on alternate layers, instead of the fixed infill direction. Loads in slender parts mostly run along them, so the lines carry them in their strongest direction. Parts that are not at least twice as long as wide keep the usual direction."
+msgstr "In schlanken Teilen einer Schicht wie Armen, Rippen und Trägern verläuft die dünne und die innere massive Füllung entlang der Längsachse des Teils und auf jeder zweiten Schicht quer dazu, statt in der festen Füllrichtung. Lasten verlaufen in schlanken Teilen meist entlang des Teils, sodass die Linien sie in ihrer stärksten Richtung tragen. Teile, die nicht mindestens doppelt so lang wie breit sind, behalten die übliche Richtung."

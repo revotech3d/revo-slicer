@@ -49,6 +49,7 @@
 #include "libslic3r/MultiMaterialSegmentation.hpp"
 #include "libslic3r/Slicing.hpp"
 #include "libslic3r/SurfaceCollection.hpp"
+#include "StressAligned.hpp"
 
 namespace Slic3r::FillAdaptive { struct Octree; }
 namespace Slic3r::FillLightning { class Generator; }
@@ -60,6 +61,17 @@ static double nonplanar_top_direction(const PrintObject &object)
 {
     const auto &field = object.nonplanar_field();
     return field && object.config().nonplanar_top_along_slope.value ? field->slope_direction() : -1.;
+}
+
+// [r]evo stress-aligned infill: long axis of the island of the layer the surface lies in, or -1. The whole island
+// rather than the surface, so the sparse and the solid pieces of one part agree and the angle holds from layer to layer.
+static double stress_aligned_direction(const Layer &layer, const Surface &surface)
+{
+    const Point probe = surface.expolygon.contour.points.front();
+    for (size_t i = 0; i < layer.lslices.size(); ++i)
+        if ((i >= layer.lslices_bboxes.size() || layer.lslices_bboxes[i].contains(probe)) && layer.lslices[i].contour.contains(probe))
+            return principal_axis_angle(layer.lslices[i]);
+    return principal_axis_angle(surface.expolygon);
 }
 
 // Calculate infill rotation angle (in radians) for a given layer from a rotation template.
@@ -1041,10 +1053,17 @@ std::vector<SurfaceFill> group_fills(const Layer &layer, LockRegionParam &lock_p
                 // Stored on SurfaceFillParams; copied to FillParams during conversion.
                 params.gyroid_optimized = (params.pattern == ipGyroid) && region_config.gyroid_optimized && !adaptive_infill_mode;
 
+                // [r]evo: the angle follows the part itself, so it already turns with the model.
+                bool along_the_part = false;
                 if (params.extrusion_role == erInternalInfill) {
                     params.angle = calculate_infill_rotation_angle(layer.object(), layer.id(), region_config.infill_direction.value,
                                                                    region_config.sparse_infill_rotate_template.value);
                     params.fixed_angle = !region_config.sparse_infill_rotate_template.value.empty();
+                    if (region_config.stress_aligned_infill.value && !params.fixed_angle)
+                        if (const double axis = stress_aligned_direction(layer, surface); axis >= 0.) {
+                            params.angle  = float(axis);
+                            along_the_part = true;
+                        }
 
                     // Orca: the smoothing factor only applies to the sparse infill patterns that
                     // implement it. The fills clamp and validate the value themselves.
@@ -1064,13 +1083,18 @@ std::vector<SurfaceFill> group_fills(const Layer &layer, LockRegionParam &lock_p
                         params.angle = calculate_infill_rotation_angle(layer.object(), layer.id(), region_config.solid_infill_direction.value,
                                                                        region_config.solid_infill_rotate_template.value);
                         params.fixed_angle = !region_config.solid_infill_rotate_template.value.empty();
+                        if (region_config.stress_aligned_infill.value && !params.fixed_angle && surface.surface_type == stInternalSolid)
+                            if (const double axis = stress_aligned_direction(layer, surface); axis >= 0.) {
+                                params.angle  = float(axis);
+                                along_the_part = true;
+                            }
                     }
                 }
                 params.bridge_angle = float(surface.bridge_angle);
 
                 // ORCA: Align infill angle to model
                 float align_offset = 0.f;
-                if (region_config.align_infill_direction_to_model) {
+                if (region_config.align_infill_direction_to_model && !along_the_part) {
                     auto m = layer.object()->trafo().matrix();
                     align_offset = atan2((float)m(1, 0), (float)m(0, 0));
                     params.angle += align_offset;

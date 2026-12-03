@@ -165,6 +165,8 @@ set(lisbslic3r_sources
     Fill/FillAdaptive.cpp
     Fill/FillAdaptive.hpp
     Fill/FillBase.cpp
+    Fill/StressAligned.cpp
+    Fill/StressAligned.hpp
     Fill/FillBase.hpp
     Fill/FillConcentric.cpp
     Fill/FillConcentric.hpp

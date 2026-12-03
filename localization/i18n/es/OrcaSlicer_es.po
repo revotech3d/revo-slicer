@@ -40255,3 +40255,11 @@ msgstr "Pintar zona reforzada"
 # AI Translated
 msgid "Paint lightweight zone"
 msgstr "Pintar zona ligera"
+
+# AI Translated
+msgid "Infill along the part"
+msgstr "Relleno a lo largo de la pieza"
+
+# AI Translated
+msgid "In slender parts of a layer, such as arms, ribs and beams, run the sparse and internal solid infill along the long axis of the part and across it on alternate layers, instead of the fixed infill direction. Loads in slender parts mostly run along them, so the lines carry them in their strongest direction. Parts that are not at least twice as long as wide keep the usual direction."
+msgstr "En las partes esbeltas de una capa, como brazos, nervios y vigas, orienta el relleno disperso y el relleno sólido interno a lo largo del eje largo de la parte, y en sentido transversal en capas alternas, en lugar de la dirección de relleno fija. En las partes esbeltas las cargas recorren sobre todo su longitud, así que las líneas las soportan en su dirección más resistente. Las partes que no son al menos el doble de largas que de anchas mantienen la dirección habitual."

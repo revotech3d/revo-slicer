@@ -1766,6 +1766,7 @@ bool PrintObject::invalidate_state_by_config_options(
             || opt_key == "wave_infill"
             || opt_key == "bottom_layer_direction"
             || opt_key == "align_infill_direction_to_model" 
+            || opt_key == "stress_aligned_infill"
             || opt_key == "extra_solid_infills"
             || opt_key == "ensure_vertical_shell_thickness"
             || opt_key == "bridge_angle"

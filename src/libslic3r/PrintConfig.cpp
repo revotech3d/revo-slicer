@@ -3740,6 +3740,16 @@ void PrintConfigDef::init_fff_params()
     def->mode     = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def           = this->add("stress_aligned_infill", coBool);
+    def->label    = L("Infill along the part");
+    def->category = L("Strength");
+    def->tooltip  = L("In slender parts of a layer, such as arms, ribs and beams, run the sparse and internal solid infill "
+                      "along the long axis of the part and across it on alternate layers, instead of the fixed infill direction. "
+                      "Loads in slender parts mostly run along them, so the lines carry them in their strongest direction. "
+                      "Parts that are not at least twice as long as wide keep the usual direction.");
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def           = this->add("extra_solid_infills", coString);
     def->label    = L("Insert solid layers");
     def->category = L("Strength");
