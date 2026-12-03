@@ -484,5 +484,10 @@ if [ "1." == "$PACK_DEPS". ]; then
     pack_deps
 fi
 
+# [r]evo: local builds get a "[r]evo Slicer.app" copy with a stable signature (see scripts/revo_local_app.sh).
+if [ -f "$PROJECT_DIR/.revo-local" ] && [ "$ARCH" != "universal" ]; then
+    "$PROJECT_DIR/scripts/revo_local_app.sh" "$PROJECT_DIR/build/$ARCH" || echo "revo_local_app failed"
+fi
+
 elapsed=$SECONDS
 printf "\nBuild completed in %dh %dm %ds\n" $((elapsed/3600)) $((elapsed%3600/60)) $((elapsed%60))
