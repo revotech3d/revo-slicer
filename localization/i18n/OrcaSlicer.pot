@@ -33855,3 +33855,6 @@ msgstr ""
 
 msgid "Set an angle for the conical layers to use this setting."
 msgstr ""
+
+msgid "Turbine"
+msgstr ""

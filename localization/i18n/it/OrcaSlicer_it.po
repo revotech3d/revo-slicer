@@ -40862,3 +40862,7 @@ msgstr "Invece di coni attorno al punto centrale, gli strati scendono su entramb
 # AI Translated
 msgid "Set an angle for the conical layers to use this setting."
 msgstr "Impostare un angolo per gli strati conici per usare questa impostazione."
+
+# AI Translated
+msgid "Turbine"
+msgstr "Turbina"

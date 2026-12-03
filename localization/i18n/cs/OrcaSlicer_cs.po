@@ -41297,3 +41297,7 @@ msgstr "Místo kuželů kolem středového bodu vrstvy klesají na obě strany k
 # AI Translated
 msgid "Set an angle for the conical layers to use this setting."
 msgstr "Nastavte úhel kuželových vrstev, abyste mohli použít toto nastavení."
+
+# AI Translated
+msgid "Turbine"
+msgstr "Turbína"

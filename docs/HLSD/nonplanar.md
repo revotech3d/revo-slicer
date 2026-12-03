@@ -53,3 +53,7 @@ The ramp `R` lets the cones grow out of the flat base without dipping below it. 
 - Z contouring off.
 
 `build_nonplanar_field()` requires a constant layer height above the first layer, an object at least four layers tall and a top at least two layers above `z_base` somewhere. When one of these fails, or the map cannot be built, the object is printed with flat layers and the slicing step carries a warning that says why, instead of refusing to slice.
+
+## Radial top surfaces
+
+The `radial` and `turbine` surface patterns (`FillRadial`) lay spokes out from the center of the object, moved by `nonplanar_conical_center`. On a funnel, a dome or a cone the spokes run down the slope instead of across it, which is where flat line patterns show stripes. The spokes spread out, so wherever the gap between two neighbours reaches twice the line spacing a new spoke starts halfway between them; the spacing never exceeds twice the line spacing. `turbine` bends the spokes into logarithmic spirals at 40° to the radius, and the same doubling radii apply because the gap across a spiral grows with the radius as well. Neighbouring spokes run in opposite directions, out along one and back along the next. The patterns are ordinary fills, so with non-planar layers they are generated on the flattened layer and curved with it like any other path.

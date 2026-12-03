@@ -1417,6 +1417,7 @@ void Layer::make_fills(const FillAdaptive::RegionOctrees* fill_octrees, FillLigh
             f->dont_alternate_fill_direction = rcfg.zaa_enabled && rcfg.zaa_dont_alternate_fill_direction;
         }
         f->z 		= this->print_z;
+        f->pattern_center_offset = this->object()->config().nonplanar_conical_center.value;
         f->angle 	= surface_fill.params.angle;
         f->fixed_angle = surface_fill.params.fixed_angle;
         const FillAdaptive::Octrees *octrees = fill_octrees ? fill_octrees->region(surface_fill.region_id) : nullptr;
@@ -1636,6 +1637,8 @@ Polylines Layer::generate_sparse_infill_polylines_for_anchoring(const FillAdapti
         case ipHilbertCurve:
         case ipArchimedeanChords:
         case ipOctagramSpiral:
+        case ipRadial:
+        case ipTurbine:
         case ipZigZag:
         case ipCrossZag:
 		case ipLockedZag: break;

@@ -40113,3 +40113,7 @@ msgstr "En lugar de conos alrededor del punto central, las capas bajan a ambos l
 # AI Translated
 msgid "Set an angle for the conical layers to use this setting."
 msgstr "Ajuste un ángulo para las capas cónicas para usar este ajuste."
+
+# AI Translated
+msgid "Turbine"
+msgstr "Turbina"

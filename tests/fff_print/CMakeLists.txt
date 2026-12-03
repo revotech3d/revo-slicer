@@ -10,6 +10,7 @@ add_executable(${_TEST_NAME}_tests
 	test_zone_sweep.cpp
 	test_zone_painting.cpp
 	test_motor_resonance.cpp
+	test_radial_fill.cpp
 	test_calib.cpp
 	test_cooling.cpp
 	test_extrusion_entity.cpp

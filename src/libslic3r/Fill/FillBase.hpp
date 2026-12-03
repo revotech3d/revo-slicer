@@ -143,6 +143,8 @@ public:
     size_t      layer_id;
     // Z coordinate of the top print surface, in unscaled coordinates
     coordf_t    z;
+    // Center of center-based patterns (radial) relative to the center of the object, mm.
+    Vec2d       pattern_center_offset { Vec2d::Zero() };
     // in unscaled coordinates
     coordf_t    spacing;
     // infill / perimeter overlap, in unscaled coordinates

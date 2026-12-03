@@ -189,6 +189,8 @@ set(lisbslic3r_sources
     Fill/FillLine.cpp
     Fill/FillLine.hpp
     Fill/FillPlanePath.cpp
+    Fill/FillRadial.cpp
+    Fill/FillRadial.hpp
     Fill/FillPlanePath.hpp
     Fill/FillRectilinear.cpp
     Fill/FillRectilinear.hpp

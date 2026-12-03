@@ -134,6 +134,8 @@ enum InfillPattern : int {
     ipCrossHatch, ipTpmsD, ipTpmsFK, ipGyroid,
     ipConcentric, ipSpiralInset, ipHilbertCurve, ipArchimedeanChords, ipOctagramSpiral,
     ipSupportBase, ipConcentricInternal,
+    // [r]evo: spokes from the center of the object, straight or curled.
+    ipRadial, ipTurbine,
     ipCount,
 };
 

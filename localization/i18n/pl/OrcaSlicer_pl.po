@@ -41458,3 +41458,7 @@ msgstr "Zamiast stożków wokół punktu środkowego warstwy opadają po obu str
 # AI Translated
 msgid "Set an angle for the conical layers to use this setting."
 msgstr "Ustaw kąt warstw stożkowych, aby użyć tego ustawienia."
+
+# AI Translated
+msgid "Turbine"
+msgstr "Turbina"
