@@ -3747,6 +3747,8 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
         [this](int temperature, int tool) { return m_writer.set_temperature(unsigned(temperature), false, tool); });
     if (!m_adaptive_temperature->enabled())
         m_adaptive_temperature.reset();
+    m_motor_resonance = MotorResonance(MotorResonance::parse_bands(print.config().motor_resonance_speeds.value),
+                                       print.config().motor_resonance_corexy.value);
 
     // Orca: Initialise AdaptivePA processor filter
     m_pa_processor = std::make_unique<AdaptivePAProcessor>(*this);
@@ -10280,6 +10282,19 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
 
                 apply_role_based_fan_speed();
             }
+            // Outer walls step down out of the speeds at which a motor of the move's direction resonates (VFA). An arc
+            // takes the direction of its chord.
+            double     line_F                = F;
+            const auto avoid_motor_resonance = [&](const Vec2d &to) {
+                if (path.role() != erExternalPerimeter || m_motor_resonance.empty())
+                    return;
+                const Vec2d  from = m_writer.get_position().head<2>();
+                const double f    = 60. * m_motor_resonance.speed(F / 60., to.x() - from.x(), to.y() - from.y());
+                if (std::abs(f - line_F) > 1.) {
+                    m_writer.set_speed(gcode, f, "", comment);
+                    line_F = f;
+                }
+            };
             // BBS: use G1 if not enable arc fitting or has no arc fitting result or in spiral_mode mode or we are doing sloped extrusion
             // Attention: G2 and G3 is not supported in spiral_mode mode
             if (m_config.enable_arc_fitting.value == ArcFittingMode::Disabled || path.polyline.fitting_result.empty() || m_config.spiral_mode || sloped != nullptr || path.z_contoured || this->should_disable_arc_fitting()) {
@@ -10328,6 +10343,7 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
 
                     } else if (sloped == nullptr) {
                         // Normal extrusion
+                        avoid_motor_resonance(this->point_to_gcode(line.b.to_point()));
                         m_writer.extrude_to_xy(gcode,
                             this->point_to_gcode(line.b.to_point()),
                             dE,
@@ -10368,6 +10384,7 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
                                     flow_description = description + Slic3r::format(" | Old Flow Value: %0.5f Length: %0.5f",oldE, line_length);
                                 }
                             }
+                            avoid_motor_resonance(this->point_to_gcode(line.b));
                             m_writer.extrude_to_xy(gcode,
                                 this->point_to_gcode(line.b),
                                 dE,
@@ -10392,6 +10409,7 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
                                 flow_description = description + Slic3r::format(" | Old Flow Value: %0.5f Length: %0.5f",oldE, arc_length);
                             }
                         }
+                        avoid_motor_resonance(this->point_to_gcode(arc.end_point));
                         m_writer.extrude_arc_to_xy(gcode,
                             this->point_to_gcode(arc.end_point),
                             center_offset,

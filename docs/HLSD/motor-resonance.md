@@ -1,0 +1,7 @@
+# Motor resonance speeds
+
+A stepper motor resonates at some belt speeds: its microstep errors and the chopper of its driver repeat every full step (0.2 mm of belt on a 20-tooth GT2 pulley) and every electrical cycle (four full steps), and when that frequency meets a resonance of the motor or the frame, the outer walls show fine vertical lines (VFA). The speeds are found by printing nothing: an accelerometer on the toolhead records constant-speed moves over a range of speeds, and the vibration at the step frequencies gives the bands of belt speed to avoid.
+
+`motor_resonance_speeds` holds those bands, in mm/s of belt speed of a single motor. They are the motor's own, so the toolhead speed at which a motor reaches a band depends on the direction of the move: a Cartesian printer turns the X motor at |vx| and the Y motor at |vy|, a CoreXY printer (`motor_resonance_corexy`) turns motor A at |vx + vy| and motor B at |vx − vy|. `MotorResonance::speed()` turns the bands into intervals of toolhead speed for the direction of a move and steps the speed down to the lower edge of every interval it falls in, until it falls in none.
+
+Only outer walls are changed, line by line (an arc by its chord), because only they show the lines; the G-code export writes a new feed rate where a line's direction calls for one. A move is never raised above its speed, which the volumetric limits and cooling already set, and never lowered below half of it: a band that wide is a mechanical fault, not something to print around.

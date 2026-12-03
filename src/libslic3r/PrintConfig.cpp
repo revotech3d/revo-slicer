@@ -5652,6 +5652,23 @@ void PrintConfigDef::init_fff_params()
     def->mode     = comAdvanced;
     def->set_default_value(new ConfigOptionFloat(120));
 
+    def           = this->add("motor_resonance_speeds", coString);
+    def->label    = L("Motor resonance speeds");
+    // TRN: Keep the example "60-75, 140-160" unchanged, it is the format of the value. VFA stands for vertical fine artifacts.
+    def->tooltip  = L("Belt speeds of a single XY motor at which it resonates, as ranges in mm/s, e.g. 60-75, 140-160, "
+                      "measured with an accelerometer. They show on the outer walls as fine vertical lines (VFA). "
+                      "Every line of an outer wall is slowed down just below the bands its motors would run in, "
+                      "taking the direction of the line into account, but never below half of its speed. Empty turns it off.");
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionString(""));
+
+    def           = this->add("motor_resonance_corexy", coBool);
+    def->label    = L("CoreXY motors");
+    def->tooltip  = L("The XY motors drive a CoreXY gantry, so each of them moves along a diagonal of the bed. "
+                      "Off for a Cartesian printer, where one motor moves X and the other Y.");
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(true));
+
     // Orca: Input Shaping support
     def          = this->add("input_shaping_emit", coBool);
     def->label   = L("Emit input shaping");

@@ -1742,6 +1742,8 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionBool,                 resonance_avoidance))
     ((ConfigOptionFloat,                min_resonance_avoidance_speed))
     ((ConfigOptionFloat,                max_resonance_avoidance_speed))
+    ((ConfigOptionString,               motor_resonance_speeds))
+    ((ConfigOptionBool,                 motor_resonance_corexy))
 
     //Orca: Input shaping
     ((ConfigOptionBool,                 input_shaping_emit))

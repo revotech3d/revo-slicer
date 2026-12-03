@@ -33816,3 +33816,15 @@ msgstr ""
 
 msgid "Painted zones: some passes are too short for the nozzle to reach the zone's temperature (too cold or too hot for most of the pass: %1% / %2%). Make these zones larger, print them slower, or lengthen the look-ahead time."
 msgstr ""
+
+msgid "Motor resonance speeds"
+msgstr ""
+
+msgid "Belt speeds of a single XY motor at which it resonates, as ranges in mm/s, e.g. 60-75, 140-160, measured with an accelerometer. They show on the outer walls as fine vertical lines (VFA). Every line of an outer wall is slowed down just below the bands its motors would run in, taking the direction of the line into account, but never below half of its speed. Empty turns it off."
+msgstr ""
+
+msgid "CoreXY motors"
+msgstr ""
+
+msgid "The XY motors drive a CoreXY gantry, so each of them moves along a diagonal of the bed. Off for a Cartesian printer, where one motor moves X and the other Y."
+msgstr ""

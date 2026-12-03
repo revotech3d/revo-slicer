@@ -6067,6 +6067,8 @@ PageShp TabPrinter::build_kinematics_page()
         resonance_line.append_option(optgroup->get_option("max_resonance_avoidance_speed"));
         optgroup->append_line(resonance_line);
     }
+    optgroup->append_single_option_line("motor_resonance_speeds");
+    optgroup->append_single_option_line("motor_resonance_corexy");
     optgroup->append_single_option_line("input_shaping_emit", "printer_motion_ability#input-shaping");
     optgroup->append_single_option_line("input_shaping_type", "printer_motion_ability#input-shaping-type");
     {

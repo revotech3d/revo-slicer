@@ -40000,3 +40000,19 @@ msgstr "Vitesse à laquelle la buse chauffe quand sa température est augmentée
 # AI Translated
 msgid "Painted zones: some passes are too short for the nozzle to reach the zone's temperature (too cold or too hot for most of the pass: %1% / %2%). Make these zones larger, print them slower, or lengthen the look-ahead time."
 msgstr "Zones peintes : certains passages sont trop courts pour que la buse atteigne la température de la zone (trop froide ou trop chaude pendant la majeure partie du passage : %1% / %2%). Agrandissez ces zones, imprimez-les plus lentement ou allongez le temps d’anticipation."
+
+# AI Translated
+msgid "Motor resonance speeds"
+msgstr "Vitesses de résonance des moteurs"
+
+# AI Translated
+msgid "Belt speeds of a single XY motor at which it resonates, as ranges in mm/s, e.g. 60-75, 140-160, measured with an accelerometer. They show on the outer walls as fine vertical lines (VFA). Every line of an outer wall is slowed down just below the bands its motors would run in, taking the direction of the line into account, but never below half of its speed. Empty turns it off."
+msgstr "Vitesses de courroie d'un seul moteur XY auxquelles il entre en résonance, en plages en mm/s, p. ex. 60-75, 140-160, mesurées avec un accéléromètre. Elles apparaissent sur les parois extérieures sous forme de fines lignes verticales (VFA). Chaque ligne d'une paroi extérieure est ralentie juste en dessous des plages où tourneraient ses moteurs, en tenant compte de la direction de la ligne, mais jamais en dessous de la moitié de sa vitesse. Vide le désactive."
+
+# AI Translated
+msgid "CoreXY motors"
+msgstr "Moteurs CoreXY"
+
+# AI Translated
+msgid "The XY motors drive a CoreXY gantry, so each of them moves along a diagonal of the bed. Off for a Cartesian printer, where one motor moves X and the other Y."
+msgstr "Les moteurs XY entraînent un portique CoreXY, chacun déplace donc la tête le long d'une diagonale du plateau. Désactivé pour une imprimante cartésienne, où un moteur déplace X et l'autre Y."

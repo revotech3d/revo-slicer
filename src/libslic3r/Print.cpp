@@ -378,6 +378,8 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
         "adaptive_nozzle_temperature_flow",
         "hotend_heating_rate",
         "hotend_cooling_rate",
+        "motor_resonance_speeds",
+        "motor_resonance_corexy",
         "standby_temperature_delta",
         "preheat_time",
         "preheat_steps",

@@ -40810,3 +40810,19 @@ msgstr "Quanto velocemente si scalda l'ugello quando la sua temperatura viene al
 # AI Translated
 msgid "Painted zones: some passes are too short for the nozzle to reach the zone's temperature (too cold or too hot for most of the pass: %1% / %2%). Make these zones larger, print them slower, or lengthen the look-ahead time."
 msgstr "Zone dipinte: alcuni passaggi sono troppo brevi perché l'ugello raggiunga la temperatura della zona (troppo freddo o caldo per la maggior parte del passaggio: %1% / %2%). Ingrandire queste zone, stamparle più lentamente o allungare il tempo di anticipo."
+
+# AI Translated
+msgid "Motor resonance speeds"
+msgstr "Velocità di risonanza dei motori"
+
+# AI Translated
+msgid "Belt speeds of a single XY motor at which it resonates, as ranges in mm/s, e.g. 60-75, 140-160, measured with an accelerometer. They show on the outer walls as fine vertical lines (VFA). Every line of an outer wall is slowed down just below the bands its motors would run in, taking the direction of the line into account, but never below half of its speed. Empty turns it off."
+msgstr "Velocità della cinghia di un singolo motore XY alle quali entra in risonanza, come intervalli in mm/s, ad es. 60-75, 140-160, misurate con un accelerometro. Si vedono sulle pareti esterne come sottili linee verticali (VFA). Ogni linea di una parete esterna viene rallentata appena sotto gli intervalli in cui lavorerebbero i suoi motori, tenendo conto della direzione della linea, ma mai sotto la metà della sua velocità. Vuoto lo disattiva."
+
+# AI Translated
+msgid "CoreXY motors"
+msgstr "Motori CoreXY"
+
+# AI Translated
+msgid "The XY motors drive a CoreXY gantry, so each of them moves along a diagonal of the bed. Off for a Cartesian printer, where one motor moves X and the other Y."
+msgstr "I motori XY azionano un portale CoreXY, quindi ciascuno muove la testina lungo una diagonale del piano. Disattivato per una stampante cartesiana, in cui un motore muove X e l'altro Y."

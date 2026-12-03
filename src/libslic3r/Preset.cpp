@@ -1599,6 +1599,7 @@ static std::vector<std::string> s_Preset_machine_limits_options {
     "machine_max_force_Y", "machine_bed_mass_Y", "machine_max_printed_mass",
     //resonance avoidance ported from qidi slicer
     "resonance_avoidance", "min_resonance_avoidance_speed", "max_resonance_avoidance_speed",
+    "motor_resonance_speeds", "motor_resonance_corexy",
     // Orca: input shaping
     "input_shaping_emit", "input_shaping_type", "input_shaping_freq_x", "input_shaping_freq_y", "input_shaping_damp_x", "input_shaping_damp_y",
 };

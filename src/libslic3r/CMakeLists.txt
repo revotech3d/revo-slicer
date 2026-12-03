@@ -256,6 +256,8 @@ set(lisbslic3r_sources
     GCode/AdaptivePAProcessor.hpp
     GCode/AdaptiveTemperature.cpp
     GCode/AdaptiveTemperature.hpp
+    GCode/MotorResonance.cpp
+    GCode/MotorResonance.hpp
     GCode/AvoidCrossingPerimeters.cpp
     GCode/AvoidCrossingPerimeters.hpp
     GCode/BeltBackTransform.cpp
