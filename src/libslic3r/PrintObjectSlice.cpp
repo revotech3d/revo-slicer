@@ -1368,6 +1368,12 @@ void apply_zone_segmentation(PrintObject &print_object, ThrowOnCancel throw_on_c
     // Per layer: [reinforced, light].
     std::vector<std::vector<ExPolygons>> segmentation = zone_segmentation_by_painting(print_object, throw_on_cancel);
     assert(segmentation.size() == print_object.layer_count());
+    {
+        size_t regions = 0;
+        for (const PrintObjectRegions::LayerRangeRegions &range : print_object.shared_regions()->layer_ranges)
+            regions += range.zone_painted_regions.size();
+        BOOST_LOG_TRIVIAL(info) << "Zone segmentation: " << regions << " zone regions, " << segmentation.size() << " layers";
+    }
 
     tbb::parallel_for(tbb::blocked_range<size_t>(0, segmentation.size(), std::max(segmentation.size() / 128, size_t(1))), [&print_object, &segmentation, throw_on_cancel](const tbb::blocked_range<size_t> &range) {
         const auto &layer_ranges   = print_object.shared_regions()->layer_ranges;

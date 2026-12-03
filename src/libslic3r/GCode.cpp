@@ -3742,6 +3742,7 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
     bool temperature_zones = false;
     for (size_t i = 0; i < print.num_print_regions(); ++i)
         temperature_zones |= print.get_print_region(i).config().zone_nozzle_temperature_offset.value != 0;
+    BOOST_LOG_TRIVIAL(info) << "Temperature zones: " << (temperature_zones ? "yes" : "no") << ", print regions " << print.num_print_regions();
     m_adaptive_temperature = make_unique<AdaptiveTemperature>(print.config(), temperature_zones,
         [this](int temperature, int tool) { return m_writer.set_temperature(unsigned(temperature), false, tool); });
     if (!m_adaptive_temperature->enabled())

@@ -2523,6 +2523,20 @@ std::vector<std::vector<ExPolygons>> zone_segmentation_by_painting(const PrintOb
     // a part stops halfway through it. A zone is meant to reach through the part behind the paint: sweep the painted
     // stretches of the outline inward, through the whole part or zone_paint_depth deep.
     const double depth = max_width > 0.f ? scaled<double>(max_width) : scaled<double>(1e4);
+    auto summary = [&zones](const char *stage) {
+        size_t layers[2] = {0, 0};
+        double area[2]   = {0., 0.};
+        for (const std::vector<ExPolygons> &z : zones)
+            for (size_t s = 0; s < 2 && s < z.size(); ++s)
+                if (!z[s].empty()) {
+                    ++layers[s];
+                    for (const ExPolygon &e : z[s])
+                        area[s] += e.area() * SCALING_FACTOR * SCALING_FACTOR;
+                }
+        BOOST_LOG_TRIVIAL(info) << "Zone segmentation " << stage << ": reinforced " << layers[0] << " layers " << area[0]
+                                << " mm2, lightweight " << layers[1] << " layers " << area[1] << " mm2";
+    };
+    summary("painted");
     tbb::parallel_for(tbb::blocked_range<size_t>(0, zones.size()), [&](const tbb::blocked_range<size_t> &range) {
         for (size_t layer_idx = range.begin(); layer_idx < range.end(); ++layer_idx) {
             throw_on_cancel_callback();
@@ -2542,6 +2556,7 @@ std::vector<std::vector<ExPolygons>> zone_segmentation_by_painting(const PrintOb
                 layer_zones[1] = diff_ex(layer_zones[1], layer_zones[0]);
         }
     });
+    summary("swept");
     return zones;
 }
 
