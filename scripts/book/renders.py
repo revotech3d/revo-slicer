@@ -26,7 +26,8 @@ def render(stl, out):
     if len(mesh.faces) > 40000:
         mesh = mesh.simplify_quadric_decimation(face_count=40000)
     tri = mesh.vertices[mesh.faces]
-    shade = np.clip(mesh.face_normals @ LIGHT, 0, 1)
+    mesh.fix_normals()
+    shade = np.abs(mesh.face_normals @ LIGHT)
     base = np.array([0.35, 0.63, 1.0])
     colours = np.clip(0.18 + 0.82 * shade[:, None] * base[None, :], 0, 1)
 
