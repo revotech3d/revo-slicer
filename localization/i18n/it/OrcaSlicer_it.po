@@ -40866,3 +40866,13 @@ msgstr "Impostare un angolo per gli strati conici per usare questa impostazione.
 # AI Translated
 msgid "Turbine"
 msgstr "Turbina"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Presets"
+msgstr "Preset"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Manual"
+msgstr "Manuale"

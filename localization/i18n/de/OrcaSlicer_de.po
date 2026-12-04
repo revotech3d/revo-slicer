@@ -40611,3 +40611,13 @@ msgstr "Stellen Sie einen Winkel für die Kegelschichten ein, um diese Einstellu
 # AI Translated
 msgid "Turbine"
 msgstr "Turbine"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Presets"
+msgstr "Presets"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Manual"
+msgstr "Handbuch"

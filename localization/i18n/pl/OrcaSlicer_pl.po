@@ -41462,3 +41462,13 @@ msgstr "Ustaw kąt warstw stożkowych, aby użyć tego ustawienia."
 # AI Translated
 msgid "Turbine"
 msgstr "Turbina"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Presets"
+msgstr "Presety"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Manual"
+msgstr "Podręcznik"

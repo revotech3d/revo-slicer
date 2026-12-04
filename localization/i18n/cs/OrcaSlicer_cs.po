@@ -41301,3 +41301,13 @@ msgstr "Nastavte úhel kuželových vrstev, abyste mohli použít toto nastaven�
 # AI Translated
 msgid "Turbine"
 msgstr "Turbína"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Presets"
+msgstr "Předvolby"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Manual"
+msgstr "Příručka"

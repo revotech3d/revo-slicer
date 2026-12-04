@@ -1650,10 +1650,12 @@ void MainFrame::init_tabpanel() {
     // [r]evo Book: built the first time its tab is shown, so the web pages cost nothing at startup.
     m_tabpanel->AddPage(TAB_ID_PRESETS, new LazyPage<wxPanel>(m_tabpanel, TAB_ID_PRESETS, 10,
                         [](wxWindow* parent) { return Slic3r::GUI::Revo::create_book_page(parent, "presets"); }),
-                        _L("Presets"), "tab_presets_active");
+                        // TRN Name of the main tab with the catalog of example presets.
+                        _L_CONTEXT("Presets", "Main tab"), "tab_presets_active");
     m_tabpanel->AddPage(TAB_ID_MANUAL, new LazyPage<wxPanel>(m_tabpanel, TAB_ID_MANUAL, 10,
                         [](wxWindow* parent) { return Slic3r::GUI::Revo::create_book_page(parent, "manual"); }),
-                        _L("Manual"), "tab_manual_active");
+                        // TRN Name of the main tab with the slicer manual (a book, not "manual mode").
+                        _L_CONTEXT("Manual", "Main tab"), "tab_manual_active");
 
     // Plugin pages are appended after the built-in tabs; their ids are namespaced
     // (plugin.<plugin_key>.<name>) so they can't collide with the built-in TAB_ID_* constants.

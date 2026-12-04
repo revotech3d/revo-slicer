@@ -40056,3 +40056,13 @@ msgstr "Définissez un angle pour les couches coniques pour utiliser ce réglage
 # AI Translated
 msgid "Turbine"
 msgstr "Turbine"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Presets"
+msgstr "Préréglages"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Manual"
+msgstr "Manuel"

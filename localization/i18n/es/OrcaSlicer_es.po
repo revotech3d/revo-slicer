@@ -40117,3 +40117,13 @@ msgstr "Ajuste un ángulo para las capas cónicas para usar este ajuste."
 # AI Translated
 msgid "Turbine"
 msgstr "Turbina"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Presets"
+msgstr "Perfiles"
+
+# AI Translated
+msgctxt "Main tab"
+msgid "Manual"
+msgstr "Manual"

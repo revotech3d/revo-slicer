@@ -33858,3 +33858,13 @@ msgstr ""
 
 msgid "Turbine"
 msgstr ""
+
+#. TRN Name of the main tab with the catalog of example presets.
+msgctxt "Main tab"
+msgid "Presets"
+msgstr ""
+
+#. TRN Name of the main tab with the slicer manual (a book, not "manual mode").
+msgctxt "Main tab"
+msgid "Manual"
+msgstr ""
