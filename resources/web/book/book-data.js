@@ -81,7 +81,7 @@ BOOK.features = [
 // Example presets: what each one sets on top of 0.20mm Standard @Revon. v: the value as typed, or "*" when the
 // language file words it (p.<preset>.<key>.v).
 BOOK.presets = [
-  {id: "funnel", model: "funnel", name: "0.20mm Example Funnel @Revon", shape: "concave", apps: ["surface"], level: "pro", img: "funnel-preview.jpg",
+  {id: "funnel", model: "funnel", name: "0.20mm Example Funnel @Revon", shape: "concave", apps: ["surface"], level: "pro", img: "model-funnel.jpg",
    features: ["nonplanar", "radial"], tip: true,
    changes: [["nonplanar_layers", "on"], ["enable_arc_fitting", "off"], ["top_surface_pattern", "radial"], ["top_shell_layers", "6"], ["wall_loops", "4"]]},
   {id: "dome", model: "dome", name: "0.20mm Example Dome @Revon", shape: "convex", apps: ["surface"], level: "pro", img: "nonplanar.jpg",

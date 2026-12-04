@@ -254,7 +254,6 @@ BOOK_TEXT.en = {
   "img.arc-overhangs.jpg": "A 90° overhang built from the edge in arcs.",
   "img.motor-resonance.jpg": "Motor resonance bands and the speeds avoided on walls.",
   "img.radial-turbine.jpg": "Model 442 from above: the Radial and Turbine patterns.",
-  "img.funnel-preview.jpg": "The Funnel preset on model 442 in the slicer's preview.",
 
 
   "w.monotonic": "Monotonic",
@@ -2280,5 +2279,6 @@ BOOK_TEXT.en = {
   "s.printer_notes.what": "Printer notes.",
   "s.printer_notes.ex.0": "None.",
   "s.printer_notes.ex.1": "Briefly: model and plate.",
-  "img.neon.jpg": "Neon: of a solid logo, 3 walls and a bottom stay, and an LED strip glows inside."
+  "img.neon.jpg": "Neon: of a solid logo, 3 walls and a bottom stay, and an LED strip glows inside.",
+  "img.model-funnel.jpg": "Sample model: Funnel."
 };

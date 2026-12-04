@@ -254,7 +254,6 @@ BOOK_TEXT.fr = {
   "img.arc-overhangs.jpg": "Un porte-à-faux à 90° construit en arcs depuis le bord.",
   "img.motor-resonance.jpg": "Plages de résonance des moteurs et vitesses évitées sur les parois.",
   "img.radial-turbine.jpg": "Le modèle 442 vu de dessus : motifs Radial et Turbine.",
-  "img.funnel-preview.jpg": "Le préréglage Entonnoir sur le modèle 442 dans l'aperçu du slicer.",
 
 
   "w.monotonic": "Monotone",
@@ -2280,5 +2279,6 @@ BOOK_TEXT.fr = {
   "s.printer_notes.what": "Notes.",
   "s.printer_notes.ex.0": "Aucune.",
   "s.printer_notes.ex.1": "Modèle et plateau.",
-  "img.neon.jpg": "Néon : d'un logo plein restent 3 parois et un fond, un ruban LED brille à l'intérieur."
+  "img.neon.jpg": "Néon : d'un logo plein restent 3 parois et un fond, un ruban LED brille à l'intérieur.",
+  "img.model-funnel.jpg": "Modèle d'exemple : Entonnoir."
 };

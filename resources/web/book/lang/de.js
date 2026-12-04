@@ -254,7 +254,6 @@ BOOK_TEXT.de = {
   "img.arc-overhangs.jpg": "Ein 90°-Überhang, in Bögen von der Kante aus gebaut.",
   "img.motor-resonance.jpg": "Resonanzbänder der Motoren und die an Wänden gemiedenen Geschwindigkeiten.",
   "img.radial-turbine.jpg": "Modell 442 von oben: die Muster Radial und Turbine.",
-  "img.funnel-preview.jpg": "Das Preset Trichter am Modell 442 in der Vorschau des Slicers.",
 
 
   "w.monotonic": "Monotonisch",
@@ -2280,5 +2279,6 @@ BOOK_TEXT.de = {
   "s.printer_notes.what": "Notizen.",
   "s.printer_notes.ex.0": "Keine.",
   "s.printer_notes.ex.1": "Modell und Platte.",
-  "img.neon.jpg": "Neon: Vom vollen Logo bleiben 3 Wände und ein Boden, innen leuchtet ein LED-Streifen."
+  "img.neon.jpg": "Neon: Vom vollen Logo bleiben 3 Wände und ein Boden, innen leuchtet ein LED-Streifen.",
+  "img.model-funnel.jpg": "Beispielmodell: Trichter."
 };

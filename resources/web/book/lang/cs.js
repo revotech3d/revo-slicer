@@ -254,7 +254,6 @@ BOOK_TEXT.cs = {
   "img.arc-overhangs.jpg": "Převis 90° stavěný oblouky od hrany.",
   "img.motor-resonance.jpg": "Rezonanční pásma motorů a rychlosti, kterým se stěny vyhýbají.",
   "img.radial-turbine.jpg": "Model 442 shora: vzory Radiální a Turbína.",
-  "img.funnel-preview.jpg": "Předvolba Trychtýř na modelu 442 v náhledu sliceru.",
 
 
   "w.monotonic": "Monotonní",
@@ -2280,5 +2279,6 @@ BOOK_TEXT.cs = {
   "s.printer_notes.what": "Poznámky.",
   "s.printer_notes.ex.0": "Žádné.",
   "s.printer_notes.ex.1": "Model a deska.",
-  "img.neon.jpg": "Neon: z plného loga zůstanou 3 stěny a dno a uvnitř svítí LED pásek."
+  "img.neon.jpg": "Neon: z plného loga zůstanou 3 stěny a dno a uvnitř svítí LED pásek.",
+  "img.model-funnel.jpg": "Ukázkový model: Trychtýř."
 };

@@ -254,7 +254,6 @@ BOOK_TEXT.pl = {
   "img.arc-overhangs.jpg": "Nawis 90° budowany łukami od krawędzi.",
   "img.motor-resonance.jpg": "Pasma rezonansu silników i prędkości omijane na ściankach.",
   "img.radial-turbine.jpg": "Model 442 z góry: wzory Promieniowo i Turbina.",
-  "img.funnel-preview.jpg": "Preset Lejek na modelu 442 w podglądzie slicera.",
 
 
   "w.monotonic": "Monotoniczny",
@@ -2280,5 +2279,6 @@ BOOK_TEXT.pl = {
   "s.printer_notes.what": "Notatki o drukarce.",
   "s.printer_notes.ex.0": "Brak.",
   "s.printer_notes.ex.1": "Krótko: model i płyta.",
-  "img.neon.jpg": "Neon: z pełnego logo zostają 3 obrysy i dno, a w środku świeci taśma LED."
+  "img.neon.jpg": "Neon: z pełnego logo zostają 3 obrysy i dno, a w środku świeci taśma LED.",
+  "img.model-funnel.jpg": "Przykładowy model: Lejek."
 };

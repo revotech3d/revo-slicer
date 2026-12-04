@@ -254,7 +254,6 @@ BOOK_TEXT.es = {
   "img.arc-overhangs.jpg": "Un voladizo de 90° construido en arcos desde el borde.",
   "img.motor-resonance.jpg": "Bandas de resonancia de los motores y velocidades evitadas en las paredes.",
   "img.radial-turbine.jpg": "El modelo 442 visto desde arriba: patrones Radial y Turbina.",
-  "img.funnel-preview.jpg": "El perfil Embudo con el modelo 442 en la vista previa del slicer.",
 
 
   "w.monotonic": "Monotónico",
@@ -2280,5 +2279,6 @@ BOOK_TEXT.es = {
   "s.printer_notes.what": "Notas.",
   "s.printer_notes.ex.0": "Ninguna.",
   "s.printer_notes.ex.1": "Modelo y placa.",
-  "img.neon.jpg": "Neón: de un logotipo macizo quedan 3 paredes y un fondo, y dentro brilla una tira LED."
+  "img.neon.jpg": "Neón: de un logotipo macizo quedan 3 paredes y un fondo, y dentro brilla una tira LED.",
+  "img.model-funnel.jpg": "Modelo de ejemplo: Embudo."
 };
