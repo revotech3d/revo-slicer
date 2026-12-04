@@ -1,6 +1,6 @@
 {
 	"name": "Revotech",
-	"version": "02.05.00.16",
+	"version": "02.05.00.17",
 	"force_update": "0",
 	"description": "Revotech – drukarki Revon (Revo OS)",
 	"machine_model_list": [
@@ -243,6 +243,10 @@
 		{
 			"name": "0.20mm Example Watertight @Revon",
 			"sub_path": "process/0.20mm Example Watertight @Revon.json"
+		},
+		{
+			"name": "0.20mm Example Wave Texture @Revon",
+			"sub_path": "process/0.20mm Example Wave Texture @Revon.json"
 		},
 		{
 			"name": "0.28mm Example Vase @Revon",

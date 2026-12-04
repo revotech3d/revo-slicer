@@ -2280,5 +2280,15 @@ BOOK_TEXT.cs = {
   "s.printer_notes.ex.0": "Žádné.",
   "s.printer_notes.ex.1": "Model a deska.",
   "img.neon.jpg": "Neon: z plného loga zůstanou 3 stěny a dno a uvnitř svítí LED pásek.",
-  "img.model-funnel.jpg": "Ukázkový model: Trychtýř."
+  "img.model-funnel.jpg": "Ukázkový model: Trychtýř.",
+  "f.strength.wave_solid_infill.why": "Vlna vlnité výplně v plných vrstvách uvnitř dílu: každá druhá plná vrstva se vlní a další vyplní údolí.",
+  "f.strength.wave_solid_infill.ex.0": "Ploché plné vrstvy, v silné stěně jde trhlina po vrstvě.",
+  "f.strength.wave_solid_infill.ex.1": "Zapadající plné vrstvy, díl s velkým množstvím plné výplně drží lépe.",
+  "f.strength.wave_top_surface.why": "Horní povrch se zvedá ve vlně až o polovinu vrstvy. Textura, kterou je vidět i cítit.",
+  "f.strength.wave_top_surface.ex.0": "Hladký, rovný horní povrch.",
+  "f.strength.wave_top_surface.ex.1": "Horní povrch v mírných 6mm vlnách: podtácky, úchyty, protiskluzové panely.",
+  "p.wave.title": "Vlnitá textura",
+  "p.wave.models": "Podtácky, úchyty, klávesy, panely, díly, které nemají klouzat.",
+  "p.wave.why": "Vlny nahoře dávají texturu bez modelování v CAD a vlny v plné i řídké výplni do sebe zaklesnou vrstvy uvnitř.",
+  "img.model-wave.jpg": "Ukázkový model: podtácek s vlnitým horním povrchem."
 };

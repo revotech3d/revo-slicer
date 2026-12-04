@@ -2280,5 +2280,15 @@ BOOK_TEXT.es = {
   "s.printer_notes.ex.0": "Ninguna.",
   "s.printer_notes.ex.1": "Modelo y placa.",
   "img.neon.jpg": "Neón: de un logotipo macizo quedan 3 paredes y un fondo, y dentro brilla una tira LED.",
-  "img.model-funnel.jpg": "Modelo de ejemplo: Embudo."
+  "img.model-funnel.jpg": "Modelo de ejemplo: Embudo.",
+  "f.strength.wave_solid_infill.why": "La onda del relleno ondulado, en las capas sólidas interiores: una de cada dos capas sólidas ondula y la siguiente llena los valles.",
+  "f.strength.wave_solid_infill.ex.0": "Capas sólidas planas, en una pared gruesa la grieta sigue una capa.",
+  "f.strength.wave_solid_infill.ex.1": "Capas sólidas entrelazadas, una pieza con mucho relleno sólido aguanta mejor.",
+  "f.strength.wave_top_surface.why": "La superficie superior se eleva en una onda de hasta media capa. Una textura que se ve y se siente.",
+  "f.strength.wave_top_surface.ex.0": "Superficie superior lisa y plana.",
+  "f.strength.wave_top_surface.ex.1": "Superficie en ondas suaves de 6 mm: posavasos, empuñaduras, paneles antideslizantes.",
+  "p.wave.title": "Textura ondulada",
+  "p.wave.models": "Posavasos, empuñaduras, teclas, paneles, piezas que no deben resbalar.",
+  "p.wave.why": "Las ondas arriba dan una textura sin modelarla en CAD, y las ondas en el relleno sólido y disperso entrelazan las capas por dentro.",
+  "img.model-wave.jpg": "Modelo de ejemplo: posavasos con la parte superior ondulada."
 };

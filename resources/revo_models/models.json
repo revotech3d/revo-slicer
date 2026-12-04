@@ -15,7 +15,7 @@
     "en": "Funnels, rings with a concave top, bowls with a rim."
    },
    "why": {
-    "pl": "Wklęsła góra w płaskich warstwach to schodki, które widać i czuć pod palcem. Non-planar idzie za spadkiem, a góra Promieniowo kładzie linie od środka na zewnątrz, więc lejek wygląda jak toczony. 6 warstw góry daje zapas na wygięcie, 4 obwody trzymają ściankę.",
+    "pl": "Wklęsła góra w płaskich warstwach to schodki, które widać i czuć pod palcem. Non-planar idzie za spadkiem, a wzór góry Promieniowo kładzie linie od środka na zewnątrz, więc lejek wygląda jak toczony. 6 warstw góry daje zapas na wygięcie, a 4 ścianki trzymają kształt.",
     "en": "A concave top in flat layers is steps you can see and feel. Non-planar follows the slope, and the Radial top lays lines from the center out, so the funnel looks turned. 6 top layers leave room for the curve, 4 walls hold the side."
    },
    "size_mm": [
@@ -67,7 +67,7 @@
     "en": "Heat sinks, fins, grilles, grooved tops."
    },
    "why": {
-    "pl": "Każde żebro drukowane osobno to dziesiątki startów i zatrzymań na górze. Szczeliny do 4 mm są mostkowane jedną wygiętą warstwą, która spina żebra, a linie wzdłuż spadku nie przecinają ich w poprzek.",
+    "pl": "Gdy każde żebro drukuje się osobno, na górze są dziesiątki startów i zatrzymań. Tu szczeliny do 4 mm spina jedna wygięta warstwa, a linie biegną wzdłuż spadku, nie w poprzek żeber.",
     "en": "Every rib printed on its own means dozens of starts and stops on the top. Slots up to 4 mm are bridged by one curved layer that ties the ribs together, and lines along the slope do not cut across them."
    },
    "size_mm": [
@@ -145,7 +145,7 @@
     "en": "Donuts, rings, tori, O-rings."
    },
    "why": {
-    "pl": "Donut ma nawis od środka i od zewnątrz. Grzbiet po okręgu sprawia, że warstwy opadają w obie strony od osi pierścienia, więc obie strony dostają ulgę.",
+    "pl": "Donut ma nawis od środka i od zewnątrz. Przy grzbiecie po okręgu warstwy opadają w obie strony od osi pierścienia, więc ulgę dostaje i środek, i zewnętrze.",
     "en": "A donut overhangs both on the inside and on the outside. A ridge along a circle makes the layers fall away on both sides of the ring's axis, so both sides get the relief."
    },
    "size_mm": [
@@ -171,7 +171,7 @@
     "en": "Arms, brackets, beams, levers."
    },
    "why": {
-    "pl": "Wypełnienie pod 45° w wąskim ramieniu to krótkie odcinki, które nie przenoszą zginania. Wzdłuż części linie idą jak włókna od jednego końca do drugiego.",
+    "pl": "Wypełnienie pod 45° w wąskim ramieniu to krótkie odcinki, które nie przenoszą zginania. Gdy linie idą wzdłuż części, pracują jak włókna, od jednego końca do drugiego.",
     "en": "45° infill in a narrow arm is short segments that do not carry bending. Along the part the lines run like fibers from one end to the other."
    },
    "size_mm": [
@@ -223,7 +223,7 @@
     "en": "Shelves, flanges, 90° overhangs."
    },
    "why": {
-    "pl": "Podpora pod półką to materiał, czas i ślad do szlifowania. Łuki budują nawis od krawędzi, bez podpór.",
+    "pl": "Podpora pod półką kosztuje plastik i czas, a potem zostawia ślad do szlifowania. Łuki budują nawis od krawędzi, bez podpór.",
     "en": "A support under a shelf costs material, time and a mark to sand. Arcs build the overhang out from the edge, with no supports."
    },
    "size_mm": [
@@ -249,7 +249,7 @@
     "en": "RC models, wings, light housings in LW-PLA foam."
    },
    "why": {
-    "pl": "Paleta 8 stref gotowa do malowania. Strefa 2 jest o 20 °C cieplejsza i ma 70% przepływu: pianka mocniej się spienia, więc ten fragment jest lżejszy, a wymiar się zgadza. Przejście 6 mm, strefa przez całą głębokość.",
+    "pl": "Paleta 8 stref gotowa do malowania. Strefa 2 jest o 20 °C cieplejsza i ma 70% przepływu: pianka mocniej się spienia, więc ten fragment jest lżejszy, a wymiar się zgadza. Przejście między strefami ma 6 mm, a strefa sięga przez całą głębokość modelu.",
     "en": "A palette of 8 zones ready to paint. Zone 2 is 20 °C hotter with 70% flow: the foam expands more, so that part is lighter and stays to size. A 6 mm transition, the zone all the way through."
    },
    "size_mm": [
@@ -366,6 +366,32 @@
    "image_should_show": "Pudełko z pokrywką: równe ścianki, pokrywka pasuje."
   },
   {
+   "id": "wave",
+   "stl": "revo_models/wave.stl",
+   "preset": "0.20mm Example Wave Texture @Revon",
+   "shape": "everyday",
+   "title": {
+    "pl": "Faktura falowana",
+    "en": "Wave texture"
+   },
+   "what": {
+    "pl": "Podkładki, uchwyty, klawisze, panele, części, które mają się nie ślizgać.",
+    "en": "Coasters, grips, keys, panels, parts that must not slip."
+   },
+   "why": {
+    "pl": "Fale na górze dają fakturę bez modelowania jej w CAD, a fale w pełnym i rzadkim wypełnieniu zazębiają warstwy w środku.",
+    "en": "Waves on the top give a texture without modelling it in CAD, and waves in solid and sparse infill interlock the layers inside."
+   },
+   "size_mm": [
+    90.0,
+    90.0,
+    6.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-wave.jpg",
+   "image_should_show": "Okrągła podkładka: płaska gładka góra kontra góra w łagodne fale co 6 mm, widoczne jako faktura."
+  },
+  {
    "id": "housing",
    "stl": "revo_models/housing.stl",
    "preset": "0.20mm Example Electronics Housing @Revon",
@@ -466,7 +492,7 @@
     20.0
    ],
    "watertight": true,
-   "image": "web/book/img/neon.jpg",
+   "image": "web/book/img/model-neon.jpg",
    "image_should_show": "Gwiazda/logo neon: tylko 3 obrysy i jedno dno, w środku kanał z taśmą LED świecącą na niebiesko."
   },
   {

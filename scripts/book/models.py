@@ -99,6 +99,7 @@ def models():
     m["watertight"] = revolve(shell_profile([(35, 0), (40, 80)], 2.0))
     m["smooth"] = box(100, 60, 4)
     m["tree"] = union(cyl(6, 50), box(70, 8, 6, (0, 0, 50)), cyl(10, 4, (30, 0, 56)))
+    m["wave"] = cyl(45, 6, sections=128)   # coaster: the wave top surface as a texture
     m["belt-series"] = diff(box(40, 30, 15), cyl(6, 30, (0, 0, -5)))
     m["belt-plates"] = box(80, 50, 3)
     m["belt-long"] = box(600, 20, 10)

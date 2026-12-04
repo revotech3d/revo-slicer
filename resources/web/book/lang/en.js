@@ -2280,5 +2280,15 @@ BOOK_TEXT.en = {
   "s.printer_notes.ex.0": "None.",
   "s.printer_notes.ex.1": "Briefly: model and plate.",
   "img.neon.jpg": "Neon: of a solid logo, 3 walls and a bottom stay, and an LED strip glows inside.",
-  "img.model-funnel.jpg": "Sample model: Funnel."
+  "img.model-funnel.jpg": "Sample model: Funnel.",
+  "f.strength.wave_solid_infill.why": "The wave of wave infill, in the solid layers inside the part: every second solid layer waves and the next one fills the troughs.",
+  "f.strength.wave_solid_infill.ex.0": "Flat solid layers, in a thick wall a crack runs along a layer.",
+  "f.strength.wave_solid_infill.ex.1": "Interlocked solid layers, a part with much solid infill holds together better.",
+  "f.strength.wave_top_surface.why": "The top surface rises in a wave of up to half a layer. A texture you can see and feel.",
+  "f.strength.wave_top_surface.ex.0": "A smooth, flat top.",
+  "f.strength.wave_top_surface.ex.1": "A top in gentle 6 mm waves: coasters, grips, panels that must not slip.",
+  "p.wave.title": "Wave texture",
+  "p.wave.models": "Coasters, grips, keys, panels, parts that must not slip.",
+  "p.wave.why": "Waves on the top give a texture without modelling it in CAD, and waves in solid and sparse infill interlock the layers inside.",
+  "img.model-wave.jpg": "Sample model: Coaster with a wave top."
 };

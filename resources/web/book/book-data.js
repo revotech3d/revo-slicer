@@ -65,7 +65,9 @@ BOOK.features = [
    keys: [
      {k: "staggered_perimeters", ex: ["off", "on"]},
      {k: "stress_aligned_infill", ex: ["off", "on"]},
-     {k: "wave_infill", ex: ["off", "on"]}
+     {k: "wave_infill", ex: ["off", "on"]},
+     {k: "wave_solid_infill", ex: ["off", "on"]},
+     {k: "wave_top_surface", ex: ["off", "on"]}
    ]},
   {id: "arc-overhangs", img: "arc-overhangs.jpg", apps: ["overhang"], level: "beginner", limits: 1, slug: "arc-overhangs",
    keys: [
@@ -122,6 +124,8 @@ BOOK.presets = [
    features: [], changes: [["layer_height", "0.12 mm"], ["outer_wall_speed", "40 mm/s"], ["seam_position", "back"], ["top_shell_layers", "7"]]},
   {id: "box", model: "box", name: "0.20mm Example Box @Revon", shape: "enclosure", apps: ["surface"], level: "beginner", img: "model-box.jpg",
    features: [], changes: [["wall_loops", "3"], ["xy_contour_compensation", "-0.05 mm"], ["top_surface_pattern", "monotonic"], ["seam_position", "back"]]},
+  {id: "wave", model: "wave", name: "0.20mm Example Wave Texture @Revon", shape: "everyday", apps: ["surface", "strength"], level: "beginner", img: "model-wave.jpg",
+   features: ["strength"], changes: [["wave_top_surface", "on"], ["wave_solid_infill", "on"], ["wave_infill", "on"], ["top_shell_layers", "5"], ["sparse_infill_density", "20%"]]},
   {id: "housing", model: "housing", name: "0.20mm Example Electronics Housing @Revon", shape: "enclosure", apps: ["surface", "strength"], level: "beginner", img: "model-housing.jpg",
    features: [], changes: [["wall_loops", "3"], ["xy_hole_compensation", "0.1 mm"], ["sparse_infill_density", "20%"], ["top_surface_pattern", "monotonic"]]},
   {id: "mech", model: "mech", name: "0.20mm Example Strong Mechanical @Revon", shape: "mechanical", apps: ["strength"], level: "pro", img: "model-mech.jpg",
@@ -158,7 +162,7 @@ BOOK.presets = [
 BOOK.revoKeys = {};
 BOOK.features.forEach(function (f) {
   f.keys.forEach(function (k) {
-    if (/^(nonplanar_|adaptive_nozzle_|hotend_|zone_paint_|motor_resonance_)|^(staggered_perimeters|stress_aligned_infill|wave_infill|arc_overhangs)$/.test(k.k) &&
+    if (/^(nonplanar_|adaptive_nozzle_|hotend_|zone_paint_|motor_resonance_)|^(staggered_perimeters|stress_aligned_infill|wave_infill|wave_solid_infill|wave_top_surface|arc_overhangs)$/.test(k.k) &&
         !BOOK.revoKeys[k.k])
       BOOK.revoKeys[k.k] = f.id;
   });

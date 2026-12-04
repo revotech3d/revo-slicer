@@ -1,0 +1,13 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Wave Texture @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "gMZ4EBr86t3rRdK8",
+	"instantiation": "true",
+	"wave_top_surface": "1",
+	"wave_solid_infill": "1",
+	"wave_infill": "1",
+	"top_shell_layers": "5",
+	"sparse_infill_density": "20%"
+}

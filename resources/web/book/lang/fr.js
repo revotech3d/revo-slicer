@@ -2280,5 +2280,15 @@ BOOK_TEXT.fr = {
   "s.printer_notes.ex.0": "Aucune.",
   "s.printer_notes.ex.1": "Modèle et plateau.",
   "img.neon.jpg": "Néon : d'un logo plein restent 3 parois et un fond, un ruban LED brille à l'intérieur.",
-  "img.model-funnel.jpg": "Modèle d'exemple : Entonnoir."
+  "img.model-funnel.jpg": "Modèle d'exemple : Entonnoir.",
+  "f.strength.wave_solid_infill.why": "L'onde du remplissage ondulé, dans les couches pleines à l'intérieur : une couche pleine sur deux ondule, la suivante remplit les creux.",
+  "f.strength.wave_solid_infill.ex.0": "Couches pleines plates, dans une paroi épaisse une fissure suit une couche.",
+  "f.strength.wave_solid_infill.ex.1": "Couches pleines imbriquées, une pièce avec beaucoup de remplissage plein tient mieux.",
+  "f.strength.wave_top_surface.why": "La surface supérieure monte en une vague jusqu'à une demi-couche. Une texture visible et palpable.",
+  "f.strength.wave_top_surface.ex.0": "Dessus lisse et plat.",
+  "f.strength.wave_top_surface.ex.1": "Dessus en vagues douces de 6 mm : sous-verres, poignées, panneaux antidérapants.",
+  "p.wave.title": "Texture ondulée",
+  "p.wave.models": "Sous-verres, poignées, touches, panneaux, pièces qui ne doivent pas glisser.",
+  "p.wave.why": "Les vagues sur le dessus donnent une texture sans la modéliser en CAO, et les vagues dans le remplissage plein et creux imbriquent les couches à l'intérieur.",
+  "img.model-wave.jpg": "Modèle d'exemple : sous-verre au dessus ondulé."
 };

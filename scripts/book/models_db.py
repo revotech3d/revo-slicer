@@ -15,6 +15,7 @@ show={
 "flared":"Kubek rozszerzany ku górze: nawis ścianki w płaskich warstwach (potrzebne podpory) kontra warstwy stożkowe (bez podpór).",
 "bowl":"Misa zwężająca się ku górze: jak kubek, ale ścianki pochylone do środka.",
 "torus":"Donut: warstwy opadające w obie strony od okręgu grzbietu, ścianki zbiegają się do osi.",
+"wave":"Okrągła podkładka: płaska gładka góra kontra góra w łagodne fale co 6 mm, widoczne jako faktura.",
 "bracket":"Ramię/wspornik z otworami: wypełnienie pod 45° (krótkie odcinki) kontra linie wzdłuż ramienia jak włókna.",
 "strong":"Ucho z otworem pod obciążeniem: ściany w cegiełkę (co druga pół warstwy wyżej), pęknięcie nie idzie prosto.",
 "shelf":"Ściana z półką 90°: półka budowana łukami od krawędzi, bez podpór.",

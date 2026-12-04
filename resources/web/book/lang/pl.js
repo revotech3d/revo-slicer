@@ -2280,5 +2280,15 @@ BOOK_TEXT.pl = {
   "s.printer_notes.ex.0": "Brak.",
   "s.printer_notes.ex.1": "Krótko: model i płyta.",
   "img.neon.jpg": "Neon: z pełnego logo zostają 3 obrysy i dno, a w środku świeci taśma LED.",
-  "img.model-funnel.jpg": "Przykładowy model: Lejek."
+  "img.model-funnel.jpg": "Przykładowy model: Lejek.",
+  "f.strength.wave_solid_infill.why": "Fala jak w wypełnieniu, ale w pełnych warstwach wewnątrz części: co druga pełna warstwa faluje, następna wypełnia doliny.",
+  "f.strength.wave_solid_infill.ex.0": "Pełne warstwy płaskie, w grubej ściance pęknięcie idzie po warstwie.",
+  "f.strength.wave_solid_infill.ex.1": "Pełne warstwy zazębione, część z dużą ilością pełnego wypełnienia trzyma się lepiej.",
+  "f.strength.wave_top_surface.why": "Górna powierzchnia faluje do pół warstwy w górę. To faktura, którą widać i czuć pod palcem.",
+  "f.strength.wave_top_surface.ex.0": "Gładka, płaska góra.",
+  "f.strength.wave_top_surface.ex.1": "Góra w delikatne fale co 6 mm: podkładki, uchwyty, panele, które nie mają się ślizgać.",
+  "p.wave.title": "Faktura falowana",
+  "p.wave.models": "Podkładki, uchwyty, klawisze, panele, części, które mają się nie ślizgać.",
+  "p.wave.why": "Fale na górze dają fakturę bez modelowania jej w CAD, a fale w pełnym i rzadkim wypełnieniu zazębiają warstwy w środku.",
+  "img.model-wave.jpg": "Przykładowy model: Podkładka z falowaną górą."
 };

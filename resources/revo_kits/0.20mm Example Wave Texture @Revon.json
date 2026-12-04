@@ -1,0 +1,37 @@
+{
+	"preset": "0.20mm Example Wave Texture @Revon",
+	"kit": [
+		{
+			"group": "surface",
+			"keys": [
+				"wave_top_surface",
+				"top_shell_layers",
+				"top_surface_pattern"
+			]
+		},
+		{
+			"group": "strength",
+			"keys": [
+				"wave_solid_infill",
+				"wave_infill",
+				"sparse_infill_density",
+				"wall_loops"
+			]
+		},
+		{
+			"group": "quality",
+			"keys": [
+				"layer_height",
+				"outer_wall_line_width"
+			]
+		}
+	],
+	"others": [
+		"ironing_type",
+		"adaptive_nozzle_temperature",
+		"brim_type"
+	],
+	"nozzle": {
+		"layer_height": 50
+	}
+}

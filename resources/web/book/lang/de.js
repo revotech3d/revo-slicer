@@ -2280,5 +2280,15 @@ BOOK_TEXT.de = {
   "s.printer_notes.ex.0": "Keine.",
   "s.printer_notes.ex.1": "Modell und Platte.",
   "img.neon.jpg": "Neon: Vom vollen Logo bleiben 3 Wände und ein Boden, innen leuchtet ein LED-Streifen.",
-  "img.model-funnel.jpg": "Beispielmodell: Trichter."
+  "img.model-funnel.jpg": "Beispielmodell: Trichter.",
+  "f.strength.wave_solid_infill.why": "Die Welle der Wellenfüllung in den Vollschichten im Inneren: jede zweite Vollschicht wellt sich, die nächste füllt die Täler.",
+  "f.strength.wave_solid_infill.ex.0": "Flache Vollschichten, in einer dicken Wand läuft ein Riss entlang einer Schicht.",
+  "f.strength.wave_solid_infill.ex.1": "Verzahnte Vollschichten, ein Teil mit viel Vollfüllung hält besser zusammen.",
+  "f.strength.wave_top_surface.why": "Die Oberseite hebt sich in einer Welle bis zu einer halben Schicht. Eine Textur, die man sieht und fühlt.",
+  "f.strength.wave_top_surface.ex.0": "Glatte, flache Oberseite.",
+  "f.strength.wave_top_surface.ex.1": "Oberseite in sanften 6-mm-Wellen: Untersetzer, Griffe, rutschfeste Platten.",
+  "p.wave.title": "Wellentextur",
+  "p.wave.models": "Untersetzer, Griffe, Tasten, Platten, Teile, die nicht rutschen sollen.",
+  "p.wave.why": "Wellen oben geben eine Textur, ohne sie im CAD zu modellieren, und Wellen in Voll- und Innenfüllung verzahnen die Schichten innen.",
+  "img.model-wave.jpg": "Beispielmodell: Untersetzer mit Wellenoberseite."
 };
