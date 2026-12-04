@@ -230,7 +230,7 @@ function featuresHtml(only) {
   return list.map(function (f) {
     var limits = [];
     for (var i = 0; i < f.limits; ++i) limits.push("<li>" + esc(T("f." + f.id + ".limit." + i)) + "</li>");
-    return '<section class="chapter" id="f-' + f.id + '"><div class="head"><figure>' + img(f.img) + "<figcaption>" + esc(T("img." + f.img)) + "</figcaption></figure>" +
+    return '<section class="chapter" id="f-' + f.id + '"><div class="head"><figure>' + img(f.img) + "<figcaption>" + esc(T("img." + f.img)) + " " + esc(T("ui.legend")) + "</figcaption></figure>" +
       '<div class="txt"><div class="cap">' + esc(T("ui.chapter")) + "</div><h2>" + esc(T("f." + f.id + ".title")) + '</h2><div class="badges">' + levelBadge(f.level) +
       f.apps.map(function (a) { return '<span class="b">' + esc(T("app." + a)) + "</span>"; }).join("") + "</div><p>" + esc(T("f." + f.id + ".lead")) + "</p>" +
       "<h3>" + esc(T("ui.when")) + "</h3><p>" + esc(T("f." + f.id + ".when")) + "</p>" +

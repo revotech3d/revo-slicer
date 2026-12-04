@@ -12,6 +12,7 @@ BOOK_TEXT.es = {
   "ui.app": "Uso",
   "ui.shape": "Forma",
   "ui.loadExample": "Cargar el ejemplo",
+  "ui.legend": "Gris: un slicer corriente. Azul: [r]evo.",
   "ui.use": "Usar",
   "ui.using": "Seleccionado",
   "ui.incompatible": "No encaja con la impresora seleccionada",
@@ -310,7 +311,6 @@ BOOK_TEXT.es = {
   "p.neon.models": "Logotipos, letras y rótulos iluminados con tira LED.",
   "p.neon.why": "De un modelo de logotipo macizo solo quedan 3 paredes y una capa de fondo, sin relleno y sin tapa. Queda un canal donde meter la tira LED. No hace falta diseñar el interior: basta con un modelo normal de letras.",
   "p.neon.tip": "Imprime las letras en el color de la pared y cubre el frente con metacrilato opal o una impresión de 0,6 mm en PETG transparente.",
-  "img.model-neon.jpg": "Modelo de ejemplo: Rótulo neón.",
   "p.fender.title": "Guardabarros finos",
   "p.fender.models": "Guardabarros de coche y moto, cubiertas, paneles finos de carrocería.",
   "p.fender.why": "Una pared fina, grande y curva tiende a deformarse. 2 paredes la rellenan por completo, sin relleno interior, así que el grosor es constante. Una pared más lenta y un borde de 8 mm sujetan la pieza a la cama.",
@@ -2279,5 +2279,6 @@ BOOK_TEXT.es = {
   "s.retract_length_toolchange.ex.1": "Corta.",
   "s.printer_notes.what": "Notas.",
   "s.printer_notes.ex.0": "Ninguna.",
-  "s.printer_notes.ex.1": "Modelo y placa."
+  "s.printer_notes.ex.1": "Modelo y placa.",
+  "img.neon.jpg": "Neón: de un logotipo macizo quedan 3 paredes y un fondo, y dentro brilla una tira LED."
 };

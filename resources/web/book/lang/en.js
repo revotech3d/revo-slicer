@@ -12,6 +12,7 @@ BOOK_TEXT.en = {
   "ui.app": "Application",
   "ui.shape": "Shape",
   "ui.loadExample": "Load the example",
+  "ui.legend": "Grey: an ordinary slicer. Blue: [r]evo.",
   "ui.use": "Use",
   "ui.using": "Selected",
   "ui.incompatible": "Does not fit the selected printer",
@@ -310,7 +311,6 @@ BOOK_TEXT.en = {
   "p.neon.models": "Logos, lettering and signs lit by an LED strip.",
   "p.neon.why": "Of a solid logo model, only 3 walls and one bottom layer stay, with no infill and no top. That leaves a channel to slide an LED strip into. No need to design the inside: a plain lettering model is enough.",
   "p.neon.tip": "Print the letters in the wall colour and cover the front with opal acrylic or a 0.6 mm print in clear PETG.",
-  "img.model-neon.jpg": "Sample model: Neon sign.",
   "p.fender.title": "Thin fenders",
   "p.fender.models": "Car and motorbike fenders, covers, thin body panels.",
   "p.fender.why": "A thin, large, curved wall tends to warp. 2 walls fill it entirely, with no infill inside, so the thickness is constant. A slower wall and an 8 mm brim keep the part on the bed.",
@@ -2279,5 +2279,6 @@ BOOK_TEXT.en = {
   "s.retract_length_toolchange.ex.1": "Short when the head returns quickly.",
   "s.printer_notes.what": "Printer notes.",
   "s.printer_notes.ex.0": "None.",
-  "s.printer_notes.ex.1": "Briefly: model and plate."
+  "s.printer_notes.ex.1": "Briefly: model and plate.",
+  "img.neon.jpg": "Neon: of a solid logo, 3 walls and a bottom stay, and an LED strip glows inside."
 };

@@ -12,6 +12,7 @@ BOOK_TEXT.fr = {
   "ui.app": "Usage",
   "ui.shape": "Forme",
   "ui.loadExample": "Charger l'exemple",
+  "ui.legend": "Gris : un slicer ordinaire. Bleu : [r]evo.",
   "ui.use": "Utiliser",
   "ui.using": "Sélectionné",
   "ui.incompatible": "Ne convient pas à l'imprimante sélectionnée",
@@ -310,7 +311,6 @@ BOOK_TEXT.fr = {
   "p.neon.models": "Logos, lettrages et enseignes éclairés par un ruban LED.",
   "p.neon.why": "D'un modèle de logo plein ne restent que 3 parois et une couche de fond, sans remplissage ni dessus. On obtient un canal où glisser un ruban LED. Inutile de dessiner l'intérieur : un simple modèle de lettrage suffit.",
   "p.neon.tip": "Imprimez les lettres dans la couleur des parois et couvrez l'avant d'acrylique opale ou d'une impression de 0,6 mm en PETG transparent.",
-  "img.model-neon.jpg": "Modèle d'exemple : Enseigne néon.",
   "p.fender.title": "Garde-boue fins",
   "p.fender.models": "Garde-boue auto et moto, caches, panneaux de carrosserie fins.",
   "p.fender.why": "Une paroi fine, grande et courbe a tendance à gauchir. 2 parois la remplissent entièrement, sans remplissage, donc l'épaisseur est constante. Une paroi plus lente et une bordure de 8 mm tiennent la pièce sur le plateau.",
@@ -2279,5 +2279,6 @@ BOOK_TEXT.fr = {
   "s.retract_length_toolchange.ex.1": "Courte.",
   "s.printer_notes.what": "Notes.",
   "s.printer_notes.ex.0": "Aucune.",
-  "s.printer_notes.ex.1": "Modèle et plateau."
+  "s.printer_notes.ex.1": "Modèle et plateau.",
+  "img.neon.jpg": "Néon : d'un logo plein restent 3 parois et un fond, un ruban LED brille à l'intérieur."
 };

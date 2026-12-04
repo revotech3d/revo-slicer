@@ -12,6 +12,7 @@ BOOK_TEXT.cs = {
   "ui.app": "Použití",
   "ui.shape": "Tvar",
   "ui.loadExample": "Načíst příklad",
+  "ui.legend": "Šedá: běžný slicer. Modrá: [r]evo.",
   "ui.use": "Použít",
   "ui.using": "Vybráno",
   "ui.incompatible": "Nehodí se k vybrané tiskárně",
@@ -310,7 +311,6 @@ BOOK_TEXT.cs = {
   "p.neon.models": "Loga, nápisy a cedule podsvícené LED páskem.",
   "p.neon.why": "Z plného modelu loga zůstanou jen 3 stěny a jedna vrstva dna, bez výplně a bez vršku. Vznikne žlábek, do kterého zasunete LED pásek. Vnitřek není třeba kreslit: stačí obyčejný model nápisu.",
   "p.neon.tip": "Písmena tiskněte v barvě stěn a přední stranu zakryjte opálovým akrylátem nebo výtiskem 0,6 mm z čirého PETG.",
-  "img.model-neon.jpg": "Ukázkový model: Neonový nápis.",
   "p.fender.title": "Tenké blatníky",
   "p.fender.models": "Blatníky aut a motocyklů, kryty, tenké panely karoserie.",
   "p.fender.why": "Tenká, velká, zakřivená stěna se ráda kroutí. 2 stěny ji vyplní celou, bez výplně uvnitř, takže tloušťka je stálá. Pomalejší stěna a lem 8 mm drží díl na podložce.",
@@ -2279,5 +2279,6 @@ BOOK_TEXT.cs = {
   "s.retract_length_toolchange.ex.1": "Krátká.",
   "s.printer_notes.what": "Poznámky.",
   "s.printer_notes.ex.0": "Žádné.",
-  "s.printer_notes.ex.1": "Model a deska."
+  "s.printer_notes.ex.1": "Model a deska.",
+  "img.neon.jpg": "Neon: z plného loga zůstanou 3 stěny a dno a uvnitř svítí LED pásek."
 };

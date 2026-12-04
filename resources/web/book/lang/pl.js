@@ -12,6 +12,7 @@ BOOK_TEXT.pl = {
   "ui.app": "Zastosowanie",
   "ui.shape": "Kształt",
   "ui.loadExample": "Wczytaj przykład",
+  "ui.legend": "Szare: zwykły slicer. Niebieskie: [r]evo.",
   "ui.use": "Użyj",
   "ui.using": "Wybrany",
   "ui.incompatible": "Nie pasuje do wybranej drukarki",
@@ -310,7 +311,6 @@ BOOK_TEXT.pl = {
   "p.neon.models": "Logo, napisy i znaki podświetlane taśmą LED.",
   "p.neon.why": "Z pełnego modelu logo zostają tylko 3 obrysy i jedno dno, bez wypełnienia i bez góry. Powstaje kanał, w który wsuwasz taśmę LED. Nie trzeba projektować wnętrza: wystarczy zwykły model napisu.",
   "p.neon.tip": "Litery drukuj w kolorze ścianki, a front zakryj mlecznym akrylem albo wydrukiem z przezroczystego PETG 0,6 mm.",
-  "img.model-neon.jpg": "Przykładowy model: Neon.",
   "p.fender.title": "Cienkie błotniki",
   "p.fender.models": "Błotniki samochodowe i motocyklowe, osłony, cienkie panele karoserii.",
   "p.fender.why": "Cienka, duża, zakrzywiona ścianka lubi się wyginać. 2 obwody wypełniają ją w całości, bez wypełnienia w środku, więc grubość jest stała. Wolniejsza ścianka i brim 8 mm trzymają część na stole.",
@@ -2279,5 +2279,6 @@ BOOK_TEXT.pl = {
   "s.retract_length_toolchange.ex.1": "Krótko, gdy głowica wraca szybko.",
   "s.printer_notes.what": "Notatki o drukarce.",
   "s.printer_notes.ex.0": "Brak.",
-  "s.printer_notes.ex.1": "Krótko: model i płyta."
+  "s.printer_notes.ex.1": "Krótko: model i płyta.",
+  "img.neon.jpg": "Neon: z pełnego logo zostają 3 obrysy i dno, a w środku świeci taśma LED."
 };

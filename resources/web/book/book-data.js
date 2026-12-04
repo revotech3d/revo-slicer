@@ -128,7 +128,7 @@ BOOK.presets = [
    features: ["strength"], changes: [["wall_loops", "6"], ["top_shell_layers", "6"], ["sparse_infill_density", "50%"], ["sparse_infill_pattern", "gyroid"], ["xy_hole_compensation", "0.1 mm"]]},
   {id: "voron", model: "voron", name: "0.20mm Example Voron Parts @Revon", shape: "mechanical", apps: ["strength", "machine"], level: "beginner", img: "model-voron.jpg",
    features: [], tip: true, changes: [["layer_height", "0.2 mm"], ["line_width", "0.4 mm"], ["wall_loops", "4"], ["top_shell_layers", "5"], ["bottom_shell_layers", "5"], ["sparse_infill_density", "40%"]]},
-  {id: "neon", model: "neon", name: "0.20mm Example Neon Sign @Revon", shape: "sign", apps: ["surface"], level: "beginner", img: "model-neon.jpg",
+  {id: "neon", model: "neon", name: "0.20mm Example Neon Sign @Revon", shape: "sign", apps: ["surface"], level: "beginner", img: "neon.jpg",
    features: [], tip: true, changes: [["wall_loops", "3"], ["bottom_shell_layers", "1"], ["top_shell_layers", "0"], ["sparse_infill_density", "0%"]]},
   {id: "fender", model: "fender", name: "0.20mm Example Thin Fender @Revon", shape: "panel", apps: ["surface", "adhesion"], level: "pro", img: "model-fender.jpg",
    features: [], changes: [["wall_loops", "2"], ["sparse_infill_density", "0%"], ["outer_wall_speed", "50 mm/s"], ["brim_type", "outer_only"], ["brim_width", "8 mm"]]},

@@ -12,6 +12,7 @@ BOOK_TEXT.de = {
   "ui.app": "Anwendung",
   "ui.shape": "Form",
   "ui.loadExample": "Beispiel laden",
+  "ui.legend": "Grau: ein gewöhnlicher Slicer. Blau: [r]evo.",
   "ui.use": "Verwenden",
   "ui.using": "Ausgewählt",
   "ui.incompatible": "Passt nicht zum gewählten Drucker",
@@ -310,7 +311,6 @@ BOOK_TEXT.de = {
   "p.neon.models": "Logos, Schriftzüge und Schilder mit LED-Streifen.",
   "p.neon.why": "Vom vollen Logomodell bleiben nur 3 Wände und eine Bodenschicht, ohne Füllung und ohne Deckel. So entsteht ein Kanal, in den der LED-Streifen geschoben wird. Das Innere muss nicht konstruiert werden: ein normales Schriftmodell genügt.",
   "p.neon.tip": "Buchstaben in der Wandfarbe drucken und die Front mit Opalacryl oder einem 0,6-mm-Druck aus klarem PETG abdecken.",
-  "img.model-neon.jpg": "Beispielmodell: Neonschild.",
   "p.fender.title": "Dünne Kotflügel",
   "p.fender.models": "Auto- und Motorradkotflügel, Abdeckungen, dünne Karosserieteile.",
   "p.fender.why": "Eine dünne, große, gekrümmte Wand verzieht sich leicht. 2 Wände füllen sie ganz aus, ohne Füllung, daher bleibt die Dicke gleich. Eine langsamere Wand und 8 mm Brim halten das Teil auf dem Bett.",
@@ -2279,5 +2279,6 @@ BOOK_TEXT.de = {
   "s.retract_length_toolchange.ex.1": "Kurz.",
   "s.printer_notes.what": "Notizen.",
   "s.printer_notes.ex.0": "Keine.",
-  "s.printer_notes.ex.1": "Modell und Platte."
+  "s.printer_notes.ex.1": "Modell und Platte.",
+  "img.neon.jpg": "Neon: Vom vollen Logo bleiben 3 Wände und ein Boden, innen leuchtet ein LED-Streifen."
 };
