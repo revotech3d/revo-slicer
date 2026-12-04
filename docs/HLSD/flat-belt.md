@@ -36,7 +36,9 @@ and prime tower as usual. Only in Long parts does the plate open along Y
   at the seam, each with a retraction. GCode generates the part's layers whole into a buffer;
   `FlatBelt::segment_long_parts()` replays them once per segment, keeping the paths inside the
   segment's band along Y (the same boundaries, measured from the part's outline), shifting them
-  back onto the bed and making its own travels and retractions. Between segments the belt
+  back onto the bed and making its own travels and retractions (in Endless cloth, a travel on the
+  same layer up to two infill cells long goes straight, without a retraction or a hop, because the
+  mesh lines are cut into short pieces and a retraction with a hop between each two stalls the print). Between segments the belt
   advances. The seam settings therefore invalidate slicing, not only the G-code.
   One object can be as long as 32-bit coordinates around its centre allow (Arachne and the
   Voronoi code take int32): about 43 m at the 10 um resolution the plater picks for a flat

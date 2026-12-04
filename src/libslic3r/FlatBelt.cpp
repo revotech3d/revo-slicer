@@ -358,6 +358,9 @@ public:
     void approach_from_above(double z) { m_high = true; m_cur_z = z; m_has_pos = false; }
     // The extruder is already retracted (a repeated block that starts where the previous one ended).
     void assume_retracted() { m_retracted = true; }
+    // Travels on the same layer up to this long go straight, without a retract or a hop (Endless cloth: the
+    // lines of the mesh are cut into short pieces, and a retract with a hop between each two stalled the print).
+    void set_free_travel(double d) { m_free_travel = d; }
 
     void extrude(double xa, double ya, double xb, double yb, double e, double f)
     {
@@ -389,6 +392,11 @@ public:
 private:
     void travel(double x, double y)
     {
+        if (!m_high && m_has_pos && std::abs(m_cur_z - m_z) < 1e-6 && std::hypot(x - m_x, y - m_y) <= m_free_travel) {
+            m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
+            m_x = x; m_y = y;
+            return;
+        }
         retract();
         if (m_high) {
             // After a belt advance: over the new start point first, only then down.
@@ -409,7 +417,7 @@ private:
 
     std::ostringstream &m_out;
     double m_retract, m_retract_f, m_travel_f;
-    double m_dy = 0., m_z = 0., m_cur_z = 0., m_x = 0., m_y = 0.;
+    double m_dy = 0., m_z = 0., m_cur_z = 0., m_x = 0., m_y = 0., m_free_travel = 0.;
     bool   m_has_pos = false, m_retracted = false, m_high = false;
 };
 
@@ -507,6 +515,9 @@ std::string segment_long_parts(const std::string   &layers_gcode,
 
     std::ostringstream out;
     Emitter em(out, retract, retract_f, travel_f);
+    // Endless cloth: hops between the pieces of the mesh lines stay over the cloth, up to two infill cells
+    if (plan.cloth)
+        em.set_free_travel(2. * std::max(plan.cell, 5.));
     for (const Item &it : layers.front().items)
         if (!it.is_move)
             out << it.raw << "\n";
