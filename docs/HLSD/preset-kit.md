@@ -22,7 +22,7 @@ buttons switches to all settings and back; the choice is kept in the app config 
 A kit is not a key of the preset: unknown preset keys are dropped on load, and a separate file keeps the profile
 format and old projects unchanged. The files live outside the vendor folder, whose unindexed files the profile
 tools remove. Keys the slicer does not know are left out of the view, so a kit written for a newer version still
-loads. A user preset inheriting an example keeps its kit; any other preset shows the full pages.
+loads. The example presets and the Standard presets of every nozzle have kits. A user preset inheriting one of them keeps its kit; any other preset shows the full pages.
 
 ## Pages
 
