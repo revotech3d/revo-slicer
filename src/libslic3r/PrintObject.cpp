@@ -3,6 +3,7 @@
 #include "Exception.hpp"
 #include "Line.hpp"
 #include "Flow.hpp"
+#include "NonPlanar.hpp"
 #include "Model.hpp"
 #include "Point.hpp"
 #include "Polygon.hpp"
