@@ -1,0 +1,36 @@
+{
+	"preset": "0.20mm Example Belt Series @Revon",
+	"kit": [
+		{
+			"group": "belt",
+			"keys": [
+				"flat_belt_mode",
+				"flat_belt_copies",
+				"flat_belt_object_gap",
+				"flat_belt_eject"
+			]
+		},
+		{
+			"group": "quality",
+			"keys": [
+				"layer_height",
+				"initial_layer_print_height",
+				"outer_wall_line_width"
+			]
+		}
+	],
+	"others": [
+		"seam_position",
+		"adaptive_nozzle_temperature",
+		"enable_support",
+		"ironing_type",
+		"brim_type",
+		"brim_width",
+		"outer_wall_speed",
+		"inner_wall_speed",
+		"sparse_infill_speed"
+	],
+	"nozzle": {
+		"layer_height": 50
+	}
+}

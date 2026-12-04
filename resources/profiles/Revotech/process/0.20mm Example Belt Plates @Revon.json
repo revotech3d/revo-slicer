@@ -1,0 +1,13 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Belt Plates @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "DOWF6Ah8OfldyC0J",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Revon Belt 350x350x300 0.4 nozzle"
+	],
+	"flat_belt_mode": "plates",
+	"flat_belt_copies": "5"
+}

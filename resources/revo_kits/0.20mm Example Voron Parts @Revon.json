@@ -1,0 +1,36 @@
+{
+	"preset": "0.20mm Example Voron Parts @Revon",
+	"kit": [
+		{
+			"group": "quality",
+			"keys": [
+				"layer_height",
+				"line_width",
+				"outer_wall_line_width",
+				"inner_wall_line_width"
+			]
+		},
+		{
+			"group": "strength",
+			"keys": [
+				"wall_loops",
+				"top_shell_layers",
+				"bottom_shell_layers",
+				"sparse_infill_density",
+				"sparse_infill_pattern"
+			]
+		}
+	],
+	"others": [
+		"seam_position",
+		"adaptive_nozzle_temperature",
+		"enable_support",
+		"ironing_type",
+		"brim_type",
+		"brim_width",
+		"outer_wall_speed",
+		"inner_wall_speed",
+		"sparse_infill_speed"
+	],
+	"nozzle": {}
+}

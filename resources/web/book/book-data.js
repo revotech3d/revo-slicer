@@ -18,7 +18,8 @@
 var BOOK = {langs: ["pl", "en", "de", "fr", "es", "cs"]};
 
 BOOK.apps   = ["surface", "strength", "overhang", "speed", "temp", "material", "adhesion", "multi", "machine", "output"];
-BOOK.shapes = ["concave", "convex", "ribbed", "slanted", "ring", "slender", "loaded", "shelf", "foam"];
+BOOK.shapes = ["concave", "convex", "ribbed", "slanted", "ring", "slender", "loaded", "shelf", "foam", "vessel", "enclosure", "mechanical",
+               "sign", "panel", "everyday", "belt"];
 
 // Features no other slicer has. keys: every setting taking part, with example values to type in.
 BOOK.features = [
@@ -80,39 +81,77 @@ BOOK.features = [
 // Example presets: what each one sets on top of 0.20mm Standard @Revon. v: the value as typed, or "*" when the
 // language file words it (p.<preset>.<key>.v).
 BOOK.presets = [
-  {id: "funnel", name: "0.20mm Example Funnel @Revon", shape: "concave", apps: ["surface"], level: "pro", img: "funnel-preview.jpg",
+  {id: "funnel", model: "funnel", name: "0.20mm Example Funnel @Revon", shape: "concave", apps: ["surface"], level: "pro", img: "funnel-preview.jpg",
    features: ["nonplanar", "radial"], tip: true,
    changes: [["nonplanar_layers", "on"], ["enable_arc_fitting", "off"], ["top_surface_pattern", "radial"], ["top_shell_layers", "6"], ["wall_loops", "4"]]},
-  {id: "dome", name: "0.20mm Example Dome @Revon", shape: "convex", apps: ["surface"], level: "pro", img: "nonplanar.jpg",
+  {id: "dome", model: "dome", name: "0.20mm Example Dome @Revon", shape: "convex", apps: ["surface"], level: "pro", img: "nonplanar.jpg",
    features: ["nonplanar", "radial"],
    changes: [["nonplanar_layers", "on"], ["enable_arc_fitting", "off"], ["top_surface_pattern", "turbine"], ["top_shell_layers", "5"]]},
-  {id: "ribbed", name: "0.20mm Example Ribbed Top @Revon", shape: "ribbed", apps: ["surface", "strength"], level: "pro", img: "lamellae.jpg",
+  {id: "ribbed", model: "ribbed", name: "0.20mm Example Ribbed Top @Revon", shape: "ribbed", apps: ["surface", "strength"], level: "pro", img: "lamellae.jpg",
    features: ["nonplanar"],
    changes: [["nonplanar_layers", "on"], ["enable_arc_fitting", "off"], ["nonplanar_gap_width", "4 mm"], ["nonplanar_top_along_slope", "on"],
              ["top_surface_pattern", "monotonicline"], ["top_shell_layers", "5"]]},
-  {id: "flared", name: "0.20mm Example Flared Cup @Revon", shape: "slanted", apps: ["overhang"], level: "pro", img: "conical.jpg",
+  {id: "flared", model: "flared", name: "0.20mm Example Flared Cup @Revon", shape: "slanted", apps: ["overhang"], level: "pro", img: "conical.jpg",
    features: ["conical"],
    changes: [["nonplanar_layers", "on"], ["enable_arc_fitting", "off"], ["nonplanar_conical_angle", "12.8°"], ["wall_loops", "3"]]},
-  {id: "bowl", name: "0.20mm Example Inward Bowl @Revon", shape: "slanted", apps: ["overhang"], level: "pro", img: "conical.jpg",
+  {id: "bowl", model: "bowl", name: "0.20mm Example Inward Bowl @Revon", shape: "slanted", apps: ["overhang"], level: "pro", img: "conical.jpg",
    features: ["conical"],
    changes: [["nonplanar_layers", "on"], ["enable_arc_fitting", "off"], ["nonplanar_conical_angle", "-12.8°"], ["wall_loops", "3"]]},
-  {id: "torus", name: "0.20mm Example Torus @Revon", shape: "ring", apps: ["overhang", "surface"], level: "pro", img: "conical.jpg",
+  {id: "torus", model: "torus", name: "0.20mm Example Torus @Revon", shape: "ring", apps: ["overhang", "surface"], level: "pro", img: "conical.jpg",
    features: ["conical"], tip: true,
    changes: [["nonplanar_layers", "on"], ["enable_arc_fitting", "off"], ["nonplanar_conical_angle", "12.8°"], ["nonplanar_conical_ring", "30 mm"],
              ["wall_loops", "3"]]},
-  {id: "bracket", name: "0.20mm Example Bracket @Revon", shape: "slender", apps: ["strength"], level: "beginner", img: "along-part.jpg",
+  {id: "bracket", model: "bracket", name: "0.20mm Example Bracket @Revon", shape: "slender", apps: ["strength"], level: "beginner", img: "along-part.jpg",
    features: ["strength"],
    changes: [["stress_aligned_infill", "on"], ["sparse_infill_pattern", "rectilinear"], ["sparse_infill_density", "30%"], ["wall_loops", "4"]]},
-  {id: "strong", name: "0.20mm Example Strong Wall @Revon", shape: "loaded", apps: ["strength"], level: "beginner", img: "staggered.jpg",
+  {id: "strong", model: "strong", name: "0.20mm Example Strong Wall @Revon", shape: "loaded", apps: ["strength"], level: "beginner", img: "staggered.jpg",
    features: ["strength"],
    changes: [["staggered_perimeters", "on"], ["wave_infill", "on"], ["wall_loops", "4"], ["sparse_infill_density", "25%"]]},
-  {id: "shelf", name: "0.20mm Example Overhang Shelf @Revon", shape: "shelf", apps: ["overhang"], level: "beginner", img: "arc-overhangs.jpg",
+  {id: "shelf", model: "shelf", name: "0.20mm Example Overhang Shelf @Revon", shape: "shelf", apps: ["overhang"], level: "beginner", img: "arc-overhangs.jpg",
    features: ["arc-overhangs"],
    changes: [["arc_overhangs", "on"]]},
-  {id: "lwpla", name: "0.20mm Example LW-PLA Zones @Revon", shape: "foam", apps: ["material"], level: "pro", img: "zones.jpg",
+  {id: "lwpla", model: "lwpla", name: "0.20mm Example LW-PLA Zones @Revon", shape: "foam", apps: ["material"], level: "pro", img: "zones.jpg",
    features: ["zones", "adaptive-temp"], tip: true,
    changes: [["zone_paint_temperatures", "+5, +20, +10, +15, +25, +30, -5, -10 °C"], ["zone_paint_flows", "*"], ["zone_paint_gradient", "6 mm"],
-             ["zone_paint_depth", "*"]]}
+             ["zone_paint_depth", "*"]]},
+  {id: "vase", model: "vase", name: "0.28mm Example Vase @Revon", shape: "vessel", apps: ["speed", "surface"], level: "beginner", img: "model-vase.jpg",
+   features: [], changes: [["spiral_mode", "on"], ["spiral_mode_smooth", "on"], ["layer_height", "0.28 mm"], ["bottom_shell_layers", "4"], ["outer_wall_line_width", "0.6 mm"]]},
+  {id: "draft", model: "draft", name: "0.30mm Example Draft Prototype @Revon", shape: "everyday", apps: ["speed"], level: "beginner", img: "model-draft.jpg",
+   features: [], changes: [["layer_height", "0.3 mm"], ["wall_loops", "2"], ["sparse_infill_density", "10%"], ["sparse_infill_pattern", "grid"]]},
+  {id: "fine", model: "fine", name: "0.12mm Example Fine Detail @Revon", shape: "everyday", apps: ["surface"], level: "beginner", img: "model-fine.jpg",
+   features: [], changes: [["layer_height", "0.12 mm"], ["outer_wall_speed", "40 mm/s"], ["seam_position", "back"], ["top_shell_layers", "7"]]},
+  {id: "box", model: "box", name: "0.20mm Example Box @Revon", shape: "enclosure", apps: ["surface"], level: "beginner", img: "model-box.jpg",
+   features: [], changes: [["wall_loops", "3"], ["xy_contour_compensation", "-0.05 mm"], ["top_surface_pattern", "monotonic"], ["seam_position", "back"]]},
+  {id: "housing", model: "housing", name: "0.20mm Example Electronics Housing @Revon", shape: "enclosure", apps: ["surface", "strength"], level: "beginner", img: "model-housing.jpg",
+   features: [], changes: [["wall_loops", "3"], ["xy_hole_compensation", "0.1 mm"], ["sparse_infill_density", "20%"], ["top_surface_pattern", "monotonic"]]},
+  {id: "mech", model: "mech", name: "0.20mm Example Strong Mechanical @Revon", shape: "mechanical", apps: ["strength"], level: "pro", img: "model-mech.jpg",
+   features: ["strength"], changes: [["wall_loops", "6"], ["top_shell_layers", "6"], ["sparse_infill_density", "50%"], ["sparse_infill_pattern", "gyroid"], ["xy_hole_compensation", "0.1 mm"]]},
+  {id: "voron", model: "voron", name: "0.20mm Example Voron Parts @Revon", shape: "mechanical", apps: ["strength", "machine"], level: "beginner", img: "model-voron.jpg",
+   features: [], tip: true, changes: [["layer_height", "0.2 mm"], ["line_width", "0.4 mm"], ["wall_loops", "4"], ["top_shell_layers", "5"], ["bottom_shell_layers", "5"], ["sparse_infill_density", "40%"]]},
+  {id: "neon", model: "neon", name: "0.20mm Example Neon Sign @Revon", shape: "sign", apps: ["surface"], level: "beginner", img: "model-neon.jpg",
+   features: [], tip: true, changes: [["wall_loops", "3"], ["bottom_shell_layers", "1"], ["top_shell_layers", "0"], ["sparse_infill_density", "0%"]]},
+  {id: "fender", model: "fender", name: "0.20mm Example Thin Fender @Revon", shape: "panel", apps: ["surface", "adhesion"], level: "pro", img: "model-fender.jpg",
+   features: [], changes: [["wall_loops", "2"], ["sparse_infill_density", "0%"], ["outer_wall_speed", "50 mm/s"], ["brim_type", "outer_only"], ["brim_width", "8 mm"]]},
+  {id: "large", model: "large", name: "0.48mm Example Large Format @Revon 0.8 nozzle", shape: "panel", apps: ["speed", "adhesion"], level: "pro", img: "model-large.jpg",
+   features: [], changes: [["layer_height", "0.48 mm"], ["wall_loops", "3"], ["sparse_infill_density", "12%"], ["sparse_infill_pattern", "gyroid"], ["brim_width", "10 mm"]]},
+  {id: "light", model: "light", name: "0.20mm Example Light Stiff @Revon", shape: "slender", apps: ["strength", "speed"], level: "beginner", img: "model-light.jpg",
+   features: [], changes: [["wall_loops", "2"], ["sparse_infill_density", "8%"], ["sparse_infill_pattern", "cubic"]]},
+  {id: "tpu", model: "tpu", name: "0.20mm Example Flexible TPU @Revon", shape: "everyday", apps: ["material"], level: "beginner", img: "model-tpu.jpg",
+   features: [], tip: true, changes: [["outer_wall_speed", "25 mm/s"], ["inner_wall_speed", "30 mm/s"], ["initial_layer_speed", "15 mm/s"], ["wall_loops", "2"], ["sparse_infill_pattern", "gyroid"]]},
+  {id: "watertight", model: "watertight", name: "0.20mm Example Watertight @Revon", shape: "vessel", apps: ["strength"], level: "beginner", img: "model-watertight.jpg",
+   features: [], changes: [["wall_loops", "4"], ["print_flow_ratio", "1.05"], ["seam_position", "aligned"], ["top_shell_layers", "5"]]},
+  {id: "smooth", model: "smooth", name: "0.20mm Example Smooth Top @Revon", shape: "panel", apps: ["surface"], level: "beginner", img: "model-smooth.jpg",
+   features: [], changes: [["top_shell_layers", "6"], ["top_surface_pattern", "monotonic"], ["ironing_type", "top"]]},
+  {id: "tree", model: "tree", name: "0.20mm Example Tree Supports @Revon", shape: "shelf", apps: ["overhang"], level: "beginner", img: "model-tree.jpg",
+   features: [], changes: [["enable_support", "on"], ["support_type", "tree(auto)"], ["support_interface_top_layers", "2"]]},
+  {id: "belt-series", model: "belt-series", name: "0.20mm Example Belt Series @Revon", shape: "belt", apps: ["machine", "speed"], level: "beginner", img: "model-belt-series.jpg",
+   features: [], tip: true, changes: [["flat_belt_mode", "sequential"], ["flat_belt_copies", "10"], ["flat_belt_object_gap", "20 mm"]]},
+  {id: "belt-plates", model: "belt-plates", name: "0.20mm Example Belt Plates @Revon", shape: "belt", apps: ["machine", "speed"], level: "beginner", img: "model-belt-plates.jpg",
+   features: [], tip: true, changes: [["flat_belt_mode", "plates"], ["flat_belt_copies", "5"]]},
+  {id: "belt-long", model: "belt-long", name: "0.20mm Example Belt Long Part @Revon", shape: "belt", apps: ["machine"], level: "pro", img: "model-belt-long.jpg",
+   features: [], tip: true, changes: [["flat_belt_mode", "long_parts"], ["flat_belt_seam", "vsteps"], ["enable_arc_fitting", "off"]]},
+  {id: "belt-cloth", model: "belt-cloth", name: "0.20mm Example Belt Endless Cloth @Revon", shape: "belt", apps: ["machine", "material"], level: "pro", img: "model-belt-cloth.jpg",
+   features: [], tip: true, changes: [["flat_belt_mode", "cloth"], ["flat_belt_endless", "on"]]}
 ];
 
 // Settings that are [r]evo's own, and the chapter that explains each.
@@ -126,7 +165,8 @@ BOOK.features.forEach(function (f) {
 });
 
 // Words for example values that are not numbers: on, off and the enum values used above.
-BOOK.words = ["on", "off", "radial", "turbine", "monotonicline", "rectilinear"];
+BOOK.words = ["on", "off", "radial", "turbine", "monotonicline", "rectilinear", "monotonic", "grid", "gyroid", "cubic", "back", "aligned",
+              "outer_only", "tree(auto)", "top", "sequential", "plates", "long_parts", "vsteps", "cloth"];
 
 // Article of each chapter on revo3d.pl.
 BOOK.article = function (lang, slug) { return "https://revo3d.pl/" + lang + "/wiki/revo-slicer/#" + slug; };

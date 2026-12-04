@@ -1,0 +1,18 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Thin Fender @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "5OgHpVqcmVbQG65W",
+	"instantiation": "true",
+	"wall_loops": "2",
+	"top_shell_layers": "3",
+	"bottom_shell_layers": "3",
+	"sparse_infill_density": "0%",
+	"outer_wall_speed": [
+		"50",
+		"50"
+	],
+	"brim_type": "outer_only",
+	"brim_width": "8"
+}

@@ -1,0 +1,14 @@
+{
+	"type": "process",
+	"name": "0.48mm Example Large Format @Revon 0.8 nozzle",
+	"inherits": "0.40mm Standard @Revon 0.8 nozzle",
+	"from": "system",
+	"setting_id": "w4NWlV5x72yc0jPs",
+	"instantiation": "true",
+	"layer_height": "0.48",
+	"wall_loops": "3",
+	"sparse_infill_density": "12%",
+	"sparse_infill_pattern": "gyroid",
+	"brim_type": "outer_only",
+	"brim_width": "10"
+}

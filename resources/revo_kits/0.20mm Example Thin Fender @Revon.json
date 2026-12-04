@@ -1,0 +1,46 @@
+{
+	"preset": "0.20mm Example Thin Fender @Revon",
+	"kit": [
+		{
+			"group": "strength",
+			"keys": [
+				"wall_loops",
+				"top_shell_layers",
+				"bottom_shell_layers",
+				"sparse_infill_density"
+			]
+		},
+		{
+			"group": "quality",
+			"keys": [
+				"layer_height",
+				"initial_layer_print_height",
+				"outer_wall_line_width"
+			]
+		},
+		{
+			"group": "speed",
+			"keys": [
+				"outer_wall_speed"
+			]
+		},
+		{
+			"group": "first_layer",
+			"keys": [
+				"brim_type",
+				"brim_width"
+			]
+		}
+	],
+	"others": [
+		"seam_position",
+		"adaptive_nozzle_temperature",
+		"enable_support",
+		"ironing_type",
+		"inner_wall_speed",
+		"sparse_infill_speed"
+	],
+	"nozzle": {
+		"layer_height": 50
+	}
+}

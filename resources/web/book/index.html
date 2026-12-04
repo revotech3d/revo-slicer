@@ -195,6 +195,7 @@ function presetsHtml() {
     var btn = !inSlicer ? "" : sel ? '<span class="state">● ' + esc(T("ui.using")) + "</span>" :
       st === "missing" ? '<span class="state">' + esc(T("ui.missing")) + "</span>" :
       '<button class="a p" data-apply="' + esc(p.name) + '"' + (st === "incompatible" ? " disabled" : "") + ">" + esc(T("ui.use")) + "</button>" +
+      (p.model && st !== "incompatible" ? '<button class="a" data-example="' + esc(p.name) + '" data-model="' + esc(p.model) + '">' + esc(T("ui.loadExample")) + "</button>" : "") +
       (st === "incompatible" ? '<span class="state">' + esc(T("ui.incompatible")) + "</span>" : "");
     var rows = p.changes.map(function (c) {
       var v = c[1] === "*" ? T("p." + p.id + "." + c[0] + ".v") : val(c[1]);
@@ -303,7 +304,7 @@ function body() {
 function render() { head(); body(); }
 
 document.addEventListener("click", function (e) {
-  var t = e.target.closest("[data-sec],[data-level],[data-app],[data-shape],[data-apply],[data-show],[data-feature],[data-jump],[data-url],img");
+  var t = e.target.closest("[data-sec],[data-level],[data-app],[data-shape],[data-apply],[data-example],[data-show],[data-feature],[data-jump],[data-url],img");
   if (!t) return;
   if (t.tagName === "IMG") { var z = document.getElementById("zoom"); z.querySelector("img").src = t.src; z.style.display = "flex"; return; }
   if (t.dataset.url && inSlicer) { e.preventDefault(); send({cmd: "open_url", url: t.dataset.url}); return; }
@@ -315,6 +316,7 @@ document.addEventListener("click", function (e) {
   else if (t.dataset.app !== undefined && t.classList.contains("chip")) { state.app = t.dataset.app; render(); }
   else if (t.dataset.shape !== undefined && t.classList.contains("chip")) { state.shape = t.dataset.shape; render(); }
   else if (t.dataset.apply) { t.disabled = true; send({cmd: "apply", name: t.dataset.apply}); }
+  else if (t.dataset.example) { t.disabled = true; send({cmd: "load_example", name: t.dataset.example, model: t.dataset.model}); }
   else if (t.dataset.show) { var s = settings[t.dataset.show]; send({cmd: "show_option", key: t.dataset.show, type: s.type, page: s.page_en}); }
   else if (t.dataset.feature) {
     state.sec = "features"; state.level = "all"; state.app = ""; render();

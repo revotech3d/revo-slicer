@@ -1,0 +1,14 @@
+{
+	"type": "process",
+	"name": "0.30mm Example Draft Prototype @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "rwEZWuqmxgdNikqJ",
+	"instantiation": "true",
+	"layer_height": "0.3",
+	"wall_loops": "2",
+	"top_shell_layers": "3",
+	"bottom_shell_layers": "3",
+	"sparse_infill_density": "10%",
+	"sparse_infill_pattern": "grid"
+}

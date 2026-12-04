@@ -1,0 +1,22 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Strong Mechanical @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "EEE1Ua5XBrEhynw6",
+	"instantiation": "true",
+	"wall_loops": "6",
+	"top_shell_layers": "6",
+	"bottom_shell_layers": "6",
+	"sparse_infill_density": "50%",
+	"sparse_infill_pattern": "gyroid",
+	"xy_hole_compensation": "0.1",
+	"outer_wall_speed": [
+		"60",
+		"60"
+	],
+	"inner_wall_speed": [
+		"80",
+		"80"
+	]
+}

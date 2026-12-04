@@ -1,0 +1,37 @@
+{
+	"preset": "0.20mm Example Tree Supports @Revon",
+	"kit": [
+		{
+			"group": "support",
+			"keys": [
+				"enable_support",
+				"support_type",
+				"support_threshold_angle",
+				"support_interface_top_layers",
+				"support_top_z_distance",
+				"tree_support_branch_angle"
+			]
+		},
+		{
+			"group": "quality",
+			"keys": [
+				"layer_height",
+				"initial_layer_print_height",
+				"outer_wall_line_width"
+			]
+		}
+	],
+	"others": [
+		"seam_position",
+		"adaptive_nozzle_temperature",
+		"ironing_type",
+		"brim_type",
+		"brim_width",
+		"outer_wall_speed",
+		"inner_wall_speed",
+		"sparse_infill_speed"
+	],
+	"nozzle": {
+		"layer_height": 50
+	}
+}

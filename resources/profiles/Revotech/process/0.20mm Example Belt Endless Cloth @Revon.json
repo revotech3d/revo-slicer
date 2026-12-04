@@ -1,0 +1,13 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Belt Endless Cloth @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "SEi44Kye25pe34uF",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Revon Belt 350x350x300 0.4 nozzle"
+	],
+	"flat_belt_mode": "cloth",
+	"flat_belt_endless": "1"
+}

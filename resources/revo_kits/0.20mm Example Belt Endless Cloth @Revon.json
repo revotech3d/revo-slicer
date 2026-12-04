@@ -1,0 +1,44 @@
+{
+	"preset": "0.20mm Example Belt Endless Cloth @Revon",
+	"kit": [
+		{
+			"group": "belt",
+			"keys": [
+				"flat_belt_mode",
+				"flat_belt_endless",
+				"flat_belt_endless_count",
+				"flat_belt_cloth_step",
+				"flat_belt_cloth_overlap"
+			]
+		},
+		{
+			"group": "quality",
+			"keys": [
+				"layer_height",
+				"initial_layer_print_height",
+				"outer_wall_line_width"
+			]
+		},
+		{
+			"group": "strength",
+			"keys": [
+				"sparse_infill_density",
+				"sparse_infill_pattern"
+			]
+		}
+	],
+	"others": [
+		"seam_position",
+		"adaptive_nozzle_temperature",
+		"enable_support",
+		"ironing_type",
+		"brim_type",
+		"brim_width",
+		"outer_wall_speed",
+		"inner_wall_speed",
+		"sparse_infill_speed"
+	],
+	"nozzle": {
+		"layer_height": 50
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"type": "process",
+	"name": "0.12mm Example Fine Detail @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "ccZgt1SDP12KVHG4",
+	"instantiation": "true",
+	"layer_height": "0.12",
+	"outer_wall_speed": [
+		"40",
+		"40"
+	],
+	"seam_position": "back",
+	"wall_loops": "3",
+	"top_shell_layers": "7",
+	"bottom_shell_layers": "6"
+}

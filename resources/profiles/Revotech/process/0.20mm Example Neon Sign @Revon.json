@@ -1,0 +1,12 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Neon Sign @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "KxXRPmSiy0ubTWbL",
+	"instantiation": "true",
+	"wall_loops": "3",
+	"top_shell_layers": "0",
+	"bottom_shell_layers": "1",
+	"sparse_infill_density": "0%"
+}

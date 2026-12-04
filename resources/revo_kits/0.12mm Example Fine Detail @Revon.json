@@ -1,0 +1,40 @@
+{
+	"preset": "0.12mm Example Fine Detail @Revon",
+	"kit": [
+		{
+			"group": "quality",
+			"keys": [
+				"layer_height",
+				"initial_layer_print_height",
+				"outer_wall_line_width",
+				"seam_position"
+			]
+		},
+		{
+			"group": "strength",
+			"keys": [
+				"wall_loops",
+				"top_shell_layers",
+				"bottom_shell_layers"
+			]
+		},
+		{
+			"group": "speed",
+			"keys": [
+				"outer_wall_speed"
+			]
+		}
+	],
+	"others": [
+		"adaptive_nozzle_temperature",
+		"enable_support",
+		"ironing_type",
+		"brim_type",
+		"brim_width",
+		"inner_wall_speed",
+		"sparse_infill_speed"
+	],
+	"nozzle": {
+		"layer_height": 30
+	}
+}

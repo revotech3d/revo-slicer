@@ -1,0 +1,14 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Watertight @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "GpcPtv66xTmsvHdI",
+	"instantiation": "true",
+	"wall_loops": "4",
+	"top_shell_layers": "5",
+	"bottom_shell_layers": "5",
+	"print_flow_ratio": "1.05",
+	"seam_position": "aligned",
+	"sparse_infill_density": "20%"
+}

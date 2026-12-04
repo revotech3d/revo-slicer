@@ -1,0 +1,42 @@
+{
+	"preset": "0.30mm Example Draft Prototype @Revon",
+	"kit": [
+		{
+			"group": "quality",
+			"keys": [
+				"layer_height",
+				"initial_layer_print_height",
+				"outer_wall_line_width"
+			]
+		},
+		{
+			"group": "strength",
+			"keys": [
+				"wall_loops",
+				"top_shell_layers",
+				"bottom_shell_layers",
+				"sparse_infill_density",
+				"sparse_infill_pattern"
+			]
+		},
+		{
+			"group": "speed",
+			"keys": [
+				"outer_wall_speed",
+				"inner_wall_speed",
+				"sparse_infill_speed"
+			]
+		}
+	],
+	"others": [
+		"seam_position",
+		"adaptive_nozzle_temperature",
+		"enable_support",
+		"ironing_type",
+		"brim_type",
+		"brim_width"
+	],
+	"nozzle": {
+		"layer_height": 75
+	}
+}

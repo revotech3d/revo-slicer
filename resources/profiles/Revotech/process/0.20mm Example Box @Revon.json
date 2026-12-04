@@ -1,0 +1,15 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Box @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "8dfVRLSzQpoWrjrv",
+	"instantiation": "true",
+	"wall_loops": "3",
+	"top_shell_layers": "5",
+	"bottom_shell_layers": "4",
+	"sparse_infill_density": "15%",
+	"xy_contour_compensation": "-0.05",
+	"top_surface_pattern": "monotonic",
+	"seam_position": "back"
+}

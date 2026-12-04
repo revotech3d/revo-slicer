@@ -1,0 +1,27 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Flexible TPU @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "KZwq3NbtuhENyVBj",
+	"instantiation": "true",
+	"wall_loops": "2",
+	"sparse_infill_density": "15%",
+	"sparse_infill_pattern": "gyroid",
+	"outer_wall_speed": [
+		"25",
+		"25"
+	],
+	"inner_wall_speed": [
+		"30",
+		"30"
+	],
+	"sparse_infill_speed": [
+		"30",
+		"30"
+	],
+	"initial_layer_speed": [
+		"15",
+		"15"
+	]
+}

@@ -9,10 +9,12 @@
 #include "Tab.hpp"
 #include "Widgets/WebView.hpp"
 #include "libslic3r/Config.hpp"
+#include "libslic3r/Format/ProjectStrategy.hpp"
 #include "libslic3r/Preset.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/Utils.hpp"
 
+#include <boost/filesystem/operations.hpp>
 #include <boost/filesystem/path.hpp>
 #include <nlohmann/json.hpp>
 
@@ -143,6 +145,8 @@ private:
             call("Book.onPresets", presets_state(msg["names"]));
         else if (cmd == "apply")
             apply(msg.value("name", ""));
+        else if (cmd == "load_example")
+            load_example(msg.value("name", ""), msg.value("model", ""));
         else if (cmd == "show_option")
             show_option(msg.value("key", ""), msg.value("type", ""), msg.value("page", ""));
         else if (cmd == "open_url") {
@@ -181,6 +185,21 @@ private:
         call("Book.onApplied", {{"name", name}, {"ok", ok}});
         if (ok)
             wxGetApp().mainframe->select_tab(wxString(TAB_ID_PREPARE));
+    }
+
+    // Selects the preset and puts its sample model (resources/revo_models/<id>.stl) on the plate. Only
+    // the mesh is loaded, never a config: the preset decides the settings.
+    void load_example(const std::string& name, const std::string& model)
+    {
+        apply(name);
+        if (wxGetApp().preset_bundle->prints.get_selected_preset_name() != name)
+            return;
+        // A plain file name from our own catalog: no path separators reach the file system.
+        if (model.empty() || model.find_first_of("/\\.") != std::string::npos)
+            return;
+        const boost::filesystem::path stl = boost::filesystem::path(resources_dir()) / "revo_models" / (model + ".stl");
+        if (boost::filesystem::exists(stl))
+            wxGetApp().plater()->load_files(std::vector<boost::filesystem::path>{stl}, LoadStrategy::LoadModel);
     }
 
     static void show_option(const std::string& key, const std::string& type, const std::string& page)
