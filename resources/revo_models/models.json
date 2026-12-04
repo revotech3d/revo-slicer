@@ -1,0 +1,759 @@
+{
+ "about": "Baza przykładowych modeli presetów [r]evo Slicer. Każdy wpis: model STL, preset, opisy PL/EN i co ma pokazać obrazek (bez napisów).",
+ "models": [
+  {
+   "id": "funnel",
+   "stl": "revo_models/funnel.stl",
+   "preset": "0.20mm Example Funnel @Revon",
+   "shape": "concave",
+   "title": {
+    "pl": "Lejek",
+    "en": "Funnel"
+   },
+   "what": {
+    "pl": "Lejki, pierścienie z wklęsłą górą, misy z kołnierzem.",
+    "en": "Funnels, rings with a concave top, bowls with a rim."
+   },
+   "why": {
+    "pl": "Wklęsła góra w płaskich warstwach to schodki, które widać i czuć pod palcem. Non-planar idzie za spadkiem, a góra Promieniowo kładzie linie od środka na zewnątrz, więc lejek wygląda jak toczony. 6 warstw góry daje zapas na wygięcie, 4 obwody trzymają ściankę.",
+    "en": "A concave top in flat layers is steps you can see and feel. Non-planar follows the slope, and the Radial top lays lines from the center out, so the funnel looks turned. 6 top layers leave room for the curve, 4 walls hold the side."
+   },
+   "size_mm": [
+    104.0,
+    104.0,
+    34.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-funnel.jpg",
+   "image_should_show": "Lejek z wklęsłą górą: płaskie warstwy dają schodki na pochyłej górze, non-planar daje gładki łuk; góra z liniami promieniowo od środka."
+  },
+  {
+   "id": "dome",
+   "stl": "revo_models/dome.stl",
+   "preset": "0.20mm Example Dome @Revon",
+   "shape": "convex",
+   "title": {
+    "pl": "Kopuła",
+    "en": "Dome"
+   },
+   "what": {
+    "pl": "Kopuły, pokrywki, pokrętła, łagodne wypukłe góry.",
+    "en": "Domes, lids, knobs, gentle convex tops."
+   },
+   "why": {
+    "pl": "Na wypukłej górze płaskie warstwy zostawiają koncentryczne pierścienie. Wygięte warstwy dają jedną gładką skorupę, a Turbina rozkłada ślady spiralnie, bez wyraźnego kierunku.",
+    "en": "On a convex top flat layers leave concentric rings. Curved layers make one smooth shell, and Turbine spreads the marks in spirals with no clear direction."
+   },
+   "size_mm": [
+    90.0,
+    90.0,
+    30.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-dome.jpg",
+   "image_should_show": "Kopuła: koncentryczne pierścienie schodków kontra jedna gładka skorupa ze spiralnymi śladami (Turbina)."
+  },
+  {
+   "id": "ribbed",
+   "stl": "revo_models/ribbed.stl",
+   "preset": "0.20mm Example Ribbed Top @Revon",
+   "shape": "ribbed",
+   "title": {
+    "pl": "Żebra i lamele",
+    "en": "Ribbed top"
+   },
+   "what": {
+    "pl": "Radiatory, lamele, kratki, góry z rowkami.",
+    "en": "Heat sinks, fins, grilles, grooved tops."
+   },
+   "why": {
+    "pl": "Każde żebro drukowane osobno to dziesiątki startów i zatrzymań na górze. Szczeliny do 4 mm są mostkowane jedną wygiętą warstwą, która spina żebra, a linie wzdłuż spadku nie przecinają ich w poprzek.",
+    "en": "Every rib printed on its own means dozens of starts and stops on the top. Slots up to 4 mm are bridged by one curved layer that ties the ribs together, and lines along the slope do not cut across them."
+   },
+   "size_mm": [
+    80.0,
+    80.0,
+    30.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-ribbed.jpg",
+   "image_should_show": "Płyta z żebrami: każde żebro drukowane osobno kontra szczeliny spięte jedną wygiętą warstwą."
+  },
+  {
+   "id": "flared",
+   "stl": "revo_models/flared.stl",
+   "preset": "0.20mm Example Flared Cup @Revon",
+   "shape": "slanted",
+   "title": {
+    "pl": "Kubek rozszerzany",
+    "en": "Flared cup"
+   },
+   "what": {
+    "pl": "Kubki, donice, abażury, ścianki odchylone na zewnątrz.",
+    "en": "Cups, planters, lamp shades, walls flaring outwards."
+   },
+   "why": {
+    "pl": "Ścianka 50° od pionu w płaskich warstwach potrzebuje podpór. Stożki pochylone o 12,8° zmniejszają nawis do ok. 37°, więc ścianka opiera się na warstwie niżej.",
+    "en": "A wall 50° from vertical needs supports in flat layers. Cones tilted by 12.8° cut the overhang to about 37°, so the wall rests on the layer below."
+   },
+   "size_mm": [
+    140.0,
+    140.0,
+    60.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-flared.jpg",
+   "image_should_show": "Kubek rozszerzany ku górze: nawis ścianki w płaskich warstwach (potrzebne podpory) kontra warstwy stożkowe (bez podpór)."
+  },
+  {
+   "id": "bowl",
+   "stl": "revo_models/bowl.stl",
+   "preset": "0.20mm Example Inward Bowl @Revon",
+   "shape": "slanted",
+   "title": {
+    "pl": "Misa do środka",
+    "en": "Inward bowl"
+   },
+   "what": {
+    "pl": "Misy zwężające się ku górze, kopuły drukowane pustą stroną w dół, ścianki pochylone do środka.",
+    "en": "Bowls narrowing upwards, domes printed hollow side down, walls leaning inwards."
+   },
+   "why": {
+    "pl": "To samo co kubek, tylko w drugą stronę: ujemny kąt stożka zmniejsza nawis ścianek pochylonych do środka.",
+    "en": "The same as the cup the other way round: a negative cone angle cuts the overhang of walls leaning inwards."
+   },
+   "size_mm": [
+    140.0,
+    140.0,
+    50.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-bowl.jpg",
+   "image_should_show": "Misa zwężająca się ku górze: jak kubek, ale ścianki pochylone do środka."
+  },
+  {
+   "id": "torus",
+   "stl": "revo_models/torus.stl",
+   "preset": "0.20mm Example Torus @Revon",
+   "shape": "ring",
+   "title": {
+    "pl": "Torus",
+    "en": "Torus"
+   },
+   "what": {
+    "pl": "Donuty, pierścienie, torusy, oringi.",
+    "en": "Donuts, rings, tori, O-rings."
+   },
+   "why": {
+    "pl": "Donut ma nawis od środka i od zewnątrz. Grzbiet po okręgu sprawia, że warstwy opadają w obie strony od osi pierścienia, więc obie strony dostają ulgę.",
+    "en": "A donut overhangs both on the inside and on the outside. A ridge along a circle makes the layers fall away on both sides of the ring's axis, so both sides get the relief."
+   },
+   "size_mm": [
+    84.0,
+    84.0,
+    24.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-torus.jpg",
+   "image_should_show": "Donut: warstwy opadające w obie strony od okręgu grzbietu, ścianki zbiegają się do osi."
+  },
+  {
+   "id": "bracket",
+   "stl": "revo_models/bracket.stl",
+   "preset": "0.20mm Example Bracket @Revon",
+   "shape": "slender",
+   "title": {
+    "pl": "Wspornik",
+    "en": "Bracket"
+   },
+   "what": {
+    "pl": "Ramiona, wsporniki, belki, dźwignie.",
+    "en": "Arms, brackets, beams, levers."
+   },
+   "why": {
+    "pl": "Wypełnienie pod 45° w wąskim ramieniu to krótkie odcinki, które nie przenoszą zginania. Wzdłuż części linie idą jak włókna od jednego końca do drugiego.",
+    "en": "45° infill in a narrow arm is short segments that do not carry bending. Along the part the lines run like fibers from one end to the other."
+   },
+   "size_mm": [
+    160.0,
+    50.0,
+    12.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-bracket.jpg",
+   "image_should_show": "Ramię/wspornik z otworami: wypełnienie pod 45° (krótkie odcinki) kontra linie wzdłuż ramienia jak włókna."
+  },
+  {
+   "id": "strong",
+   "stl": "revo_models/strong.stl",
+   "preset": "0.20mm Example Strong Wall @Revon",
+   "shape": "loaded",
+   "title": {
+    "pl": "Mocna ścianka",
+    "en": "Strong wall"
+   },
+   "what": {
+    "pl": "Haki, uchwyty, obudowy pod śruby, części pękające po warstwach.",
+    "en": "Hooks, holders, screw housings, parts splitting along layers."
+   },
+   "why": {
+    "pl": "Ścianki w cegiełkę i falowane wypełnienie zazębiają warstwy, więc pęknięcie nie idzie prosto po jednej warstwie.",
+    "en": "Staggered walls and wave infill interlock the layers, so a crack cannot run straight along one layer."
+   },
+   "size_mm": [
+    74.0,
+    28.0,
+    40.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-strong.jpg",
+   "image_should_show": "Ucho z otworem pod obciążeniem: ściany w cegiełkę (co druga pół warstwy wyżej), pęknięcie nie idzie prosto."
+  },
+  {
+   "id": "shelf",
+   "stl": "revo_models/shelf.stl",
+   "preset": "0.20mm Example Overhang Shelf @Revon",
+   "shape": "shelf",
+   "title": {
+    "pl": "Półka bez podpór",
+    "en": "Overhang shelf"
+   },
+   "what": {
+    "pl": "Półki, kołnierze, nawisy 90°.",
+    "en": "Shelves, flanges, 90° overhangs."
+   },
+   "why": {
+    "pl": "Podpora pod półką to materiał, czas i ślad do szlifowania. Łuki budują nawis od krawędzi, bez podpór.",
+    "en": "A support under a shelf costs material, time and a mark to sand. Arcs build the overhang out from the edge, with no supports."
+   },
+   "size_mm": [
+    60.0,
+    50.0,
+    60.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-shelf.jpg",
+   "image_should_show": "Ściana z półką 90°: półka budowana łukami od krawędzi, bez podpór."
+  },
+  {
+   "id": "lwpla",
+   "stl": "revo_models/lwpla.stl",
+   "preset": "0.20mm Example LW-PLA Zones @Revon",
+   "shape": "foam",
+   "title": {
+    "pl": "Strefy LW-PLA",
+    "en": "LW-PLA zones"
+   },
+   "what": {
+    "pl": "Modele RC, skrzydła, lekkie obudowy z pianki LW-PLA.",
+    "en": "RC models, wings, light housings in LW-PLA foam."
+   },
+   "why": {
+    "pl": "Paleta 8 stref gotowa do malowania. Strefa 2 jest o 20 °C cieplejsza i ma 70% przepływu: pianka mocniej się spienia, więc ten fragment jest lżejszy, a wymiar się zgadza. Przejście 6 mm, strefa przez całą głębokość.",
+    "en": "A palette of 8 zones ready to paint. Zone 2 is 20 °C hotter with 70% flow: the foam expands more, so that part is lighter and stays to size. A 6 mm transition, the zone all the way through."
+   },
+   "size_mm": [
+    164.0,
+    28.0,
+    10.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-lwpla.jpg",
+   "image_should_show": "Skrzydło z pianki LW-PLA: strefy pomalowane różnymi kolorami = inna temperatura i przepływ."
+  },
+  {
+   "id": "vase",
+   "stl": "revo_models/vase.stl",
+   "preset": "0.28mm Example Vase @Revon",
+   "shape": "vessel",
+   "title": {
+    "pl": "Waza",
+    "en": "Vase"
+   },
+   "what": {
+    "pl": "Wazony, osłonki na doniczki, abażury, kubki ozdobne.",
+    "en": "Vases, pot covers, lamp shades, decorative cups."
+   },
+   "why": {
+    "pl": "Jedna ścianka drukowana jedną ciągłą spiralą: bez szwu, bez skoków, szybko. Grubsza linia 0,6 mm daje sztywną ściankę, a gładka spirala usuwa ślad przejścia między warstwami.",
+    "en": "One wall printed as one continuous spiral: no seam, no jumps, fast. A thicker 0.6 mm line gives a stiff wall, and the smooth spiral removes the step between layers."
+   },
+   "size_mm": [
+    76.0,
+    76.0,
+    160.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-vase.jpg",
+   "image_should_show": "Waza w trybie spiralnym: jedna ścianka, jedna ciągła spirala, brak szwu."
+  },
+  {
+   "id": "draft",
+   "stl": "revo_models/draft.stl",
+   "preset": "0.30mm Example Draft Prototype @Revon",
+   "shape": "everyday",
+   "title": {
+    "pl": "Prototyp szybki",
+    "en": "Fast prototype"
+   },
+   "what": {
+    "pl": "Sprawdzenie kształtu i pasowania przed właściwym wydrukiem.",
+    "en": "Checking the shape and fit before the real print."
+   },
+   "why": {
+    "pl": "Grube warstwy, 2 obwody i 10% wypełnienia skracają druk mniej więcej o połowę. Wymiary zostają te same, więc pasowanie sprawdzisz na prototypie.",
+    "en": "Thick layers, 2 walls and 10% infill cut the print time roughly in half. The dimensions stay the same, so you can check the fit on the prototype."
+   },
+   "size_mm": [
+    60.0,
+    40.0,
+    30.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-draft.jpg",
+   "image_should_show": "Szybki prototyp: grube warstwy, rzadkie wypełnienie widoczne w przekroju."
+  },
+  {
+   "id": "fine",
+   "stl": "revo_models/fine.stl",
+   "preset": "0.12mm Example Fine Detail @Revon",
+   "shape": "everyday",
+   "title": {
+    "pl": "Detal precyzyjny",
+    "en": "Fine detail"
+   },
+   "what": {
+    "pl": "Małe części, figurki, napisy, modele w skali.",
+    "en": "Small parts, figurines, lettering, scale models."
+   },
+   "why": {
+    "pl": "Warstwa 0,12 mm prawie nie zostawia schodków, a wolna ścianka zewnętrzna trzyma ostre krawędzie. Szew z tyłu nie psuje frontu.",
+    "en": "A 0.12 mm layer leaves almost no steps, and a slow outer wall keeps edges sharp. The seam at the back keeps the front clean."
+   },
+   "size_mm": [
+    44.4,
+    16.0,
+    21.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-fine.jpg",
+   "image_should_show": "Małe detale/kolumny różnej grubości: cienka warstwa, ostre krawędzie."
+  },
+  {
+   "id": "box",
+   "stl": "revo_models/box.stl",
+   "preset": "0.20mm Example Box @Revon",
+   "shape": "enclosure",
+   "title": {
+    "pl": "Pudełko",
+    "en": "Box"
+   },
+   "what": {
+    "pl": "Pudełka z pokrywką, organizery, pojemniki.",
+    "en": "Boxes with lids, organisers, containers."
+   },
+   "why": {
+    "pl": "3 obwody dają równe, sztywne ścianki. Lekka kompensacja obrysu −0,05 mm sprawia, że pokrywka wchodzi bez pilnika. Monotoniczna góra i szew z tyłu wyglądają porządnie.",
+    "en": "3 walls give even, stiff sides. A slight −0.05 mm contour compensation lets the lid slide on without a file. A monotonic top and a seam at the back look tidy."
+   },
+   "size_mm": [
+    80.0,
+    60.0,
+    40.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-box.jpg",
+   "image_should_show": "Pudełko z pokrywką: równe ścianki, pokrywka pasuje."
+  },
+  {
+   "id": "housing",
+   "stl": "revo_models/housing.stl",
+   "preset": "0.20mm Example Electronics Housing @Revon",
+   "shape": "enclosure",
+   "title": {
+    "pl": "Obudowa elektroniki",
+    "en": "Electronics housing"
+   },
+   "what": {
+    "pl": "Obudowy płytek, zasilaczy, czujników; pokrywy na wkręty.",
+    "en": "Housings for boards, power supplies and sensors; screw-on lids."
+   },
+   "why": {
+    "pl": "Otwory pod wkręty wychodzą w druku za małe. Kompensacja otworów +0,1 mm daje wymiar z rysunku, a 20% wypełnienia i 3 obwody trzymają tuleje pod wkręty.",
+    "en": "Screw holes come out of the printer too small. Hole compensation +0.1 mm gives the drawing size, and 20% infill with 3 walls holds the screw bosses."
+   },
+   "size_mm": [
+    90.0,
+    60.0,
+    30.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-housing.jpg",
+   "image_should_show": "Obudowa elektroniki z tulejami pod wkręty w rogach."
+  },
+  {
+   "id": "mech",
+   "stl": "revo_models/mech.stl",
+   "preset": "0.20mm Example Strong Mechanical @Revon",
+   "shape": "mechanical",
+   "title": {
+    "pl": "Część mechaniczna wytrzymała",
+    "en": "Strong mechanical part"
+   },
+   "what": {
+    "pl": "Koła zębate, tuleje, dźwignie, mocowania pod obciążeniem, gwinty.",
+    "en": "Gears, bushings, levers, loaded mounts, threads."
+   },
+   "why": {
+    "pl": "Siła idzie przez ścianki, więc 6 obwodów i 6 warstw góry i dna robi większość roboty. Gyroid 50% trzyma ściankę ze wszystkich stron, a wolniejsze ścianki lepiej sklejają warstwy.",
+    "en": "The load goes through the walls, so 6 walls and 6 top and bottom layers do most of the work. 50% gyroid holds the walls from every side, and slower walls bond the layers better."
+   },
+   "size_mm": [
+    60.0,
+    59.5,
+    12.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-mech.jpg",
+   "image_should_show": "Koło zębate: 6 obwodów i gęsty gyroid w przekroju."
+  },
+  {
+   "id": "voron",
+   "stl": "revo_models/voron.stl",
+   "preset": "0.20mm Example Voron Parts @Revon",
+   "shape": "mechanical",
+   "title": {
+    "pl": "Części do Vorona 2.4",
+    "en": "Voron 2.4 parts"
+   },
+   "what": {
+    "pl": "Drukowane części drukarki Voron 2.4 według zaleceń projektu.",
+    "en": "Printed parts of a Voron 2.4 printer, as the project recommends."
+   },
+   "why": {
+    "pl": "Projekt Voron podaje dokładne zalecenia: warstwa 0,2 mm, linia 0,4 mm, 4 obwody, 5 warstw góry i dna, 40% wypełnienia. Części z takiego druku pasują do siebie i wytrzymują pracę w ciepłej komorze.",
+    "en": "The Voron project gives exact recommendations: 0.2 mm layer, 0.4 mm line, 4 walls, 5 top and bottom layers, 40% infill. Parts printed this way fit together and stand the heat of the chamber."
+   },
+   "size_mm": [
+    40.0,
+    40.0,
+    30.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-voron.jpg",
+   "image_should_show": "Kątownik w stylu części Vorona: 4 obwody, 40% wypełnienia w przekroju."
+  },
+  {
+   "id": "neon",
+   "stl": "revo_models/neon.stl",
+   "preset": "0.20mm Example Neon Sign @Revon",
+   "shape": "sign",
+   "title": {
+    "pl": "Neon",
+    "en": "Neon sign"
+   },
+   "what": {
+    "pl": "Logo, napisy i znaki podświetlane taśmą LED.",
+    "en": "Logos, lettering and signs lit by an LED strip."
+   },
+   "why": {
+    "pl": "Z pełnego modelu logo zostają tylko 3 obrysy i jedno dno, bez wypełnienia i bez góry. Powstaje kanał, w który wsuwasz taśmę LED. Nie trzeba projektować wnętrza: wystarczy zwykły model napisu.",
+    "en": "Of a solid logo model, only 3 walls and one bottom layer stay, with no infill and no top. That leaves a channel to slide an LED strip into. No need to design the inside: a plain lettering model is enough."
+   },
+   "size_mm": [
+    76.1,
+    72.4,
+    20.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-neon.jpg",
+   "image_should_show": "Gwiazda/logo neon: tylko 3 obrysy i jedno dno, w środku kanał z taśmą LED świecącą na niebiesko."
+  },
+  {
+   "id": "fender",
+   "stl": "revo_models/fender.stl",
+   "preset": "0.20mm Example Thin Fender @Revon",
+   "shape": "panel",
+   "title": {
+    "pl": "Cienkie błotniki",
+    "en": "Thin fenders"
+   },
+   "what": {
+    "pl": "Błotniki samochodowe i motocyklowe, osłony, cienkie panele karoserii.",
+    "en": "Car and motorbike fenders, covers, thin body panels."
+   },
+   "why": {
+    "pl": "Cienka, duża, zakrzywiona ścianka lubi się wyginać. 2 obwody wypełniają ją w całości, bez wypełnienia w środku, więc grubość jest stała. Wolniejsza ścianka i brim 8 mm trzymają część na stole.",
+    "en": "A thin, large, curved wall tends to warp. 2 walls fill it entirely, with no infill inside, so the thickness is constant. A slower wall and an 8 mm brim keep the part on the bed."
+   },
+   "size_mm": [
+    286.6,
+    106.3,
+    120.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-fender.jpg",
+   "image_should_show": "Cienki zakrzywiony błotnik samochodowy: dwie ścianki, stała grubość, brim przy stole."
+  },
+  {
+   "id": "large",
+   "stl": "revo_models/large.stl",
+   "preset": "0.48mm Example Large Format @Revon 0.8 nozzle",
+   "shape": "panel",
+   "title": {
+    "pl": "Duży format",
+    "en": "Large format"
+   },
+   "what": {
+    "pl": "Części od 400 do 1000 mm: obudowy maszyn, makiety, formy.",
+    "en": "Parts from 400 to 1000 mm: machine covers, mock-ups, moulds."
+   },
+   "why": {
+    "pl": "Dysza 0,8 i warstwa 60% dyszy (0,48 mm) drukują duży detal w godzinach zamiast w dniach. 3 grube obwody dają sztywność, a 12% gyroidu jest lekkie. Brim 10 mm pilnuje skurczu na rogach.",
+    "en": "A 0.8 nozzle and a layer of 60% of the nozzle (0.48 mm) print a large part in hours instead of days. 3 thick walls give stiffness and 12% gyroid stays light. A 10 mm brim keeps the corners down against shrinkage."
+   },
+   "size_mm": [
+    400.0,
+    120.0,
+    60.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-large.jpg",
+   "image_should_show": "Duża obudowa 400 mm: grube warstwy dyszy 0.8, brim w rogach."
+  },
+  {
+   "id": "light",
+   "stl": "revo_models/light.stl",
+   "preset": "0.20mm Example Light Stiff @Revon",
+   "shape": "slender",
+   "title": {
+    "pl": "Lekki i sztywny",
+    "en": "Light and stiff"
+   },
+   "what": {
+    "pl": "Ramy dronów, części RC, uchwyty, gdzie liczy się każdy gram.",
+    "en": "Drone frames, RC parts, holders where every gram counts."
+   },
+   "why": {
+    "pl": "2 obwody i 8% wypełnienia sześciennego: wypełnienie podpiera ścianki w trzech kierunkach, więc część jest sztywna przy bardzo małej masie.",
+    "en": "2 walls and 8% cubic infill: the infill supports the walls in three directions, so the part is stiff at a very low weight."
+   },
+   "size_mm": [
+    140.0,
+    86.0,
+    6.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-light.jpg",
+   "image_should_show": "Lekka rama (drabinka) z rzadkim wypełnieniem sześciennym."
+  },
+  {
+   "id": "tpu",
+   "stl": "revo_models/tpu.stl",
+   "preset": "0.20mm Example Flexible TPU @Revon",
+   "shape": "everyday",
+   "title": {
+    "pl": "Elastyczny TPU",
+    "en": "Flexible TPU"
+   },
+   "what": {
+    "pl": "Uszczelki, odboje, nóżki, opaski, osłony kabli.",
+    "en": "Gaskets, bumpers, feet, straps, cable guards."
+   },
+   "why": {
+    "pl": "Miękki filament ugina się w podajniku przy szybkim druku. Wolne ścianki 25–30 mm/s i pierwsza warstwa 15 mm/s dają równą ekstruzję, a gyroid ugina się równo w każdym kierunku.",
+    "en": "A soft filament buckles in the feeder at high speed. Slow walls at 25–30 mm/s and a 15 mm/s first layer give even extrusion, and gyroid flexes evenly in every direction."
+   },
+   "size_mm": [
+    50.0,
+    50.0,
+    10.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-tpu.jpg",
+   "image_should_show": "Elastyczny pierścień/odbój z TPU, ugięty w dłoni."
+  },
+  {
+   "id": "watertight",
+   "stl": "revo_models/watertight.stl",
+   "preset": "0.20mm Example Watertight @Revon",
+   "shape": "vessel",
+   "title": {
+    "pl": "Szczelny",
+    "en": "Watertight"
+   },
+   "what": {
+    "pl": "Pojemniki na wodę, doniczki, lejki, zbiorniczki.",
+    "en": "Water containers, planters, funnels, small tanks."
+   },
+   "why": {
+    "pl": "Woda przecieka przez szczeliny między liniami i przez szew. 4 obwody, przepływ 105% i szew w jednej linii zamykają te drogi. 5 warstw dna i góry nie przepuszcza przez dno.",
+    "en": "Water leaks through gaps between lines and through the seam. 4 walls, 105% flow and an aligned seam close those paths. 5 bottom and top layers keep the bottom tight."
+   },
+   "size_mm": [
+    80.0,
+    80.0,
+    80.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-watertight.jpg",
+   "image_should_show": "Kubek z wodą, która nie przecieka; szew w jednej linii."
+  },
+  {
+   "id": "smooth",
+   "stl": "revo_models/smooth.stl",
+   "preset": "0.20mm Example Smooth Top @Revon",
+   "shape": "panel",
+   "title": {
+    "pl": "Gładka góra",
+    "en": "Smooth top"
+   },
+   "what": {
+    "pl": "Tabliczki, panele, pokrywy, wszystko, czego górę widać z bliska.",
+    "en": "Plates, panels, lids, anything whose top is seen up close."
+   },
+   "why": {
+    "pl": "6 warstw góry zakrywa wypełnienie pod spodem, wzór monotoniczny kładzie linie w jednym kierunku, a prasowanie przejeżdża dyszą po wierzchu jeszcze raz i wygładza go prawie do matu.",
+    "en": "6 top layers hide the infill below, the monotonic pattern lays the lines in one direction, and ironing runs the nozzle over the top once more, smoothing it to almost matte."
+   },
+   "size_mm": [
+    100.0,
+    60.0,
+    4.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-smooth.jpg",
+   "image_should_show": "Płaska tabliczka z gładką, prasowaną górą odbijającą światło."
+  },
+  {
+   "id": "tree",
+   "stl": "revo_models/tree.stl",
+   "preset": "0.20mm Example Tree Supports @Revon",
+   "shape": "shelf",
+   "title": {
+    "pl": "Podpory drzewiaste",
+    "en": "Tree supports"
+   },
+   "what": {
+    "pl": "Figurki, kształty organiczne, nawisy w trudnych miejscach.",
+    "en": "Figurines, organic shapes, overhangs in awkward places."
+   },
+   "why": {
+    "pl": "Drzewko dotyka modelu tylko tam, gdzie trzeba, i rośnie z małej podstawy. Zużywa mniej materiału niż zwykłe podpory, a 2 warstwy interfejsu dają gładki spód i łatwe zdejmowanie.",
+    "en": "A tree touches the model only where needed and grows from a small base. It uses less material than normal supports, and 2 interface layers give a smooth underside and easy removal."
+   },
+   "size_mm": [
+    75.0,
+    20.0,
+    60.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-tree.jpg",
+   "image_should_show": "Model z nawisem podpartym podporą drzewiastą (cienkie gałęzie)."
+  },
+  {
+   "id": "belt-series",
+   "stl": "revo_models/belt-series.stl",
+   "preset": "0.20mm Example Belt Series @Revon",
+   "shape": "belt",
+   "title": {
+    "pl": "Belt: seria",
+    "en": "Belt: series"
+   },
+   "what": {
+    "pl": "Wiele takich samych sztuk bez zdejmowania z drukarki.",
+    "en": "Many identical parts without taking them off the printer."
+   },
+   "why": {
+    "pl": "Tryb Sequential drukuje jedną sztukę na środku, pas wysuwa ją o jej długość i odstęp 20 mm, a drukarka zaczyna następną. 10 kopii to 10 części w jednym zadaniu, bez Ciebie przy maszynie.",
+    "en": "Sequential mode prints one part in the middle, the belt moves it out by its length plus a 20 mm gap, and the printer starts the next. 10 copies are 10 parts in one job, without you at the machine."
+   },
+   "size_mm": [
+    40.0,
+    30.0,
+    15.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-belt-series.jpg",
+   "image_should_show": "Pas Belt: rząd identycznych kostek wysuwanych jedna za drugą za przednią rolkę."
+  },
+  {
+   "id": "belt-plates",
+   "stl": "revo_models/belt-plates.stl",
+   "preset": "0.20mm Example Belt Plates @Revon",
+   "shape": "belt",
+   "title": {
+    "pl": "Belt: stoły",
+    "en": "Belt: plates"
+   },
+   "what": {
+    "pl": "Cały stół drobnych części, powtarzany kilka razy.",
+    "en": "A whole plate of small parts, repeated several times."
+   },
+   "why": {
+    "pl": "Drukarka drukuje cały stół, pas zsuwa gotowe części za przednią rolkę i ten sam stół drukuje się znowu. 5 powtórzeń to pięć pełnych stołów w jednym zadaniu.",
+    "en": "The printer prints the whole plate, the belt moves the finished parts past the front roller, and the same plate prints again. 5 repeats are five full plates in one job."
+   },
+   "size_mm": [
+    80.0,
+    50.0,
+    3.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-belt-plates.jpg",
+   "image_should_show": "Pas Belt: cały stół płytek, potem kolejny stół; płytki zjeżdżają z pasa."
+  },
+  {
+   "id": "belt-long",
+   "stl": "revo_models/belt-long.stl",
+   "preset": "0.20mm Example Belt Long Part @Revon",
+   "shape": "belt",
+   "title": {
+    "pl": "Belt: długi detal",
+    "en": "Belt: long part"
+   },
+   "what": {
+    "pl": "Listwy, profile, rynny, wszystko dłuższe niż stół.",
+    "en": "Strips, profiles, gutters, anything longer than the bed."
+   },
+   "why": {
+    "pl": "Detal drukuje się segmentami: segment, wysuw pasa, kolejny segment. Szew V-steps zazębia segmenty jak schody w kształcie litery V, więc połączenie jest mocne i prawie go nie widać.",
+    "en": "The part prints in segments: a segment, a belt move, the next segment. The V-steps seam interlocks the segments like V-shaped steps, so the joint is strong and barely visible."
+   },
+   "size_mm": [
+    600.0,
+    20.0,
+    10.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-belt-long.jpg",
+   "image_should_show": "Pas Belt: długa listwa 600 mm wychodząca z przodu, segmenty połączone szwem V."
+  },
+  {
+   "id": "belt-cloth",
+   "stl": "revo_models/belt-cloth.stl",
+   "preset": "0.20mm Example Belt Endless Cloth @Revon",
+   "shape": "belt",
+   "title": {
+    "pl": "Belt: tkanina bez końca",
+    "en": "Belt: endless cloth"
+   },
+   "what": {
+    "pl": "Płaskie maty, siatki, tkaniny drukowane jednym pasem bez końca.",
+    "en": "Flat mats, meshes and fabrics printed as one strip without end."
+   },
+   "why": {
+    "pl": "Siatka drukuje się jako jeden ciągły pas: bez ścianek na łączeniach, a pas przesuwa się o całe oczka wypełnienia. Nie widać, gdzie kończy się jeden odcinek i zaczyna następny.",
+    "en": "The mesh prints as one continuous strip: no walls at the joins, and the belt moves by whole infill cells. You cannot see where one section ends and the next begins."
+   },
+   "size_mm": [
+    200.0,
+    200.0,
+    1.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-belt-cloth.jpg",
+   "image_should_show": "Pas Belt: ciągła siatka/tkanina wychodząca z drukarki bez końca."
+  }
+ ]
+}
