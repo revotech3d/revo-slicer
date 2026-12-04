@@ -2290,5 +2290,8 @@ BOOK_TEXT.de = {
   "p.wave.title": "Wellentextur",
   "p.wave.models": "Untersetzer, Griffe, Tasten, Platten, Teile, die nicht rutschen sollen.",
   "p.wave.why": "Wellen oben geben eine Textur, ohne sie im CAD zu modellieren, und Wellen in Voll- und Innenfüllung verzahnen die Schichten innen.",
-  "img.model-wave.jpg": "Beispielmodell: Untersetzer mit Wellenoberseite."
+  "img.model-wave.jpg": "Beispielmodell: Untersetzer mit Wellenoberseite.",
+  "f.nonplanar.nonplanar_slope_flow.why": "Fügt an steilen Stellen einer gekrümmten Schicht Material hinzu, so viel, wie der Weg am Hang länger ist.",
+  "f.nonplanar.nonplanar_slope_flow.ex.0": "Kunststoff senkrecht gemessen, meist richtig. Hier anfangen.",
+  "f.nonplanar.nonplanar_slope_flow.ex.1": "Die Hälfte des Zuschlags aus der Hanglänge: wenn steile Stellen beim Testdruck unterextrudiert sind."
 };

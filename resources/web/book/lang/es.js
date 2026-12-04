@@ -2290,5 +2290,8 @@ BOOK_TEXT.es = {
   "p.wave.title": "Textura ondulada",
   "p.wave.models": "Posavasos, empuñaduras, teclas, paneles, piezas que no deben resbalar.",
   "p.wave.why": "Las ondas arriba dan una textura sin modelarla en CAD, y las ondas en el relleno sólido y disperso entrelazan las capas por dentro.",
-  "img.model-wave.jpg": "Modelo de ejemplo: posavasos con la parte superior ondulada."
+  "img.model-wave.jpg": "Modelo de ejemplo: posavasos con la parte superior ondulada.",
+  "f.nonplanar.nonplanar_slope_flow.why": "Añade material en las zonas empinadas de una capa curva, tanto como la trayectoria por la pendiente es más larga.",
+  "f.nonplanar.nonplanar_slope_flow.ex.0": "Plástico medido en vertical, normalmente correcto. Empiece aquí.",
+  "f.nonplanar.nonplanar_slope_flow.ex.1": "La mitad del extra por la pendiente: cuando las zonas empinadas salen subextruidas en una prueba."
 };

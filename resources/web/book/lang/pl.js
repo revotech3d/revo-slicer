@@ -2290,5 +2290,8 @@ BOOK_TEXT.pl = {
   "p.wave.title": "Faktura falowana",
   "p.wave.models": "Podkładki, uchwyty, klawisze, panele, części, które mają się nie ślizgać.",
   "p.wave.why": "Fale na górze dają fakturę bez modelowania jej w CAD, a fale w pełnym i rzadkim wypełnieniu zazębiają warstwy w środku.",
-  "img.model-wave.jpg": "Przykładowy model: Podkładka z falowaną górą."
+  "img.model-wave.jpg": "Przykładowy model: Podkładka z falowaną górą.",
+  "f.nonplanar.nonplanar_slope_flow.why": "Dokłada materiał na stromych fragmentach zakrzywionej warstwy, o tyle, o ile ścieżka po spadku jest dłuższa.",
+  "f.nonplanar.nonplanar_slope_flow.ex.0": "Ilość plastiku liczona w pionie, zwykle właściwa. Zacznij od tego.",
+  "f.nonplanar.nonplanar_slope_flow.ex.1": "Połowa dodatku z długości spadku: gdy strome miejsca wychodzą niedolane na wydruku testowym."
 };

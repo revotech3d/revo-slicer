@@ -2290,5 +2290,8 @@ BOOK_TEXT.en = {
   "p.wave.title": "Wave texture",
   "p.wave.models": "Coasters, grips, keys, panels, parts that must not slip.",
   "p.wave.why": "Waves on the top give a texture without modelling it in CAD, and waves in solid and sparse infill interlock the layers inside.",
-  "img.model-wave.jpg": "Sample model: Coaster with a wave top."
+  "img.model-wave.jpg": "Sample model: Coaster with a wave top.",
+  "f.nonplanar.nonplanar_slope_flow.why": "Adds material on steep parts of a curved layer, as much as the path along the slope is longer.",
+  "f.nonplanar.nonplanar_slope_flow.ex.0": "Plastic measured vertically, usually right. Start here.",
+  "f.nonplanar.nonplanar_slope_flow.ex.1": "Half of the extra from the slope length: when steep areas come out underextruded on a test print."
 };

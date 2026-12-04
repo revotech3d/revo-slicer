@@ -2290,5 +2290,8 @@ BOOK_TEXT.fr = {
   "p.wave.title": "Texture ondulée",
   "p.wave.models": "Sous-verres, poignées, touches, panneaux, pièces qui ne doivent pas glisser.",
   "p.wave.why": "Les vagues sur le dessus donnent une texture sans la modéliser en CAO, et les vagues dans le remplissage plein et creux imbriquent les couches à l'intérieur.",
-  "img.model-wave.jpg": "Modèle d'exemple : sous-verre au dessus ondulé."
+  "img.model-wave.jpg": "Modèle d'exemple : sous-verre au dessus ondulé.",
+  "f.nonplanar.nonplanar_slope_flow.why": "Ajoute de la matière sur les parties raides d'une couche courbe, autant que le trajet le long de la pente est plus long.",
+  "f.nonplanar.nonplanar_slope_flow.ex.0": "Plastique mesuré verticalement, en général juste. Commencez ici.",
+  "f.nonplanar.nonplanar_slope_flow.ex.1": "La moitié du supplément dû à la pente : quand les zones raides sont sous-extrudées sur une impression de test."
 };

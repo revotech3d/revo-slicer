@@ -28,6 +28,7 @@ BOOK.features = [
      {k: "nonplanar_layers", ex: ["off", "on"]},
      {k: "nonplanar_gap_width", ex: ["0", "4 mm", "8 mm"]},
      {k: "nonplanar_top_along_slope", ex: ["off", "on"]},
+     {k: "nonplanar_slope_flow", ex: ["0%", "50%"]},
      {k: "top_surface_pattern", ex: ["monotonicline", "radial", "turbine"]},
      {k: "enable_arc_fitting", ex: ["off"]}
    ]},

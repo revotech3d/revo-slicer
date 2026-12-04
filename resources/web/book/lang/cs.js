@@ -2290,5 +2290,8 @@ BOOK_TEXT.cs = {
   "p.wave.title": "Vlnitá textura",
   "p.wave.models": "Podtácky, úchyty, klávesy, panely, díly, které nemají klouzat.",
   "p.wave.why": "Vlny nahoře dávají texturu bez modelování v CAD a vlny v plné i řídké výplni do sebe zaklesnou vrstvy uvnitř.",
-  "img.model-wave.jpg": "Ukázkový model: podtácek s vlnitým horním povrchem."
+  "img.model-wave.jpg": "Ukázkový model: podtácek s vlnitým horním povrchem.",
+  "f.nonplanar.nonplanar_slope_flow.why": "Přidává materiál na strmých místech zakřivené vrstvy, o kolik je dráha po svahu delší.",
+  "f.nonplanar.nonplanar_slope_flow.ex.0": "Plast měřený svisle, obvykle správně. Začněte tady.",
+  "f.nonplanar.nonplanar_slope_flow.ex.1": "Polovina přídavku z délky svahu: když strmá místa vyjdou na zkušebním tisku podextrudovaná."
 };
