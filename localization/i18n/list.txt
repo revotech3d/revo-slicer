@@ -413,3 +413,4 @@ src/libslic3r/MeshRepair.cpp
 src/libslic3r/PublishSettings.cpp
 src/slic3r/GUI/Notebook.cpp
 src/slic3r/GUI/SurfaceDrag.cpp
+src/slic3r/GUI/RevoKit.cpp

@@ -33868,3 +33868,24 @@ msgstr ""
 msgctxt "Main tab"
 msgid "Manual"
 msgstr ""
+
+msgid "PRESET KIT"
+msgstr ""
+
+msgid "Optional settings"
+msgstr ""
+
+msgid "Show all settings"
+msgstr ""
+
+msgid "Show the PRESET KIT: only the settings that matter for this preset"
+msgstr ""
+
+msgid "Non-planar layers"
+msgstr ""
+
+msgid "Zone brush"
+msgstr ""
+
+msgid "PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. The preset set the rest for you. All settings are one click away."
+msgstr ""

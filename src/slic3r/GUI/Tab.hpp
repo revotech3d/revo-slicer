@@ -177,6 +177,7 @@ protected:
 	ScalableButton*		m_btn_save_preset;
 	ScalableButton*		m_btn_delete_preset;
 	ScalableButton*		m_btn_revo_focus { nullptr }; // [r]evo: expand the process settings to the whole sidebar
+	ScalableButton*		m_btn_revo_kit { nullptr };   // [r]evo: PRESET KIT view or all settings
 	//ScalableButton*		m_btn_edit_ph_printer {nullptr};
 	//ScalableButton*		m_btn_hide_incompatible_presets;
 	//wxBoxSizer*			m_hsizer;
@@ -463,6 +464,7 @@ public:
 	virtual void	reload_config();
     void            update_mode();
     void            update_revo_focus_button(bool expanded); // [r]evo: icon and tooltip follow the sidebar state
+    void            update_revo_kit_button();                // [r]evo: shown when the process preset has a kit
     void            update_visibility();
     virtual void    msw_rescale();
     virtual void	sys_color_changed();
@@ -594,10 +596,21 @@ public:
 	// Column of the extruder's variant in the per-variant process vectors, as the extruder switch
 	// selects it; -1 when the printer has no such extruder variant.
 	int			extruder_variant_index(int extruder_id, NozzleVolumeType nozzle_type);
+	// [r]evo PRESET KIT: shows the kit view when the selected preset has a kit and the view is on, the full
+	// pages otherwise. Called whenever the process or the printer preset is loaded.
+	void		update_kit();
+	bool		has_kit() const { return m_has_kit; }
+	bool		kit_shown() const { return !m_kit.empty(); }
 
 private:
+	void		build_kit_pages();
+
 	ogStaticText*	m_recommended_thin_wall_thickness_description_line = nullptr;
 	ogStaticText*	m_top_bottom_shell_thickness_explanation = nullptr;
+	// The full pages while the kit pages are shown, and the preset whose kit is shown ("" for the full pages).
+	std::vector<PageShp> m_pages_full;
+	std::string		m_kit;
+	bool			m_has_kit = false;
 };
 
 class TabPrintModel : public TabPrint

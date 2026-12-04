@@ -41311,3 +41311,31 @@ msgstr "Předvolby"
 msgctxt "Main tab"
 msgid "Manual"
 msgstr "Příručka"
+
+# AI Translated
+msgid "PRESET KIT"
+msgstr "PRESET KIT"
+
+# AI Translated
+msgid "Optional settings"
+msgstr "Volitelná nastavení"
+
+# AI Translated
+msgid "Show all settings"
+msgstr "Zobrazit všechna nastavení"
+
+# AI Translated
+msgid "Show the PRESET KIT: only the settings that matter for this preset"
+msgstr "Zobrazit PRESET KIT: jen nastavení důležitá pro tuto předvolbu"
+
+# AI Translated
+msgid "Non-planar layers"
+msgstr "Neplanární vrstvy"
+
+# AI Translated
+msgid "Zone brush"
+msgstr "Štětec zón"
+
+# AI Translated
+msgid "PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. The preset set the rest for you. All settings are one click away."
+msgstr "PRESET KIT: z více než 300 nastavení jsou zde jen ta, která mění výsledek pro tento tvar. Zbytek za vás nastavila předvolba. Všechna nastavení jsou o jedno kliknutí dál."

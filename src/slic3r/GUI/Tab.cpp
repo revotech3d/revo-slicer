@@ -1,6 +1,7 @@
 #include "RevoMonek.hpp"
 //#include "slic3r/Utils/Serial.hpp"
 #include "Tab.hpp"
+#include "RevoKit.hpp"
 #include "RevoBedTypes.hpp"
 #include "PresetHints.hpp"
 #include "libslic3r/IMEXHelpers.hpp"
@@ -109,6 +110,7 @@
 
 #include "Widgets/ComboBox.hpp"
 #include "Widgets/Label.hpp"
+#include <wx/statbmp.h>
 #include "Widgets/MultiNozzleSync.hpp"
 #include "Widgets/SwitchButton.hpp"
 #include "Widgets/TabCtrl.hpp"
@@ -488,6 +490,18 @@ void Tab::create_preset_tab()
         update_revo_focus_button(wxGetApp().app_config->get_bool("revo_settings_focus"));
         m_top_sizer->Add(m_btn_revo_focus, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(SidebarProps::IconSpacing()));
     }
+    if (m_type == Preset::TYPE_PRINT) { // [r]evo PRESET KIT: kit view or all settings, for a preset with a kit
+        add_scaled_button(m_top_panel, &m_btn_revo_kit, "revo_kit");
+        m_btn_revo_kit->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            Revo::set_kit_view_enabled(!Revo::kit_view_enabled());
+            auto* tab = static_cast<TabPrint*>(this);
+            tab->update_kit();
+            tab->update();
+            tab->reload_config();
+        });
+        m_btn_revo_kit->Hide();
+        m_top_sizer->Add(m_btn_revo_kit, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(SidebarProps::IconSpacing()));
+    }
     m_top_sizer->Add(m_btn_search       , 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(SidebarProps::WideSpacing()));
     m_top_sizer->Add(m_search_item      , 1, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(SidebarProps::ContentMargin()));
 
@@ -780,6 +794,18 @@ void Tab::update_revo_focus_button(bool expanded)
     m_btn_revo_focus->SetBitmap_(expanded ? "revo_settings_restore" : "revo_settings_expand");
     m_btn_revo_focus->SetToolTip(expanded ? _L("Show the printer and filament sections again") :
                                             _L("Expand the settings to the whole sidebar"));
+}
+
+void Tab::update_revo_kit_button()
+{
+    auto* tab = dynamic_cast<TabPrint*>(this);
+    if (!m_btn_revo_kit || !tab)
+        return;
+    m_btn_revo_kit->SetToolTip(tab->kit_shown() ? _L("Show all settings") : _L("Show the PRESET KIT: only the settings that matter for this preset"));
+    if (m_btn_revo_kit->IsShown() != tab->has_kit()) {
+        m_btn_revo_kit->Show(tab->has_kit());
+        m_top_panel->Layout();
+    }
 }
 
 void Tab::add_scaled_bitmap(wxWindow* parent,
@@ -3836,6 +3862,102 @@ void TabPrint::clear_pages()
 
     m_recommended_thin_wall_thickness_description_line = nullptr;
     m_top_bottom_shell_thickness_explanation = nullptr;
+}
+
+void TabPrint::update_kit()
+{
+    if (m_type != Preset::TYPE_PRINT)
+        return; // object, part and plate settings never show a kit
+    const Revo::Kit* kit = Revo::selected_kit(*m_preset_bundle);
+    m_has_kit            = kit != nullptr;
+    if (kit != nullptr)
+        Revo::apply_nozzle_values(*m_preset_bundle, *kit);
+    // The kit pages are built for one preset; another preset with a kit gets its own.
+    const std::string want = kit != nullptr && Revo::kit_view_enabled() ? kit->preset : std::string();
+    if (want != m_kit && !(m_pages.empty() && m_pages_full.empty())) {
+        clear_pages();
+        m_active_page = nullptr;
+        if (m_kit.empty())
+            m_pages.swap(m_pages_full); // the full pages wait aside
+        else
+            m_pages.clear();
+        m_kit = want;
+        if (m_kit.empty())
+            m_pages.swap(m_pages_full);
+        else
+            build_kit_pages();
+        rebuild_page_tree();
+    }
+    update_revo_kit_button();
+}
+
+void TabPrint::build_kit_pages()
+{
+    const Revo::Kit* kit = Revo::selected_kit(*m_preset_bundle);
+    if (kit == nullptr)
+        return;
+    // Every option sits on one page only, so toggling, search and the modified marks work as on the full pages.
+    // The kit shows its options in any settings mode: the preset chose them.
+    auto add = [](ConfigOptionsGroupShp& optgroup, const std::string& key) {
+        const ConfigOptionDef* def = print_config_def.get(key);
+        Option opt = optgroup->get_option(key, (def->type & coVectorType) ? 0 : -1);
+        opt.opt.mode = comSimple;
+        optgroup->append_single_option_line(opt);
+    };
+
+    auto page = add_options_page(L("PRESET KIT"), "custom-gcode_quality");
+    {
+        // What the kit is: a picture and a sentence, until the user closes it.
+        auto optgroup = page->new_optgroup(L("PRESET KIT"), "", 0);
+        if (!wxGetApp().app_config->get_bool("revo_kit_banner_closed")) {
+            Line line{"", ""};
+            line.full_width = 1;
+            line.widget = [this](wxWindow* parent) -> wxSizer* {
+                auto* box = new wxBoxSizer(wxVERTICAL);
+                auto* picture = new wxStaticBitmap(parent, wxID_ANY, create_scaled_bitmap("revo_preset_kit", parent, 72));
+                auto* row = new wxBoxSizer(wxHORIZONTAL);
+                // TRN Shown above the PRESET KIT view of the process settings.
+                auto* text = new Label(parent, _L("PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. "
+                                                  "The preset set the rest for you. All settings are one click away."), LB_AUTO_WRAP);
+                auto* close = new ScalableButton(parent, wxID_ANY, "cross");
+                close->SetToolTip(_L("Hide"));
+                close->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+                    wxGetApp().app_config->set("revo_kit_banner_closed", "1");
+                    // Rebuilt on the next idle: the button lives in the page being rebuilt.
+                    wxGetApp().CallAfter([this] {
+                        if (!wxGetApp().checked_tab(this) || m_kit.empty())
+                            return;
+                        clear_pages();
+                        m_active_page = nullptr;
+                        m_pages.clear();
+                        build_kit_pages();
+                        rebuild_page_tree();
+                        update();
+                        reload_config();
+                    });
+                });
+                row->Add(text, 1, wxALIGN_CENTER_VERTICAL);
+                row->Add(close, 0, wxALIGN_TOP | wxLEFT, parent->FromDIP(6));
+                box->Add(picture, 0, wxBOTTOM, parent->FromDIP(4));
+                box->Add(row, 0, wxEXPAND);
+                return box;
+            };
+            optgroup->append_line(line);
+        }
+        for (const Revo::KitGroup& group : kit->groups) {
+            if (group.keys.empty())
+                continue;
+            optgroup = page->new_optgroup(Revo::kit_group_label(group.id), "", 0);
+            for (const std::string& key : group.keys)
+                add(optgroup, key);
+        }
+    }
+    if (!kit->others.empty()) {
+        page = add_options_page(L("Others"), "custom-gcode_other");
+        auto optgroup = page->new_optgroup(L("Optional settings"), "", 0);
+        for (const std::string& key : kit->others)
+            add(optgroup, key);
+    }
 }
 
 //BBS: GUI refactor
@@ -7413,6 +7535,8 @@ void Tab::load_current_preset()
         else
             wxGetApp().obj_list()->update_objects_list_filament_column(1);
     }
+    if (m_type == Preset::TYPE_PRINT)
+        static_cast<TabPrint*>(this)->update_kit(); // [r]evo PRESET KIT: kit or full pages, nozzle-relative values
     if (m_type == Preset::TYPE_PRINT) {
         if (auto tab = wxGetApp().plate_tab) {
             tab->m_config->apply(*m_config);
@@ -7428,6 +7552,13 @@ void Tab::load_current_preset()
     // Reload preset pages with the new configuration values.
     update_extruder_variants(-1, false);
     reload_config();
+
+    // [r]evo PRESET KIT: the kit's values in % of the nozzle follow the printer's nozzle.
+    if (m_type == Preset::TYPE_PRINTER)
+        if (auto* print_tab = dynamic_cast<TabPrint*>(wxGetApp().get_tab(Preset::TYPE_PRINT)); print_tab && print_tab->completed()) {
+            print_tab->update_kit();
+            print_tab->reload_config();
+        }
 
     update_ui_items_related_on_parent_preset(m_presets->get_selected_preset_parent());
 

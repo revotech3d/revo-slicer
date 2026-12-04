@@ -40066,3 +40066,31 @@ msgstr "Préréglages"
 msgctxt "Main tab"
 msgid "Manual"
 msgstr "Manuel"
+
+# AI Translated
+msgid "PRESET KIT"
+msgstr "PRESET KIT"
+
+# AI Translated
+msgid "Optional settings"
+msgstr "Réglages optionnels"
+
+# AI Translated
+msgid "Show all settings"
+msgstr "Afficher tous les réglages"
+
+# AI Translated
+msgid "Show the PRESET KIT: only the settings that matter for this preset"
+msgstr "Afficher le PRESET KIT : uniquement les réglages importants pour ce préréglage"
+
+# AI Translated
+msgid "Non-planar layers"
+msgstr "Couches non planes"
+
+# AI Translated
+msgid "Zone brush"
+msgstr "Pinceau de zones"
+
+# AI Translated
+msgid "PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. The preset set the rest for you. All settings are one click away."
+msgstr "PRESET KIT : sur plus de 300 réglages, seuls ceux qui changent le résultat pour cette forme sont ici. Le préréglage a fixé le reste pour vous. Tous les réglages sont à un clic."

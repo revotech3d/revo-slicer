@@ -1,0 +1,44 @@
+{
+	"preset": "0.20mm Example Dome @Revon",
+	"kit": [
+		{
+			"group": "nonplanar",
+			"keys": [
+				"nonplanar_layers",
+				"nonplanar_gap_width",
+				"nonplanar_top_along_slope",
+				"enable_arc_fitting"
+			]
+		},
+		{
+			"group": "surface",
+			"keys": [
+				"top_surface_pattern",
+				"top_shell_layers",
+				"ironing_type"
+			]
+		},
+		{
+			"group": "quality",
+			"keys": [
+				"layer_height",
+				"initial_layer_print_height",
+				"outer_wall_line_width"
+			]
+		}
+	],
+	"others": [
+		"seam_position",
+		"adaptive_nozzle_temperature",
+		"enable_support",
+		"fan_min_speed",
+		"brim_type",
+		"brim_width",
+		"outer_wall_speed",
+		"inner_wall_speed",
+		"sparse_infill_speed"
+	],
+	"nozzle": {
+		"layer_height": 50
+	}
+}

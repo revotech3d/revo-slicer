@@ -1,0 +1,38 @@
+{
+	"preset": "0.20mm Example Overhang Shelf @Revon",
+	"kit": [
+		{
+			"group": "support",
+			"keys": [
+				"arc_overhangs",
+				"enable_support"
+			]
+		},
+		{
+			"group": "quality",
+			"keys": [
+				"layer_height",
+				"initial_layer_print_height",
+				"outer_wall_line_width"
+			]
+		},
+		{
+			"group": "speed",
+			"keys": [
+				"outer_wall_speed",
+				"inner_wall_speed",
+				"sparse_infill_speed"
+			]
+		}
+	],
+	"others": [
+		"seam_position",
+		"adaptive_nozzle_temperature",
+		"fan_min_speed",
+		"brim_type",
+		"brim_width"
+	],
+	"nozzle": {
+		"layer_height": 50
+	}
+}

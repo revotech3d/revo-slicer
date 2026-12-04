@@ -40127,3 +40127,31 @@ msgstr "Perfiles"
 msgctxt "Main tab"
 msgid "Manual"
 msgstr "Manual"
+
+# AI Translated
+msgid "PRESET KIT"
+msgstr "PRESET KIT"
+
+# AI Translated
+msgid "Optional settings"
+msgstr "Ajustes opcionales"
+
+# AI Translated
+msgid "Show all settings"
+msgstr "Mostrar todos los ajustes"
+
+# AI Translated
+msgid "Show the PRESET KIT: only the settings that matter for this preset"
+msgstr "Mostrar el PRESET KIT: solo los ajustes importantes para este perfil"
+
+# AI Translated
+msgid "Non-planar layers"
+msgstr "Capas no planas"
+
+# AI Translated
+msgid "Zone brush"
+msgstr "Pincel de zonas"
+
+# AI Translated
+msgid "PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. The preset set the rest for you. All settings are one click away."
+msgstr "PRESET KIT: de más de 300 ajustes, aquí están solo los que cambian el resultado para esta forma. El perfil ha fijado el resto por ti. Todos los ajustes están a un clic."

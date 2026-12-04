@@ -40876,3 +40876,31 @@ msgstr "Preset"
 msgctxt "Main tab"
 msgid "Manual"
 msgstr "Manuale"
+
+# AI Translated
+msgid "PRESET KIT"
+msgstr "PRESET KIT"
+
+# AI Translated
+msgid "Optional settings"
+msgstr "Impostazioni opzionali"
+
+# AI Translated
+msgid "Show all settings"
+msgstr "Mostra tutte le impostazioni"
+
+# AI Translated
+msgid "Show the PRESET KIT: only the settings that matter for this preset"
+msgstr "Mostra il PRESET KIT: solo le impostazioni importanti per questo preset"
+
+# AI Translated
+msgid "Non-planar layers"
+msgstr "Strati non planari"
+
+# AI Translated
+msgid "Zone brush"
+msgstr "Pennello zone"
+
+# AI Translated
+msgid "PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. The preset set the rest for you. All settings are one click away."
+msgstr "PRESET KIT: delle oltre 300 impostazioni, qui ci sono solo quelle che cambiano il risultato per questa forma. Il preset ha impostato il resto per te. Tutte le impostazioni sono a un clic."
