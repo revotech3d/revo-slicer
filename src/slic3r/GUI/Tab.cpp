@@ -3133,6 +3133,7 @@ void TabPrint::build()
         optgroup->append_single_option_line("nonplanar_layers");
         optgroup->append_single_option_line("nonplanar_gap_width");
         optgroup->append_single_option_line("nonplanar_top_along_slope");
+        optgroup->append_single_option_line("nonplanar_slope_flow");
         optgroup->append_single_option_line("nonplanar_conical_angle");
         optgroup->append_single_option_line("nonplanar_conical_center");
         optgroup->append_single_option_line("nonplanar_conical_ring");

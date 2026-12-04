@@ -1467,6 +1467,7 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionBool, nonplanar_layers))
     ((ConfigOptionFloat, nonplanar_gap_width))
     ((ConfigOptionBool, nonplanar_top_along_slope))
+    ((ConfigOptionPercent, nonplanar_slope_flow))
     ((ConfigOptionFloat, nonplanar_conical_angle))
     ((ConfigOptionPoint, nonplanar_conical_center))
     ((ConfigOptionFloat, nonplanar_conical_ring))

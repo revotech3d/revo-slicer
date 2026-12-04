@@ -117,6 +117,8 @@ public:
 
     // G-code XY minus the slicing frame XY of the printed object.
     void        set_origin(const Vec2d &origin) { m_origin = origin; }
+    // Share (0..1) of the extra path length along a slope added to the extrusion (nonplanar_slope_flow).
+    void        set_slope_flow(double share) { m_slope_flow = share; }
     std::string process_layer(const std::string &gcode, double print_z);
 
 private:
@@ -124,6 +126,7 @@ private:
     bool   m_relative_e;
     bool   m_high_precision;
     double m_max_segment;
+    double m_slope_flow { 0. };
     Vec2d  m_origin { Vec2d::Zero() };
     // Position as written by the slicer (flat frame).
     Vec2d  m_pos { Vec2d::Zero() };

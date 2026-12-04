@@ -5337,6 +5337,20 @@ void PrintConfigDef::init_fff_params()
     def->mode     = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("nonplanar_slope_flow", coPercent);
+    def->label    = L("Slope flow");
+    def->category = L("Quality");
+    // xgettext:no-c-format, no-boost-format
+    def->tooltip  = L("Extrude more where a curved layer climbs or falls, in proportion to how much longer the path is along the "
+                      "slope than seen from above: 100% adds all of it, 0% none. A curved layer is measured vertically, so "
+                      "the default 0% already gives the right amount of plastic; raise it only if steep curved areas come out "
+                      "underextruded on a test print. Experimental.");
+    def->sidetext = "%";
+    def->min      = 0;
+    def->max      = 100;
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionPercent(0));
+
     def = this->add("nonplanar_conical_angle", coFloat);
     def->label    = L("Conical layers");
     def->category = L("Quality");

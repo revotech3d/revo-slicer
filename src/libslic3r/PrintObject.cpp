@@ -1783,6 +1783,7 @@ bool PrintObject::invalidate_state_by_config_options(
             || opt_key == "solid_infill_direction"
             || opt_key == "top_layer_direction"
             || opt_key == "nonplanar_top_along_slope"
+            || opt_key == "nonplanar_slope_flow"
             || opt_key == "wave_infill"
             || opt_key == "wave_solid_infill"
             || opt_key == "wave_top_surface"

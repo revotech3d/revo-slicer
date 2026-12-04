@@ -3577,6 +3577,7 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
         if (object->nonplanar_field()) {
             m_nonplanar = std::make_unique<NonPlanarGCode>(object->nonplanar_field(), m_config.use_relative_e_distances.value,
                                                       m_writer.high_precision());
+            m_nonplanar->set_slope_flow(0.01 * object->config().nonplanar_slope_flow.value);
             break;
         }
 

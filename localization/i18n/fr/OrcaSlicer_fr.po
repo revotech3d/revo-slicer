@@ -40110,3 +40110,13 @@ msgstr "Comme le remplissage ondulé, pour le remplissage plein à l'intérieur 
 # AI Translated
 msgid "The top surface rises in a gentle wave of up to half a layer, as a texture you can see and feel. Experimental: use the same height for all layers."
 msgstr "La surface supérieure monte en une vague douce jusqu'à une demi-couche, comme une texture visible et palpable. Expérimental : utilisez la même hauteur pour toutes les couches."
+
+# AI Translated
+#, no-c-format
+msgid "Slope flow"
+msgstr "Débit en pente"
+
+# AI Translated
+#, no-c-format
+msgid "Extrude more where a curved layer climbs or falls, in proportion to how much longer the path is along the slope than seen from above: 100% adds all of it, 0% none. A curved layer is measured vertically, so the default 0% already gives the right amount of plastic; raise it only if steep curved areas come out underextruded on a test print. Experimental."
+msgstr "Extruder davantage là où une couche courbe monte ou descend, proportionnellement à l'allongement du trajet le long de la pente par rapport à la vue de dessus : 100 % ajoute tout, 0 % rien. Une couche courbe est mesurée verticalement, donc la valeur par défaut de 0 % donne déjà la bonne quantité de plastique ; augmentez-la seulement si les zones courbes raides sont sous-extrudées sur une impression de test. Expérimental."

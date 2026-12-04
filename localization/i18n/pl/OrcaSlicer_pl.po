@@ -41516,3 +41516,13 @@ msgstr "Jak wypełnienie falowane, ale dla pełnego wypełnienia wewnątrz czę�
 # AI Translated
 msgid "The top surface rises in a gentle wave of up to half a layer, as a texture you can see and feel. Experimental: use the same height for all layers."
 msgstr "Górna powierzchnia unosi się łagodną falą do połowy warstwy, jako faktura, którą widać i czuć pod palcem. Eksperymentalne: używaj jednej wysokości wszystkich warstw."
+
+# AI Translated
+#, no-c-format
+msgid "Slope flow"
+msgstr "Przepływ na spadku"
+
+# AI Translated
+#, no-c-format
+msgid "Extrude more where a curved layer climbs or falls, in proportion to how much longer the path is along the slope than seen from above: 100% adds all of it, 0% none. A curved layer is measured vertically, so the default 0% already gives the right amount of plastic; raise it only if steep curved areas come out underextruded on a test print. Experimental."
+msgstr "Więcej materiału tam, gdzie zakrzywiona warstwa wznosi się albo opada, proporcjonalnie do tego, o ile ścieżka po spadku jest dłuższa niż widziana z góry: 100% dodaje całość, 0% nic. Zakrzywiona warstwa jest mierzona w pionie, więc domyślne 0% daje już właściwą ilość plastiku; zwiększ tylko wtedy, gdy na wydruku testowym strome zakrzywione miejsca wychodzą niedolane. Eksperymentalne."

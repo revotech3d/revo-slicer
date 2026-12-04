@@ -41355,3 +41355,13 @@ msgstr "Jako vlnitá výplň, ale pro plnou výplň uvnitř dílu: každá druh�
 # AI Translated
 msgid "The top surface rises in a gentle wave of up to half a layer, as a texture you can see and feel. Experimental: use the same height for all layers."
 msgstr "Horní povrch se zvedá v mírné vlně až o polovinu vrstvy jako textura, kterou je vidět i cítit. Experimentální: použijte stejnou výšku všech vrstev."
+
+# AI Translated
+#, no-c-format
+msgid "Slope flow"
+msgstr "Průtok ve svahu"
+
+# AI Translated
+#, no-c-format
+msgid "Extrude more where a curved layer climbs or falls, in proportion to how much longer the path is along the slope than seen from above: 100% adds all of it, 0% none. A curved layer is measured vertically, so the default 0% already gives the right amount of plastic; raise it only if steep curved areas come out underextruded on a test print. Experimental."
+msgstr "Vytlačovat více tam, kde zakřivená vrstva stoupá nebo klesá, úměrně tomu, o kolik je dráha po svahu delší než při pohledu shora: 100 % přidá vše, 0 % nic. Zakřivená vrstva se měří svisle, takže výchozích 0 % už dává správné množství plastu; zvyšte jen tehdy, když strmá zakřivená místa vyjdou na zkušebním tisku podextrudovaná. Experimentální."

@@ -40665,3 +40665,13 @@ msgstr "Wie die Wellenfüllung, für die Vollfüllung im Inneren des Teils: Jede
 # AI Translated
 msgid "The top surface rises in a gentle wave of up to half a layer, as a texture you can see and feel. Experimental: use the same height for all layers."
 msgstr "Die Oberseite hebt sich in einer sanften Welle bis zu einer halben Schicht, als Textur, die man sieht und fühlt. Experimentell: alle Schichten gleich hoch verwenden."
+
+# AI Translated
+#, no-c-format
+msgid "Slope flow"
+msgstr "Fluss am Hang"
+
+# AI Translated
+#, no-c-format
+msgid "Extrude more where a curved layer climbs or falls, in proportion to how much longer the path is along the slope than seen from above: 100% adds all of it, 0% none. A curved layer is measured vertically, so the default 0% already gives the right amount of plastic; raise it only if steep curved areas come out underextruded on a test print. Experimental."
+msgstr "Mehr extrudieren, wo eine gekrümmte Schicht steigt oder fällt, im Verhältnis dazu, wie viel länger der Weg am Hang ist als von oben gesehen: 100 % fügt alles hinzu, 0 % nichts. Eine gekrümmte Schicht wird senkrecht gemessen, daher ergibt der Standardwert 0 % bereits die richtige Kunststoffmenge; nur erhöhen, wenn steile gekrümmte Bereiche beim Testdruck unterextrudiert sind. Experimentell."

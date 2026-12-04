@@ -592,8 +592,19 @@ std::string NonPlanarGCode::process_layer(const std::string &gcode, double print
             w.emit_xy(p);
             w.emit_z(curved_z(p, zc));
             if (l.has_axis('E')) {
-                const double e = de / pieces;
-                emit_e(w, e > 0. ? e * field.flow_scale(from + (to - from) * (0.5 * (t0 + t1)) - m_origin, m_layer_z) : e);
+                double e = de / pieces;
+                if (e > 0.) {
+                    e *= field.flow_scale(from + (to - from) * (0.5 * (t0 + t1)) - m_origin, m_layer_z);
+                    if (m_slope_flow > 0.) {
+                        // the piece climbs or falls dz over its run seen from above
+                        const Vec2d  q   = from + (to - from) * t0;
+                        const double run = (p - q).norm();
+                        const double dz  = curved_z(p, zc) - curved_z(q, z_from + (z_to - z_from) * t0);
+                        if (run > EPSILON)
+                            e *= 1. + m_slope_flow * (std::hypot(run, dz) / run - 1.);
+                    }
+                }
+                emit_e(w, e);
             }
             if (i == 1 && l.has_axis('F'))
                 w.emit_f(l.val[int('F')]);

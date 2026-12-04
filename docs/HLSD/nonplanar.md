@@ -41,6 +41,7 @@ The ramp `R` lets the cones grow out of the flat base without dipping below it. 
 
 - `NonPlanarField::slope_direction()` is the dominant downhill direction of `g` (gradients averaged as doubled angles, weighted by their squared length; undefined when less than a third of the slope agrees, as on a dome). With `nonplanar_top_along_slope`, `Fill` lays the top surfaces and the ironing along it, because lines across a slope show as stripes.
 - `PrintObject::is_support_necessary()` skips its check under the column map: it measures the flattened layers, where a column stretched more than its neighbour shows a false cantilever at its edge. The conical mode keeps the check.
+- `nonplanar_slope_flow` scales the extrusion of each curved piece by `1 + share * (length along the slope / length seen from above - 1)`. A curved layer is thick `k` times the flat one measured vertically, which already gives a bead of the right volume, so the default share is 0 and the option is for steep tops that test underextruded.
 - Ironing needs no special case: the ironing pass of the top layer is curved by `NonPlanarGCode` like every other move of that layer, so it irons the curved surface.
 
 ## Constraints
