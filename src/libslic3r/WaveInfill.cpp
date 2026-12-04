@@ -22,6 +22,7 @@ namespace {
 struct Wave
 {
     bool              raise;
+    ExtrusionRole     role;
     const ExPolygons &area;
     BoundingBoxes     bboxes;
     double            h, amplitude, wavelength, max_segment;
@@ -76,12 +77,12 @@ struct Wave
         for (ExtrusionEntity *&entity : collection.entities) {
             if (auto *child = dynamic_cast<ExtrusionEntityCollection *>(entity)) {
                 this->apply(*child);
-            } else if (auto *path = dynamic_cast<ExtrusionPath *>(entity); path && path->role() == erInternalInfill && !path->z_contoured) {
+            } else if (auto *path = dynamic_cast<ExtrusionPath *>(entity); path && path->role() == role && !path->z_contoured) {
                 auto *multi = new ExtrusionMultiPath(this->split(*path));
                 delete entity;
                 entity = multi;
             } else if (auto *multi = dynamic_cast<ExtrusionMultiPath *>(entity); multi && !multi->paths.empty() &&
-                       multi->paths.front().role() == erInternalInfill) {
+                       multi->paths.front().role() == role) {
                 ExtrusionMultiPath out;
                 out.inset_idx = multi->inset_idx;
                 for (const ExtrusionPath &p : multi->paths)
@@ -98,11 +99,11 @@ struct Wave
 } // namespace
 
 void apply_wave_infill(ExtrusionEntityCollection &fills, bool raise, const ExPolygons &area, double layer_height,
-                       double amplitude, double wavelength, double max_segment)
+                       double amplitude, double wavelength, double max_segment, ExtrusionRole role)
 {
     if (area.empty() || layer_height <= 0. || amplitude <= 0. || wavelength <= 0.)
         return;
-    Wave wave{raise, area, {}, layer_height, amplitude, wavelength, max_segment};
+    Wave wave{raise, role, area, {}, layer_height, amplitude, wavelength, max_segment};
     for (const ExPolygon &ex : area)
         wave.bboxes.emplace_back(get_extents(ex));
     wave.apply(fills);

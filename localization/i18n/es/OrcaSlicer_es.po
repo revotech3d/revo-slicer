@@ -40155,3 +40155,19 @@ msgstr "Pincel de zonas"
 # AI Translated
 msgid "PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. The preset set the rest for you. All settings are one click away."
 msgstr "PRESET KIT: de más de 300 ajustes, aquí están solo los que cambian el resultado para esta forma. El perfil ha fijado el resto por ti. Todos los ajustes están a un clic."
+
+# AI Translated
+msgid "Wave solid infill"
+msgstr "Relleno sólido ondulado"
+
+# AI Translated
+msgid "Wave top surface"
+msgstr "Superficie superior ondulada"
+
+# AI Translated
+msgid "Like wave infill, for the solid infill inside the part: every second solid layer rises and falls in a gentle wave and the layer above fills the troughs, so solid layers interlock too. Not on the top and bottom surfaces. Experimental: use the same height for all layers."
+msgstr "Como el relleno ondulado, para el relleno sólido dentro de la pieza: una de cada dos capas sólidas sube y baja en una onda suave y la capa de encima llena los valles, así las capas sólidas también se entrelazan. No en las superficies superior e inferior. Experimental: use la misma altura en todas las capas."
+
+# AI Translated
+msgid "The top surface rises in a gentle wave of up to half a layer, as a texture you can see and feel. Experimental: use the same height for all layers."
+msgstr "La superficie superior se eleva en una onda suave de hasta media capa, como una textura que se ve y se siente. Experimental: use la misma altura en todas las capas."

@@ -41500,3 +41500,19 @@ msgstr "Pędzel stref"
 # AI Translated
 msgid "PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. The preset set the rest for you. All settings are one click away."
 msgstr "PRESET KIT: z ponad 300 ustawień zostały tylko te, które zmieniają wynik dla tego kształtu. Resztę preset ustawił za Ciebie. Wszystkie ustawienia są o jedno kliknięcie dalej."
+
+# AI Translated
+msgid "Wave solid infill"
+msgstr "Wypełnienie pełne falowane"
+
+# AI Translated
+msgid "Wave top surface"
+msgstr "Falowana górna powierzchnia"
+
+# AI Translated
+msgid "Like wave infill, for the solid infill inside the part: every second solid layer rises and falls in a gentle wave and the layer above fills the troughs, so solid layers interlock too. Not on the top and bottom surfaces. Experimental: use the same height for all layers."
+msgstr "Jak wypełnienie falowane, ale dla pełnego wypełnienia wewnątrz części: co druga pełna warstwa wznosi się i opada łagodną falą, a warstwa wyżej wypełnia doliny, więc pełne warstwy też się zazębiają. Nie na górnej i dolnej powierzchni. Eksperymentalne: używaj jednej wysokości wszystkich warstw."
+
+# AI Translated
+msgid "The top surface rises in a gentle wave of up to half a layer, as a texture you can see and feel. Experimental: use the same height for all layers."
+msgstr "Górna powierzchnia unosi się łagodną falą do połowy warstwy, jako faktura, którą widać i czuć pod palcem. Eksperymentalne: używaj jednej wysokości wszystkich warstw."

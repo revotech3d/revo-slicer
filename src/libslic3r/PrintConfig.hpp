@@ -1606,6 +1606,8 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionFloat, zone_paint_gradient))
     ((ConfigOptionBool, staggered_perimeters))
     ((ConfigOptionBool, wave_infill))
+    ((ConfigOptionBool, wave_solid_infill))
+    ((ConfigOptionBool, wave_top_surface))
     ((ConfigOptionBool, alternate_extra_wall))
     ((ConfigOptionFloat, minimum_sparse_infill_area))
     ((ConfigOptionInt, internal_solid_filament_id))

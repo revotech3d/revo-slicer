@@ -40094,3 +40094,19 @@ msgstr "Pinceau de zones"
 # AI Translated
 msgid "PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. The preset set the rest for you. All settings are one click away."
 msgstr "PRESET KIT : sur plus de 300 réglages, seuls ceux qui changent le résultat pour cette forme sont ici. Le préréglage a fixé le reste pour vous. Tous les réglages sont à un clic."
+
+# AI Translated
+msgid "Wave solid infill"
+msgstr "Remplissage plein ondulé"
+
+# AI Translated
+msgid "Wave top surface"
+msgstr "Surface supérieure ondulée"
+
+# AI Translated
+msgid "Like wave infill, for the solid infill inside the part: every second solid layer rises and falls in a gentle wave and the layer above fills the troughs, so solid layers interlock too. Not on the top and bottom surfaces. Experimental: use the same height for all layers."
+msgstr "Comme le remplissage ondulé, pour le remplissage plein à l'intérieur de la pièce : une couche pleine sur deux monte et descend en une vague douce et la couche au-dessus remplit les creux, les couches pleines s'imbriquent donc aussi. Pas sur les surfaces supérieure et inférieure. Expérimental : utilisez la même hauteur pour toutes les couches."
+
+# AI Translated
+msgid "The top surface rises in a gentle wave of up to half a layer, as a texture you can see and feel. Experimental: use the same height for all layers."
+msgstr "La surface supérieure monte en une vague douce jusqu'à une demi-couche, comme une texture visible et palpable. Expérimental : utilisez la même hauteur pour toutes les couches."

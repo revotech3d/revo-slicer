@@ -885,37 +885,53 @@ void PrintObject::infill()
     }
 }
 
-// Wave infill, see WaveInfill.hpp: odd layers raise their sparse infill in a wave where the layer above has
-// sparse infill too, and that layer fills the troughs.
+// Wave infill, see WaveInfill.hpp: odd layers raise their infill in a wave where the layer above has the same kind
+// of infill, and that layer fills the troughs. Sparse infill (wave_infill) and solid infill inside the part
+// (wave_solid_infill) pair up like that; the top surface (wave_top_surface) is only raised, as a texture.
 void PrintObject::apply_wave_infill()
 {
-    auto enabled = [](const LayerRegion *layerm) { return layerm->region().config().wave_infill.value; };
-    std::vector<ExPolygons> sparse(m_layers.size());
-    bool                    any = false;
-    for (size_t k = 0; k < m_layers.size(); ++k) {
-        for (const LayerRegion *layerm : m_layers[k]->regions())
-            if (enabled(layerm))
-                for (const Surface &surface : layerm->fill_surfaces.surfaces)
-                    if (surface.surface_type == stInternal)
-                        sparse[k].push_back(surface.expolygon);
-        sparse[k] = union_ex(sparse[k]);
-        any |= !sparse[k].empty();
-    }
-    if (!any)
-        return;
     constexpr double wavelength = 6.;
-    for (size_t k = 1; k + 1 < m_layers.size(); k += 2) {
-        const ExPolygons area = intersection_ex(sparse[k], sparse[k + 1]);
-        if (area.empty())
-            continue;
-        const double amplitude = 0.5 * std::min(m_layers[k]->height, m_layers[k + 1]->height);
-        for (LayerRegion *layerm : m_layers[k]->regions())
-            if (enabled(layerm))
-                Slic3r::apply_wave_infill(layerm->fills, true, area, m_layers[k]->height, amplitude, wavelength);
-        for (LayerRegion *layerm : m_layers[k + 1]->regions())
-            if (enabled(layerm))
-                Slic3r::apply_wave_infill(layerm->fills, false, area, m_layers[k + 1]->height, amplitude, wavelength);
-    }
+    auto pairs = [this](auto enabled, SurfaceType type, ExtrusionRole role) {
+        std::vector<ExPolygons> area(m_layers.size());
+        bool                    any = false;
+        for (size_t k = 0; k < m_layers.size(); ++k) {
+            for (const LayerRegion *layerm : m_layers[k]->regions())
+                if (enabled(layerm))
+                    for (const Surface &surface : layerm->fill_surfaces.surfaces)
+                        if (surface.surface_type == type)
+                            area[k].push_back(surface.expolygon);
+            area[k] = union_ex(area[k]);
+            any |= !area[k].empty();
+        }
+        if (!any)
+            return;
+        for (size_t k = 1; k + 1 < m_layers.size(); k += 2) {
+            const ExPolygons both = intersection_ex(area[k], area[k + 1]);
+            if (both.empty())
+                continue;
+            const double amplitude = 0.5 * std::min(m_layers[k]->height, m_layers[k + 1]->height);
+            for (LayerRegion *layerm : m_layers[k]->regions())
+                if (enabled(layerm))
+                    Slic3r::apply_wave_infill(layerm->fills, true, both, m_layers[k]->height, amplitude, wavelength, 1., role);
+            for (LayerRegion *layerm : m_layers[k + 1]->regions())
+                if (enabled(layerm))
+                    Slic3r::apply_wave_infill(layerm->fills, false, both, m_layers[k + 1]->height, amplitude, wavelength, 1., role);
+        }
+    };
+    pairs([](const LayerRegion *l) { return l->region().config().wave_infill.value; }, stInternal, erInternalInfill);
+    pairs([](const LayerRegion *l) { return l->region().config().wave_solid_infill.value; }, stInternalSolid, erSolidInfill);
+    // Top surface: raised by up to half a layer and extruded (h + dz) / h, so the wave stays on the surface
+    for (Layer *layer : m_layers)
+        for (LayerRegion *layerm : layer->regions())
+            if (layerm->region().config().wave_top_surface.value) {
+                ExPolygons top;
+                for (const Surface &surface : layerm->fill_surfaces.surfaces)
+                    if (surface.surface_type == stTop)
+                        top.push_back(surface.expolygon);
+                if (!top.empty())
+                    Slic3r::apply_wave_infill(layerm->fills, true, union_ex(top), layer->height, 0.5 * layer->height,
+                                              wavelength, 1., erTopSolidInfill);
+            }
 }
 
 void PrintObject::ironing()
@@ -1768,6 +1784,8 @@ bool PrintObject::invalidate_state_by_config_options(
             || opt_key == "top_layer_direction"
             || opt_key == "nonplanar_top_along_slope"
             || opt_key == "wave_infill"
+            || opt_key == "wave_solid_infill"
+            || opt_key == "wave_top_surface"
             || opt_key == "bottom_layer_direction"
             || opt_key == "align_infill_direction_to_model" 
             || opt_key == "stress_aligned_infill"

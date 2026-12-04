@@ -41339,3 +41339,19 @@ msgstr "Štětec zón"
 # AI Translated
 msgid "PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. The preset set the rest for you. All settings are one click away."
 msgstr "PRESET KIT: z více než 300 nastavení jsou zde jen ta, která mění výsledek pro tento tvar. Zbytek za vás nastavila předvolba. Všechna nastavení jsou o jedno kliknutí dál."
+
+# AI Translated
+msgid "Wave solid infill"
+msgstr "Vlnitá plná výplň"
+
+# AI Translated
+msgid "Wave top surface"
+msgstr "Vlnitý horní povrch"
+
+# AI Translated
+msgid "Like wave infill, for the solid infill inside the part: every second solid layer rises and falls in a gentle wave and the layer above fills the troughs, so solid layers interlock too. Not on the top and bottom surfaces. Experimental: use the same height for all layers."
+msgstr "Jako vlnitá výplň, ale pro plnou výplň uvnitř dílu: každá druhá plná vrstva stoupá a klesá v mírné vlně a vrstva nad ní vyplní údolí, takže se do sebe zapadají i plné vrstvy. Ne na horním a spodním povrchu. Experimentální: použijte stejnou výšku všech vrstev."
+
+# AI Translated
+msgid "The top surface rises in a gentle wave of up to half a layer, as a texture you can see and feel. Experimental: use the same height for all layers."
+msgstr "Horní povrch se zvedá v mírné vlně až o polovinu vrstvy jako textura, kterou je vidět i cítit. Experimentální: použijte stejnou výšku všech vrstev."

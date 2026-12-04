@@ -40904,3 +40904,19 @@ msgstr "Pennello zone"
 # AI Translated
 msgid "PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. The preset set the rest for you. All settings are one click away."
 msgstr "PRESET KIT: delle oltre 300 impostazioni, qui ci sono solo quelle che cambiano il risultato per questa forma. Il preset ha impostato il resto per te. Tutte le impostazioni sono a un clic."
+
+# AI Translated
+msgid "Wave solid infill"
+msgstr "Riempimento solido ondulato"
+
+# AI Translated
+msgid "Wave top surface"
+msgstr "Superficie superiore ondulata"
+
+# AI Translated
+msgid "Like wave infill, for the solid infill inside the part: every second solid layer rises and falls in a gentle wave and the layer above fills the troughs, so solid layers interlock too. Not on the top and bottom surfaces. Experimental: use the same height for all layers."
+msgstr "Come il riempimento ondulato, per il riempimento solido all'interno del pezzo: uno strato solido su due sale e scende in un'onda leggera e lo strato sopra riempie gli avvallamenti, così anche gli strati solidi si incastrano. Non sulle superfici superiore e inferiore. Sperimentale: usare la stessa altezza per tutti gli strati."
+
+# AI Translated
+msgid "The top surface rises in a gentle wave of up to half a layer, as a texture you can see and feel. Experimental: use the same height for all layers."
+msgstr "La superficie superiore si alza in un'onda leggera fino a mezzo strato, come una texture che si vede e si sente. Sperimentale: usare la stessa altezza per tutti gli strati."

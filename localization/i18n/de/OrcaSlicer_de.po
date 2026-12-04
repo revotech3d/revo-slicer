@@ -40649,3 +40649,19 @@ msgstr "Zonenpinsel"
 # AI Translated
 msgid "PRESET KIT: of the over 300 settings, only those that change the result for this shape are here. The preset set the rest for you. All settings are one click away."
 msgstr "PRESET KIT: Von über 300 Einstellungen sind nur die hier, die das Ergebnis für diese Form ändern. Den Rest hat das Preset für Sie eingestellt. Alle Einstellungen sind einen Klick entfernt."
+
+# AI Translated
+msgid "Wave solid infill"
+msgstr "Wellen-Volfüllung"
+
+# AI Translated
+msgid "Wave top surface"
+msgstr "Wellige Oberseite"
+
+# AI Translated
+msgid "Like wave infill, for the solid infill inside the part: every second solid layer rises and falls in a gentle wave and the layer above fills the troughs, so solid layers interlock too. Not on the top and bottom surfaces. Experimental: use the same height for all layers."
+msgstr "Wie die Wellenfüllung, für die Vollfüllung im Inneren des Teils: Jede zweite Vollschicht hebt und senkt sich in einer sanften Welle, und die Schicht darüber füllt die Täler, sodass auch Vollschichten ineinandergreifen. Nicht an Ober- und Unterseite. Experimentell: alle Schichten gleich hoch verwenden."
+
+# AI Translated
+msgid "The top surface rises in a gentle wave of up to half a layer, as a texture you can see and feel. Experimental: use the same height for all layers."
+msgstr "Die Oberseite hebt sich in einer sanften Welle bis zu einer halben Schicht, als Textur, die man sieht und fühlt. Experimentell: alle Schichten gleich hoch verwenden."

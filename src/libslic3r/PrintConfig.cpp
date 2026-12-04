@@ -6114,6 +6114,23 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("wave_solid_infill", coBool);
+    def->label = L("Wave solid infill");
+    def->category = L("Strength");
+    def->tooltip = L("Like wave infill, for the solid infill inside the part: every second solid layer rises and falls in a "
+                     "gentle wave and the layer above fills the troughs, so solid layers interlock too. Not on the top and "
+                     "bottom surfaces. Experimental: use the same height for all layers.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("wave_top_surface", coBool);
+    def->label = L("Wave top surface");
+    def->category = L("Strength");
+    def->tooltip = L("The top surface rises in a gentle wave of up to half a layer, as a texture you can see and feel. "
+                     "Experimental: use the same height for all layers.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("staggered_perimeters", coBool);
     def->label = L("Staggered walls");
     def->category = L("Strength");
