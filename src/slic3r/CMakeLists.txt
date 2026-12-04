@@ -250,6 +250,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/RevoLicencja.hpp
     GUI/RevoKreator.cpp
     GUI/RevoKreator.hpp
+    GUI/RevoBook.cpp
+    GUI/RevoBook.hpp
     GUI/RevoMission.cpp
     GUI/RevoMission.hpp
     GUI/RevoBedTypes.hpp

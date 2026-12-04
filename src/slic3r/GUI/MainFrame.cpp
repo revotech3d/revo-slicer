@@ -1,4 +1,5 @@
 #include "RevoKreator.hpp"
+#include "RevoBook.hpp"
 #include "RevoMission.hpp"
 #include "RevoLicencja.hpp"
 #include "MainFrame.hpp"
@@ -1645,6 +1646,14 @@ void MainFrame::init_tabpanel() {
     m_calibration_page = new LazyPage<CalibrationPanel>(m_tabpanel, TAB_ID_CALIBRATION, 30);
     m_lazy_pages.push_back(m_calibration_page);
     m_tabpanel->AddPage(TAB_ID_CALIBRATION, m_calibration_page, _L("Calibration"), "tab_calibration_active");
+
+    // [r]evo Book: built the first time its tab is shown, so the web pages cost nothing at startup.
+    m_tabpanel->AddPage(TAB_ID_PRESETS, new LazyPage<wxPanel>(m_tabpanel, TAB_ID_PRESETS, 10,
+                        [](wxWindow* parent) { return Slic3r::GUI::Revo::create_book_page(parent, "presets"); }),
+                        _L("Presets"), "tab_presets_active");
+    m_tabpanel->AddPage(TAB_ID_MANUAL, new LazyPage<wxPanel>(m_tabpanel, TAB_ID_MANUAL, 10,
+                        [](wxWindow* parent) { return Slic3r::GUI::Revo::create_book_page(parent, "manual"); }),
+                        _L("Manual"), "tab_manual_active");
 
     // Plugin pages are appended after the built-in tabs; their ids are namespaced
     // (plugin.<plugin_key>.<name>) so they can't collide with the built-in TAB_ID_* constants.

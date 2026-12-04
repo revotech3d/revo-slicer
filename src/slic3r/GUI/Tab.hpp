@@ -508,6 +508,8 @@ public:
     void            show_timelapse_warning_dialog();
 
 	const std::map<wxString, std::string>& get_category_icon_map() { return m_category_icon; }
+    // The settings pages in the order the tab shows them ([r]evo Book lists every setting from them).
+    const std::vector<PageShp>& pages() const { return m_pages; }
 	//BBS: GUI refactor
 	bool update_current_page_in_background(int& item);
 	void unselect_tree_item();

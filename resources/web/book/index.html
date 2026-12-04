@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[r]evo Book</title>
+<!-- [r]evo Book in [r]evo Slicer: the PRESETS and MANUAL tabs. The page shows three sections: the catalog of example
+     presets, the chapters on the slicer's own features, and the manual of every setting. The texts are in
+     lang/<code>.js; the settings (names, tooltips, units, modes, the order of the tabs) come from the slicer through
+     window.wx.postMessage({cmd:"manual"}) as Book.onManual. Outside the slicer (revo3d.pl) the page reads the same
+     settings from book-settings-<code>.json instead, so both show the same manual. -->
+<style>
+:root{--bg:#000;--panel:#0b0f15;--panel2:#070a0f;--line:#1c232c;--line2:#141a21;--text:#f2f3f5;--muted:#9aa4b2;--dim:#6e7680;
+--blue:#5aa0ff;--amber:#ffb547;--ok:#5ee08f;--err:#ff5a5a;--mono:"SF Mono",Menlo,Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,"Segoe UI",Inter,sans-serif}
+body{background:
+  radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 72% 9%,#fff6,transparent),
+  radial-gradient(1px 1px at 38% 41%,#fff5,transparent),radial-gradient(1px 1px at 88% 33%,#fff7,transparent),
+  radial-gradient(1px 1px at 55% 72%,#fff4,transparent),radial-gradient(1px 1px at 7% 63%,#fff5,transparent),
+  radial-gradient(1px 1px at 93% 81%,#fff6,transparent),radial-gradient(1px 1px at 26% 88%,#fff4,transparent),
+  radial-gradient(140% 60% at 50% -38%,#0d2342 0,#04070c 55%,#000 75%) fixed}
+header{position:relative;padding:22px 28px 0;overflow:hidden}
+header:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-180px;height:220px;border-radius:50%;
+  border-top:1px solid rgba(90,160,255,.55);box-shadow:0 -8px 40px rgba(90,160,255,.18);pointer-events:none}
+.cap{font:12px var(--mono);letter-spacing:5px;color:var(--blue);text-transform:uppercase}
+h1{font-weight:300;font-size:30px;letter-spacing:9px;margin:4px 0 6px;text-transform:uppercase}
+.lead{color:var(--muted);max-width:880px;margin:0 0 14px}
+nav.sec{display:flex;gap:4px;flex-wrap:wrap;padding-bottom:16px;position:relative;z-index:1}
+nav.sec button,.chip{background:none;border:1px solid var(--line);color:var(--muted);font:600 12px -apple-system,"Segoe UI",sans-serif;
+  letter-spacing:3px;text-transform:uppercase;padding:8px 14px;cursor:pointer}
+nav.sec button.on,.chip.on{border-color:var(--blue);color:#fff;background:rgba(90,160,255,.12)}
+.chip{letter-spacing:1px;text-transform:none;font-weight:500;padding:5px 10px;font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:rgba(5,8,12,.85);position:sticky;top:0;z-index:5;backdrop-filter:blur(6px)}
+.fg{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.fg>span{font:11px var(--mono);letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-right:4px}
+input[type=search]{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:7px 10px;min-width:240px;font:14px inherit}
+input[type=search]:focus{outline:none;border-color:var(--blue)}
+main{padding:20px 28px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}
+@media (max-width:520px){.grid{grid-template-columns:1fr}main,header,.filters{padding-left:16px;padding-right:16px}input[type=search]{min-width:0;width:100%}}
+.card{border:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column}
+.card img{width:100%;display:block;border-bottom:1px solid var(--line);background:#05080c;cursor:zoom-in}
+.card .in{padding:16px}
+h2{font-weight:400;font-size:20px;letter-spacing:4px;text-transform:uppercase;margin:0 0 2px}
+h3{font:11px var(--mono);letter-spacing:3px;color:var(--blue);text-transform:uppercase;margin:16px 0 6px}
+.name{font:12px var(--mono);color:var(--dim)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.b{font:11px var(--mono);letter-spacing:1px;padding:2px 8px;border:1px solid currentColor;color:var(--muted)}
+.b.pro{color:var(--amber)}.b.beg{color:var(--ok)}.b.revo{color:var(--blue)}
+p{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid var(--line2);padding:6px 6px;vertical-align:top;text-align:left}
+th{font:11px var(--mono);letter-spacing:2px;color:var(--dim);text-transform:uppercase;font-weight:400}
+td.v{font-family:var(--mono);white-space:nowrap;color:#fff}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding:0 16px 16px}
+button.a,a.a{background:none;border:1px solid var(--line);color:var(--text);font:600 12px -apple-system,"Segoe UI",sans-serif;letter-spacing:2px;
+  text-transform:uppercase;padding:8px 14px;cursor:pointer;text-decoration:none}
+button.a:hover,a.a:hover{border-color:var(--blue)}
+button.p{background:var(--blue);border-color:var(--blue);color:#000}
+button.a:disabled{opacity:.45;cursor:default}
+.state{font:11px var(--mono);letter-spacing:1px;color:var(--dim);align-self:center}
+.tip{border-left:2px solid var(--amber);padding:6px 10px;color:#e8e0cc;background:rgba(255,181,71,.06);margin:10px 0}
+a.link{color:var(--blue);cursor:pointer;text-decoration:none}a.link:hover{text-decoration:underline}
+.chapter{border:1px solid var(--line);background:var(--panel2);margin-bottom:22px}
+.chapter .head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}
+@media (max-width:900px){.chapter .head{grid-template-columns:1fr}}
+.chapter .head img{width:100%;display:block;cursor:zoom-in}
+.chapter .txt{padding:18px}
+.chapter .body{padding:0 18px 18px}
+figure{margin:0}figcaption{font-size:12px;color:var(--dim);padding:6px 18px 10px}
+.set{border-top:1px solid var(--line);padding:12px 0}
+.set .t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.set .t b{font-weight:600;font-size:15px}
+.set .k{font:11px var(--mono);color:var(--dim)}
+.ex{margin-top:8px;border:1px solid var(--line2)}
+.ex td:first-child{width:34%}
+ul{margin:6px 0;padding-left:18px}li{margin:3px 0}
+.man{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}
+@media (max-width:900px){.man{grid-template-columns:1fr}.toc{display:none}}
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:13px}
+.toc b{display:block;font:11px var(--mono);letter-spacing:3px;color:var(--blue);text-transform:uppercase;margin:14px 0 4px}
+.toc a{display:block;color:var(--muted);padding:2px 0;cursor:pointer;text-decoration:none}.toc a:hover{color:#fff}
+.page{margin-bottom:26px}
+.page>h2{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}
+.grp{font:11px var(--mono);letter-spacing:3px;color:var(--dim);text-transform:uppercase;margin:16px 0 4px}
+.opt{border-top:1px solid var(--line2);padding:10px 0}
+.opt .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.opt .t b{font-weight:600}
+.opt .d{color:var(--muted);margin:4px 0 0;max-width:900px}
+.opt .s{margin-left:auto}
+.empty{border:1px dashed var(--line);padding:30px;text-align:center;color:var(--dim);font:12px var(--mono);letter-spacing:3px;text-transform:uppercase}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}
+#zoom img{max-width:96vw;max-height:94vh}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--blue);padding:9px 16px;display:none;z-index:21}
+</style>
+<script>var BOOK_TEXT = {};</script>
+<script src="book-data.js"></script>
+<script src="book-settings.js"></script>
+<script src="lang/pl.js"></script>
+<script src="lang/en.js"></script>
+<script src="lang/de.js"></script>
+<script src="lang/fr.js"></script>
+<script src="lang/es.js"></script>
+<script src="lang/cs.js"></script>
+</head>
+<body>
+<header>
+  <div class="cap">[r]evo Slicer · Book</div>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <nav class="sec" id="sec"></nav>
+</header>
+<div class="filters" id="filters"></div>
+<main id="main"></main>
+<div id="zoom" onclick="this.style.display='none'"><img alt=""></div>
+<div id="toast"></div>
+<script>
+(function () {
+var q = new URLSearchParams(location.search);
+var lang = (q.get("lang") || navigator.language || "en").slice(0, 2).toLowerCase();
+if (BOOK.langs.indexOf(lang) < 0) lang = "en";
+document.documentElement.lang = lang;
+var inSlicer = !!(window.wx && window.wx.postMessage);
+var state = {sec: q.get("view") === "manual" ? "manual" : "presets", level: "all", app: "", shape: "", search: ""};
+var settings = {};       // key -> {label, tooltip, sidetext, mode, type, page, page_en}
+var manual = null;       // tabs from the slicer
+var presetState = {}, selected = "";
+
+function T(id) { var t = BOOK_TEXT[lang] && BOOK_TEXT[lang][id]; if (t === undefined) t = BOOK_TEXT.en[id]; return t === undefined ? "" : t; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+function num(s) { return lang === "en" ? s : String(s).replace(/(\d)\.(\d)/g, "$1,$2"); }
+function val(v) { if (v === "") return T("w.empty"); return BOOK.words.indexOf(v) >= 0 ? T("w." + v) : num(v.replace(/^-/, "−")); }
+function label(k) { return settings[k] ? settings[k].label : k; }
+function send(o) { if (inSlicer) window.wx.postMessage(JSON.stringify(o)); }
+function toast(t) { var e = document.getElementById("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(function () { e.style.display = "none"; }, 2600); }
+function img(file, cls) { return '<img src="img/' + file + '" alt="' + esc(T("img." + file)) + '" loading="lazy"' + (cls ? ' class="' + cls + '"' : "") + '>'; }
+function levelBadge(l) { return '<span class="b ' + (l === "pro" ? "pro" : "beg") + '">' + esc(T(l === "pro" ? "ui.pro" : "ui.beginner")) + "</span>"; }
+function show(k) { var s = settings[k]; return inSlicer && s ? ' <a class="link" data-show="' + k + '">' + esc(T("ui.show")) + " ›</a>" : ""; }
+function article(slug) { return '<a class="a" href="' + BOOK.article(lang, slug) + '" data-url="' + BOOK.article(lang, slug) + '" target="_blank">' + esc(T("ui.more")) + " ↗</a>"; }
+
+// Applications of a setting, from its key and the tab it is on.
+var APP_RULES = [
+  ["adhesion", /^(initial_layer|first_layer|brim|skirt|raft|elefant|bed_temperature|.*_plate_temp|curr_bed_type|draft_shield)/],
+  ["overhang", /(support|overhang|bridge|tree_)/],
+  ["strength", /(wall_loops|infill|shell_layers|staggered|wave_infill|stress_aligned|top_shell|bottom_shell|perimeter)/],
+  ["speed", /(speed|accel|jerk|_time$|travel|slow_down)/],
+  ["temp", /(temperature|fan|cool|chamber|heat)/],
+  ["surface", /(ironing|seam|layer_height|line_width|top_surface|bottom_surface|resolution|fuzzy|precise|nonplanar|xy_|hole|smooth|z_hop|retract|wipe$|wipe_distance|motor_resonance)/],
+  ["multi", /(prime_tower|wipe_tower|flush|purge|change_filament|ooze|single_extruder|filament_map)/],
+  ["material", /(filament_|flow_ratio|pressure_advance|shrink|zone_paint|adaptive_nozzle|volumetric)/],
+  ["machine", /(machine_|printer_|nozzle|extruder|bed_shape|max_|gcode_flavor|motor_|hotend_|printable)/],
+  ["output", /(gcode|post_process|filename|label_objects|thumbnail|notes|exclude_object)/]
+];
+function appsOf(k, type) {
+  var a = APP_RULES.filter(function (r) { return r[1].test(k); }).map(function (r) { return r[0]; });
+  if (type === "printer" && a.indexOf("machine") < 0) a.push("machine");
+  return a;
+}
+function levelOk(mode) { return state.level === "all" || (state.level === "beginner" ? mode === "simple" : mode !== "simple"); }
+
+// ---- sections -------------------------------------------------------------------------------------------------
+var SECS = ["presets", "features", "manual"];
+function head() {
+  document.getElementById("title").textContent = T("ui." + state.sec);
+  document.getElementById("lead").textContent = T("ui." + state.sec + "Lead");
+  document.getElementById("sec").innerHTML = SECS.map(function (s) {
+    return '<button class="' + (s === state.sec ? "on" : "") + '" data-sec="' + s + '">' + esc(T("ui." + s)) + "</button>";
+  }).join("");
+  var f = '<div class="fg"><span>' + esc(T("ui.level")) + "</span>" + ["all", "beginner", "pro"].map(function (l) {
+    return '<button class="chip ' + (state.level === l ? "on" : "") + '" data-level="' + l + '">' + esc(T("ui." + l)) + "</button>";
+  }).join("") + "</div>";
+  f += '<div class="fg"><span>' + esc(T("ui.app")) + "</span>" + [""].concat(BOOK.apps).map(function (a) {
+    return '<button class="chip ' + (state.app === a ? "on" : "") + '" data-app="' + a + '">' + esc(a ? T("app." + a) : T("ui.all")) + "</button>";
+  }).join("") + "</div>";
+  if (state.sec === "presets")
+    f += '<div class="fg"><span>' + esc(T("ui.shape")) + "</span>" + [""].concat(BOOK.shapes).map(function (s) {
+      return '<button class="chip ' + (state.shape === s ? "on" : "") + '" data-shape="' + s + '">' + esc(s ? T("shape." + s) : T("ui.all")) + "</button>";
+    }).join("") + "</div>";
+  if (state.sec === "manual")
+    f += '<input type="search" id="q" placeholder="' + esc(T("ui.search")) + '" value="' + esc(state.search) + '">';
+  document.getElementById("filters").innerHTML = f;
+  var qi = document.getElementById("q");
+  if (qi) qi.oninput = function () { state.search = qi.value; body(); };
+}
+
+function presetsHtml() {
+  var list = BOOK.presets.filter(function (p) {
+    return levelOk(p.level === "pro" ? "advanced" : "simple") && (!state.app || p.apps.indexOf(state.app) >= 0) && (!state.shape || p.shape === state.shape);
+  });
+  if (!list.length) return '<div class="empty">' + esc(T("ui.noResults")) + "</div>";
+  return '<div class="grid">' + list.map(function (p) {
+    var st = presetState[p.name], sel = selected === p.name;
+    var btn = !inSlicer ? "" : sel ? '<span class="state">● ' + esc(T("ui.using")) + "</span>" :
+      st === "missing" ? '<span class="state">' + esc(T("ui.missing")) + "</span>" :
+      '<button class="a p" data-apply="' + esc(p.name) + '"' + (st === "incompatible" ? " disabled" : "") + ">" + esc(T("ui.use")) + "</button>" +
+      (st === "incompatible" ? '<span class="state">' + esc(T("ui.incompatible")) + "</span>" : "");
+    var rows = p.changes.map(function (c) {
+      var v = c[1] === "*" ? T("p." + p.id + "." + c[0] + ".v") : val(c[1]);
+      return "<tr><td>" + esc(label(c[0])) + show(c[0]) + '</td><td class="v">' + esc(v) + "</td></tr>";
+    }).join("");
+    return '<div class="card">' + img(p.img) + '<div class="in"><h2>' + esc(T("p." + p.id + ".title")) + '</h2><div class="name">' + esc(p.name) + "</div>" +
+      '<div class="badges">' + levelBadge(p.level) + '<span class="b">' + esc(T("shape." + p.shape)) + "</span>" +
+      p.apps.map(function (a) { return '<span class="b">' + esc(T("app." + a)) + "</span>"; }).join("") + "</div>" +
+      "<h3>" + esc(T("ui.forModels")) + "</h3><p>" + esc(T("p." + p.id + ".models")) + "</p>" +
+      "<h3>" + esc(T("ui.whyThis")) + "</h3><p>" + esc(T("p." + p.id + ".why")) + "</p>" +
+      "<h3>" + esc(T("ui.changes")) + "</h3><table>" + rows + '</table><p class="name">' + esc(T("ui.inStandard")) + "</p>" +
+      (p.tip ? '<div class="tip">' + esc(T("p." + p.id + ".tip")) + "</div>" : "") +
+      "<h3>" + esc(T("ui.functions")) + "</h3><p>" + p.features.map(function (f) {
+        return '<a class="link" data-feature="' + f + '">' + esc(T("f." + f + ".title")) + "</a>";
+      }).join(" · ") + "</p></div>" +
+      '<div class="acts">' + btn + "</div></div>";
+  }).join("") + "</div>";
+}
+
+function exampleTable(prefix, values) {
+  if (!values || !values.length) return "";
+  return '<table class="ex"><tr><th>' + esc(T("ui.youType")) + "</th><th>" + esc(T("ui.youGet")) + "</th></tr>" + values.map(function (v, i) {
+    return '<tr><td class="v">' + esc(val(v)) + "</td><td>" + esc(T(prefix + ".ex." + i)) + "</td></tr>";
+  }).join("") + "</table>";
+}
+
+function featuresHtml(only) {
+  var list = BOOK.features.filter(function (f) {
+    return (only ? f.id === only : true) && levelOk(f.level === "pro" ? "advanced" : "simple") && (!state.app || f.apps.indexOf(state.app) >= 0);
+  });
+  if (!list.length) return '<div class="empty">' + esc(T("ui.noResults")) + "</div>";
+  return list.map(function (f) {
+    var limits = [];
+    for (var i = 0; i < f.limits; ++i) limits.push("<li>" + esc(T("f." + f.id + ".limit." + i)) + "</li>");
+    return '<section class="chapter" id="f-' + f.id + '"><div class="head"><figure>' + img(f.img) + "<figcaption>" + esc(T("img." + f.img)) + "</figcaption></figure>" +
+      '<div class="txt"><div class="cap">' + esc(T("ui.chapter")) + "</div><h2>" + esc(T("f." + f.id + ".title")) + '</h2><div class="badges">' + levelBadge(f.level) +
+      f.apps.map(function (a) { return '<span class="b">' + esc(T("app." + a)) + "</span>"; }).join("") + "</div><p>" + esc(T("f." + f.id + ".lead")) + "</p>" +
+      "<h3>" + esc(T("ui.when")) + "</h3><p>" + esc(T("f." + f.id + ".when")) + "</p>" +
+      (f.how ? "<h3>" + esc(T("ui.how")) + "</h3><p>" + esc(T("f." + f.id + ".how")) + "</p>" : "") + "</div></div>" +
+      '<div class="body"><h3>' + esc(T("ui.settings")) + "</h3>" + f.keys.map(function (k) {
+        var s = settings[k.k];
+        return '<div class="set"><div class="t"><b>' + esc(label(k.k)) + '</b><span class="k">' + k.k + "</span>" + show(k.k) + "</div><p>" +
+          esc(T("f." + f.id + "." + k.k + ".why")) + "</p>" + (s && s.tooltip ? '<p class="name">' + esc(s.tooltip) + "</p>" : "") +
+          exampleTable("f." + f.id + "." + k.k, k.ex) + "</div>";
+      }).join("") +
+      (limits.length ? "<h3>" + esc(T("ui.limits")) + "</h3><ul>" + limits.join("") + "</ul>" : "") +
+      (f.imgs ? f.imgs.map(function (x) { return "<figure>" + img(x) + "<figcaption>" + esc(T("img." + x)) + "</figcaption></figure>"; }).join("") : "") +
+      '<div class="acts" style="padding:12px 0 0">' + article(f.slug) + "</div></div></section>";
+  }).join("");
+}
+
+// The examples of a setting: its own entry in book-settings.js, else the feature chapter that explains it.
+function settingExtra(k) {
+  var own = BOOK.settings && BOOK.settings[k];
+  if (own) return (own.img ? "<figure>" + img(own.img) + "<figcaption>" + esc(T("img." + own.img)) + "</figcaption></figure>" : "") +
+    (T("s." + k + ".what") ? "<p>" + esc(T("s." + k + ".what")) + "</p>" : "") + exampleTable("s." + k, own.ex);
+  var fid = BOOK.revoKeys[k];
+  if (!fid) return "";
+  var f = BOOK.features.filter(function (x) { return x.id === fid; })[0];
+  var kk = f.keys.filter(function (x) { return x.k === k; })[0];
+  return "<p>" + esc(T("f." + fid + "." + k + ".why")) + "</p>" + exampleTable("f." + fid + "." + k, kk.ex);
+}
+
+function manualHtml() {
+  if (!manual) return '<div class="empty">' + esc(T(inSlicer ? "ui.loading" : "ui.notReady")) + "</div>";
+  var needle = state.search.trim().toLowerCase(), toc = "", out = "", any = false;
+  manual.forEach(function (tab, ti) {
+    if (!tab) return;
+    var tabOut = "", tabToc = "";
+    tab.pages.forEach(function (page, pi) {
+      var pageOut = "";
+      page.groups.forEach(function (g) {
+        var opts = g.options.filter(function (o) {
+          if (!levelOk(o.mode)) return false;
+          if (state.app && appsOf(o.key, tab.type).indexOf(state.app) < 0) return false;
+          return !needle || (o.label + " " + o.label_en + " " + o.key + " " + o.tooltip).toLowerCase().indexOf(needle) >= 0;
+        });
+        if (!opts.length) return;
+        pageOut += '<div class="grp">' + esc(g.title) + "</div>" + opts.map(function (o) {
+          var fid = BOOK.revoKeys[o.key];
+          return '<div class="opt"><div class="t"><b>' + esc(o.label) + "</b>" + (o.sidetext ? '<span class="name">[' + esc(o.sidetext) + "]</span>" : "") +
+            levelBadge(o.mode === "simple" ? "beginner" : "pro") +
+            (fid ? '<a class="b revo" data-feature="' + fid + '">[r]evo</a>' : "") +
+            '<span class="k name">' + o.key + '</span><span class="s">' + show(o.key) + "</span></div>" +
+            (o.tooltip ? '<p class="d">' + esc(o.tooltip) + "</p>" : "") + settingExtra(o.key) + "</div>";
+        }).join("");
+      });
+      if (!pageOut) return;
+      var id = "p-" + ti + "-" + pi;
+      tabToc += '<a data-jump="' + id + '">' + esc(page.title) + "</a>";
+      tabOut += '<section class="page" id="' + id + '"><div class="cap">' + esc(tab.title) + "</div><h2>" + esc(page.title) + "</h2>" + pageOut + "</section>";
+    });
+    if (!tabOut) return;
+    any = true;
+    toc += "<b>" + esc(tab.title) + "</b>" + tabToc;
+    out += tabOut;
+  });
+  if (!any) return '<div class="empty">' + esc(T("ui.noResults")) + "</div>";
+  return '<div class="man"><div class="toc">' + toc + "</div><div>" + out + "</div></div>";
+}
+
+function body() {
+  var m = document.getElementById("main");
+  m.innerHTML = state.sec === "presets" ? presetsHtml() : state.sec === "features" ? featuresHtml() : manualHtml();
+}
+function render() { head(); body(); }
+
+document.addEventListener("click", function (e) {
+  var t = e.target.closest("[data-sec],[data-level],[data-app],[data-shape],[data-apply],[data-show],[data-feature],[data-jump],[data-url],img");
+  if (!t) return;
+  if (t.tagName === "IMG") { var z = document.getElementById("zoom"); z.querySelector("img").src = t.src; z.style.display = "flex"; return; }
+  if (t.dataset.url && inSlicer) { e.preventDefault(); send({cmd: "open_url", url: t.dataset.url}); return; }
+  if (t.dataset.sec) {
+    state.sec = t.dataset.sec; render(); scrollTo(0, 0);
+    if (state.sec === "presets") send({cmd: "presets", names: BOOK.presets.map(function (p) { return p.name; })});
+  }
+  else if (t.dataset.level) { state.level = t.dataset.level; render(); }
+  else if (t.dataset.app !== undefined && t.classList.contains("chip")) { state.app = t.dataset.app; render(); }
+  else if (t.dataset.shape !== undefined && t.classList.contains("chip")) { state.shape = t.dataset.shape; render(); }
+  else if (t.dataset.apply) { t.disabled = true; send({cmd: "apply", name: t.dataset.apply}); }
+  else if (t.dataset.show) { var s = settings[t.dataset.show]; send({cmd: "show_option", key: t.dataset.show, type: s.type, page: s.page_en}); }
+  else if (t.dataset.feature) {
+    state.sec = "features"; state.level = "all"; state.app = ""; render();
+    var el = document.getElementById("f-" + t.dataset.feature); if (el) el.scrollIntoView();
+  } else if (t.dataset.jump) { var j = document.getElementById(t.dataset.jump); if (j) j.scrollIntoView(); }
+});
+
+// ---- the slicer ------------------------------------------------------------------------------------------------
+window.Book = {
+  tries: 0,
+  onManual: function (tabs) {
+    var retry = function () { if (++Book.tries < 20) setTimeout(function () { send({cmd: "manual"}); }, 2000); };
+    if (!tabs.some(function (t) { return t; })) { retry(); return; }
+    manual = tabs; settings = {};
+    tabs.forEach(function (tab) {
+      if (!tab) return;
+      tab.pages.forEach(function (page) { page.groups.forEach(function (g) { g.options.forEach(function (o) {
+        if (!settings[o.key]) settings[o.key] = {label: o.label, tooltip: o.tooltip, sidetext: o.sidetext, mode: o.mode, type: tab.type, page: page.title, page_en: page.title_en};
+      }); }); });
+    });
+    // A tab that was not built yet comes later.
+    if (tabs.some(function (t) { return !t; })) retry();
+    body();
+  },
+  onPresets: function (r) { presetState = r.state || {}; selected = r.selected || ""; if (state.sec === "presets") body(); },
+  onApplied: function (r) {
+    toast(T(r.ok ? "ui.applied" : "ui.notApplied") + ": " + r.name);
+    send({cmd: "presets", names: BOOK.presets.map(function (p) { return p.name; })});
+  }
+};
+
+render();
+if (inSlicer) {
+  send({cmd: "manual"});
+  send({cmd: "presets", names: BOOK.presets.map(function (p) { return p.name; })});
+  // The printer or the process may change while the tab is hidden.
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) send({cmd: "presets", names: BOOK.presets.map(function (p) { return p.name; })}); });
+} else {
+  // revo3d.pl: the settings exported from the slicer for this language.
+  fetch("book-settings-" + lang + ".json").then(function (r) { return r.json(); }).then(Book.onManual).catch(function () {});
+}
+})();
+</script>
+</body>
+</html>
