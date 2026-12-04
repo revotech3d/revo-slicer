@@ -5389,6 +5389,13 @@ SupportNecessaryType PrintObject::is_support_necessary()
 {
     const double cantilevel_dist_thresh = scale_(6);
 
+    // With the column map of non-planar layers the layers are slices of the flattened object, where every column is
+    // stretched by its own factor: the edge of a column stretched more than its neighbour looks like a floating
+    // overhang although the object has none there. Supports are not checked then; the conical mode only lowers
+    // overhangs, so it keeps the check.
+    if (m_nonplanar_field && !m_nonplanar_field->conical())
+        return NoNeedSupp;
+
     TreeSupport tree_support(*this, m_slicing_params);
     tree_support.support_type = SupportType::stTreeAuto; // need to set support type to fully utilize the power of feature detection
     tree_support.detect_overhangs(true);
