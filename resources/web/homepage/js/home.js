@@ -137,10 +137,11 @@ function HandleStudio( pVal )
       $("#BambuCloudSection").hide();
     }
 
-    if (providers.indexOf("orca") >= 0) {
-      $("#LeftBoard").show();
+    // The nav column stays: with the cloud hidden only the account rows go.
+    if (providers.indexOf("orca") >= 0 || providers.indexOf("bbl") >= 0) {
+      $("#LoginArea").show();
     } else {
-      $("#LeftBoard").hide();
+      $("#LoginArea").hide();
     }
   } else if (strCmd == "network_plugin_installtip") {
     // Bambu Cloud is unreachable without the network plugin, so its row only carries the tip.

@@ -54,7 +54,9 @@ body
 
 #LeftBoard
 {
-	display: none;  /* shown by cloud_providers_info from backend */
+	/*---- The nav (Main Launch Control, Calibration, Guides) is always shown; only the
+	      account rows depend on the cloud providers (cloud_providers_info). ----*/
+	display: block;
 	border-right: 1px solid var(--border-color);
 	width: 220px; /*Match sidebar width with Device / Project / Calibration tabs*/
 	min-width: 220px;
