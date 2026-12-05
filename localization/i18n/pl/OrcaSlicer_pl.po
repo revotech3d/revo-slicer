@@ -41636,3 +41636,47 @@ msgstr "(brak klucza)"
 # AI Translated
 msgid "[r]evo Desk"
 msgstr "[r]evo Desk"
+
+# AI Translated
+msgid "Interlocking walls"
+msgstr "Zazębione ściany"
+
+# AI Translated
+msgid "Shift the inner walls of every second layer by half a line sideways, so each wall rests on the joint between two walls below and the walls interlock across the layers like a woven mat. The layer height stays the same. Only for the Classic wall generator. Experimental."
+msgstr "Wewnętrzne ściany co drugiej warstwy są przesunięte o pół linii w bok, więc każda leży na styku dwóch ścian pod spodem i ściany zazębiają się między warstwami jak plecionka. Wysokość warstwy się nie zmienia. Tylko dla klasycznego generatora ścian. Eksperymentalne."
+
+# AI Translated
+msgid "Interlocking walls flow"
+msgstr "Przepływ zazębionych ścian"
+
+# AI Translated
+msgid "Flow of the inner walls with Interlocking walls on. A little over the normal flow presses each wall into the groove between the two walls below it."
+msgstr "Przepływ wewnętrznych ścian przy włączonych zazębionych ścianach. Trochę więcej niż normalnie dociska każdą ścianę do rowka między dwiema ścianami pod nią."
+
+# AI Translated
+msgid "Increase for layer bonding"
+msgstr "Podniesienie dla wiązania warstw"
+
+# AI Translated
+msgid "Heat the nozzle more on long layers, so the layer below is still warm enough to bond when the next one lands. The slicer estimates how far each layer cools during the layer time and raises the nozzle by what the bond needs, up to this value. Large cross-sections and many parts on the plate gain most. 0 turns it off. Experimental."
+msgstr "Mocniej grzej dyszę na długich warstwach, żeby warstwa pod spodem była jeszcze dość ciepła do związania, gdy kładzie się następną. Slicer szacuje, jak bardzo każda warstwa stygnie w czasie warstwy, i podnosi temperaturę dyszy o tyle, ile potrzeba do wiązania, najwyżej o tę wartość. Najwięcej zyskują duże przekroje i wiele części na stole. 0 wyłącza. Eksperymentalne."
+
+# AI Translated
+msgid "Layer cooling time constant"
+msgstr "Stała czasowa stygnięcia warstwy"
+
+# AI Translated
+msgid "How fast a freshly printed line cools towards the chamber: the time in which it loses about two thirds of its heat above the chamber temperature. Shorter with a strong part fan, longer in a warm chamber. Used by the increase for layer bonding."
+msgstr "Jak szybko świeżo wydrukowana linia stygnie do temperatury komory: czas, w którym traci około dwóch trzecich ciepła ponad temperaturę komory. Krótszy przy mocnym wentylatorze części, dłuższy w ciepłej komorze. Używa go podniesienie dla wiązania warstw."
+
+# AI Translated
+msgid "Interlocking walls need the Classic wall generator."
+msgstr "Zazębione ściany wymagają klasycznego generatora ścian."
+
+# AI Translated
+msgid "Interlocking walls and Staggered walls cannot be used together."
+msgstr "Zazębionych ścian i ścian w cegiełkę nie można używać razem."
+
+# AI Translated
+msgid "Enable Interlocking walls to set their flow."
+msgstr "Włącz zazębione ściany, żeby ustawić ich przepływ."

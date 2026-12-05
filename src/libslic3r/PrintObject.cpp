@@ -668,6 +668,10 @@ void PrintObject::make_perimeters()
         for (LayerRegion *layerm : m_layers[layer_idx]->regions())
             if (layerm->region().config().staggered_perimeters.value)
                 apply_staggered_perimeters(layerm->perimeters, layer_idx, m_layers.size(), m_layers[layer_idx]->height);
+            else if (layer_idx > 0 && layerm->region().config().interlocking_perimeters.value &&
+                     layerm->region().config().wall_generator.value == PerimeterGeneratorType::Classic)
+                // Interlocking walls, see StaggeredPerimeters.hpp; the shift itself is in the perimeter generator.
+                apply_interlocking_flow(layerm->perimeters, layerm->region().config().interlocking_perimeters_flow.value / 100.);
 
     // Half-height outer walls, see HalfHeightWalls.hpp. The outer walls of every layer are read before any is split.
     {
@@ -1617,6 +1621,8 @@ bool PrintObject::invalidate_state_by_config_options(
         } else if (
                opt_key == "wall_loops"
             || opt_key == "staggered_perimeters"
+            || opt_key == "interlocking_perimeters"
+            || opt_key == "interlocking_perimeters_flow"
             || opt_key == "outer_wall_half_layers"
             || opt_key == "alternate_extra_wall"
             || opt_key == "top_one_wall_type"

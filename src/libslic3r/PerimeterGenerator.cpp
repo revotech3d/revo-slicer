@@ -1628,6 +1628,11 @@ void PerimeterGenerator::process_classic()
                     //FIXME Is this offset correct if the line width of the inner perimeters differs
                     // from the line width of the infill?
                     coord_t distance = (i == 1) ? ext_perimeter_spacing2 : perimeter_spacing;
+                    // Interlocking walls: on odd layers the inner walls move inward by half a spacing, so each one rests
+                    // on the joint between two walls of the layer below (Strength > Interlocking walls).
+                    if (i == 1 && this->layer_id % 2 == 1 && this->config->interlocking_perimeters.value &&
+                        !this->config->staggered_perimeters.value)
+                        distance += perimeter_spacing / 2;
                     //BBS
                     //offsets = this->config->thin_walls ?
                         // This path will ensure, that the perimeters do not overfill, as in

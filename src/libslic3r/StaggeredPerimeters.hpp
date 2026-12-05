@@ -20,4 +20,9 @@ class ExtrusionEntityCollection;
 // moves; the flow change is applied to mm3_per_mm, compensating the generator's own (h + dz) / h scaling.
 void apply_staggered_perimeters(ExtrusionEntityCollection &perimeters, size_t layer_idx, size_t layer_count, double layer_height);
 
+// Interlocking walls: the perimeter generator moves the inner walls of odd layers inward by half a spacing, so each
+// rests on the joint between two walls below; this scales the inner walls' flow (above the first layer) by `flow`
+// so they press into that groove. The layer height is unchanged.
+void apply_interlocking_flow(ExtrusionEntityCollection &perimeters, double flow);
+
 } // namespace Slic3r

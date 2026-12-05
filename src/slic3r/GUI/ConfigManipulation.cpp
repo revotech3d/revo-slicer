@@ -1282,6 +1282,12 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
         "min_bead_width", "wall_distribution_count", "initial_layer_min_bead_width", "wall_maximum_resolution", "wall_maximum_deviation"})
         toggle_line(el, have_arachne, -1, _L("Select the Arachne wall generator to use this setting."));
     toggle_field("detect_thin_wall", !have_arachne, -1, _L("Thin wall detection is unavailable with the Arachne wall generator."));
+    const bool staggered = config->opt_bool("staggered_perimeters");
+    toggle_field("interlocking_perimeters", !have_arachne && !staggered, -1,
+                 have_arachne ? _L("Interlocking walls need the Classic wall generator.") :
+                                _L("Interlocking walls and Staggered walls cannot be used together."));
+    toggle_line("interlocking_perimeters_flow", !have_arachne && !staggered && config->opt_bool("interlocking_perimeters"), -1,
+                _L("Enable Interlocking walls to set their flow."));
 
     // Orca
     auto is_role_based_wipe_speed = config->opt_bool("role_based_wipe_speed");

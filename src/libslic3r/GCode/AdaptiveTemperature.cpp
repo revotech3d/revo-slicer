@@ -27,6 +27,10 @@ AdaptiveTemperature::AdaptiveTemperature(const PrintConfig &config, bool zones, 
         t.lead             = config.adaptive_nozzle_temperature_lead.get_at(i);
         t.max_flow         = config.filament_max_volumetric_speed.get_at(i);
         t.short_layer_time = config.slow_down_layer_time.get_at(i);
+        t.bond             = config.adaptive_nozzle_temperature_bonding.get_at(i);
+        t.bond_tau         = config.adaptive_nozzle_temperature_cooling_time.get_at(i);
+        t.glass            = config.temperature_vitrification.get_at(i);
+        t.ambient          = std::max(25., double(config.chamber_temperature.get_at(i)));
         const double d     = config.filament_diameter.get_at(i);
         t.filament_area    = M_PI * d * d / 4.;
         t.range_low        = config.nozzle_temperature_range_low.get_at(i);
@@ -53,6 +57,18 @@ AdaptiveTemperature::AdaptiveTemperature(const PrintConfig &config, bool zones, 
     for (size_t i = 0; i < m_tools.size(); ++i)
         m_base[i] = m_last[i] = config.nozzle_temperature.get_at(i);
     init_model();
+}
+
+double AdaptiveTemperature::bonding_boost(double base, double layer_time, const Tool &t)
+{
+    if (t.bond <= 0. || t.glass <= 0. || t.bond_tau <= 0. || layer_time <= 0. || base <= t.ambient)
+        return 0.;
+    const double target = t.glass + bond_margin;
+    if (target <= t.ambient)
+        return 0.;
+    // nozzle temperature at which the line is at `target` after layer_time
+    const double need = t.ambient + (target - t.ambient) * std::exp(std::min(layer_time / t.bond_tau, 20.));
+    return std::clamp(need - base, 0., t.bond);
 }
 
 void AdaptiveTemperature::init_model()
@@ -122,7 +138,7 @@ bool AdaptiveTemperature::scales_flow() const
 bool AdaptiveTemperature::enabled() const
 {
     return m_zones || scales_flow() ||
-           std::any_of(m_tools.begin(), m_tools.end(), [](const Tool &t) { return t.enabled && (t.boost > 0. || t.drop > 0. || t.reduce > 0.); });
+           std::any_of(m_tools.begin(), m_tools.end(), [](const Tool &t) { return t.enabled && (t.boost > 0. || t.drop > 0. || t.reduce > 0. || t.bond > 0.); });
 }
 
 void AdaptiveTemperature::set_tool(int idx)
@@ -357,7 +373,7 @@ std::string AdaptiveTemperature::process_layer(std::string gcode)
         if (t.enabled) {
             const double q    = t.max_flow > 0. ? std::min(r.flow / t.max_flow, 1.) : 0.;
             const double fast = t.short_layer_time > 0. ? std::max(1. - layer_time / t.short_layer_time, 0.) : 0.;
-            want[i] += t.boost * q - t.reduce * (1. - q) - t.drop * fast;
+            want[i] += t.boost * q - t.reduce * (1. - q) - t.drop * fast + bonding_boost(r.base, layer_time, t);
         }
     }
 

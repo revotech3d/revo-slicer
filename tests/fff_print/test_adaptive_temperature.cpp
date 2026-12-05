@@ -2,6 +2,7 @@
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -268,4 +269,21 @@ TEST_CASE("Adaptive temperature counts short moves with the flow their accelerat
     REQUIRE(slow.size() == 1);
     CHECK(slow.front() >= 212);
     CHECK(slow.front() <= 214);
+}
+
+TEST_CASE("Layer bonding raises the nozzle only on layers long enough to cool the one below", "[AdaptiveTemperature]")
+{
+    AdaptiveTemperature::Tool t;
+    t.bond = 20.; t.bond_tau = 8.; t.glass = 60.; t.ambient = 25.;
+    // a short layer: the line below is still hot, nothing to add
+    CHECK_THAT(AdaptiveTemperature::bonding_boost(220., 5., t), WithinAbs(0., 1e-9));
+    // target 75 °C at the interface after 30 s: 25 + 50 * e^(30/8) = 2151 °C needed, clamped to the 20 °C limit
+    CHECK_THAT(AdaptiveTemperature::bonding_boost(220., 30., t), WithinAbs(20., 1e-9));
+    // in between: after 13 s the nozzle needs 25 + 50 * e^1.625 = 279 °C, 9 °C above a 270 °C base
+    CHECK_THAT(AdaptiveTemperature::bonding_boost(270., 13., t), WithinAbs(25. + 50. * std::exp(13. / 8.) - 270., 1e-6));
+    // off without a glass temperature or with the limit at 0
+    t.glass = 0.;
+    CHECK_THAT(AdaptiveTemperature::bonding_boost(220., 30., t), WithinAbs(0., 1e-9));
+    t.glass = 60.; t.bond = 0.;
+    CHECK_THAT(AdaptiveTemperature::bonding_boost(220., 30., t), WithinAbs(0., 1e-9));
 }

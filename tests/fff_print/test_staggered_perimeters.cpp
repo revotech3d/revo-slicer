@@ -77,3 +77,15 @@ TEST_CASE("Staggered walls fill the half layer under the top on the last layer",
     CHECK_FALSE(odd.z_contoured);
     CHECK_THAT(odd.mm3_per_mm, WithinAbs(0.5 * mm3, 1e-12));
 }
+
+TEST_CASE("Interlocking walls scale the flow of the inner walls and leave their height alone", "[StaggeredPerimeters]")
+{
+    ExtrusionEntityCollection walls = island();
+    apply_interlocking_flow(walls, 1.06);
+    for (int inset : {1, 2}) {
+        CAPTURE(inset);
+        const ExtrusionPath &path = wall(walls, inset).paths.front();
+        CHECK_FALSE(path.z_contoured);
+        CHECK_THAT(path.mm3_per_mm, WithinAbs(mm3 * 1.06, 1e-12));
+    }
+}

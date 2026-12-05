@@ -1,6 +1,7 @@
 #include "StaggeredPerimeters.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 #include "ExtrusionEntity.hpp"
@@ -41,6 +42,16 @@ void stagger_entity(ExtrusionEntity &entity, double dz, double flow)
     }
 }
 
+void scale_inner_walls(ExtrusionEntityCollection &collection, double flow)
+{
+    for (ExtrusionEntity *entity : collection.entities) {
+        if (auto *child = dynamic_cast<ExtrusionEntityCollection *>(entity))
+            scale_inner_walls(*child, flow);
+        else if (entity->inset_idx > 0)
+            stagger_entity(*entity, 0., flow);
+    }
+}
+
 void stagger_collection(ExtrusionEntityCollection &collection, double dz, double flow)
 {
     bool any_odd = false;
@@ -68,6 +79,12 @@ void apply_staggered_perimeters(ExtrusionEntityCollection &perimeters, size_t la
     const double dz   = last ? 0. : 0.5 * layer_height;
     const double flow = layer_idx == 1 ? 1.5 : last ? 0.5 : 1.;
     stagger_collection(perimeters, dz, flow);
+}
+
+void apply_interlocking_flow(ExtrusionEntityCollection &perimeters, double flow)
+{
+    if (flow > 0. && std::abs(flow - 1.) > 1e-6)
+        scale_inner_walls(perimeters, flow);
 }
 
 } // namespace Slic3r

@@ -41040,3 +41040,47 @@ msgstr "(nessuna chiave)"
 # AI Translated
 msgid "[r]evo Desk"
 msgstr "[r]evo Desk"
+
+# AI Translated
+msgid "Interlocking walls"
+msgstr "Pareti intrecciate"
+
+# AI Translated
+msgid "Shift the inner walls of every second layer by half a line sideways, so each wall rests on the joint between two walls below and the walls interlock across the layers like a woven mat. The layer height stays the same. Only for the Classic wall generator. Experimental."
+msgstr "Sposta di mezza linea di lato le pareti interne di uno strato ogni due, così ogni parete poggia sulla giunzione tra due pareti sottostanti e le pareti si intrecciano tra gli strati come una trama. L'altezza dello strato non cambia. Solo con il generatore di pareti classico. Sperimentale."
+
+# AI Translated
+msgid "Interlocking walls flow"
+msgstr "Flusso delle pareti intrecciate"
+
+# AI Translated
+msgid "Flow of the inner walls with Interlocking walls on. A little over the normal flow presses each wall into the groove between the two walls below it."
+msgstr "Flusso delle pareti interne con le pareti intrecciate. Un po' più del flusso normale preme ogni parete nella scanalatura tra le due pareti sottostanti."
+
+# AI Translated
+msgid "Increase for layer bonding"
+msgstr "Aumento per l'adesione degli strati"
+
+# AI Translated
+msgid "Heat the nozzle more on long layers, so the layer below is still warm enough to bond when the next one lands. The slicer estimates how far each layer cools during the layer time and raises the nozzle by what the bond needs, up to this value. Large cross-sections and many parts on the plate gain most. 0 turns it off. Experimental."
+msgstr "Scalda di più l'ugello sugli strati lunghi, così lo strato sottostante è ancora abbastanza caldo per legarsi quando arriva il successivo. Lo slicer stima quanto si raffredda ogni strato nel tempo di strato e alza l'ugello di quanto serve al legame, al massimo di questo valore. Ne beneficiano di più le sezioni grandi e i piatti con molti pezzi. 0 lo disattiva. Sperimentale."
+
+# AI Translated
+msgid "Layer cooling time constant"
+msgstr "Costante di tempo di raffreddamento dello strato"
+
+# AI Translated
+msgid "How fast a freshly printed line cools towards the chamber: the time in which it loses about two thirds of its heat above the chamber temperature. Shorter with a strong part fan, longer in a warm chamber. Used by the increase for layer bonding."
+msgstr "Quanto in fretta una linea appena stampata si raffredda verso la temperatura della camera: il tempo in cui perde circa due terzi del calore sopra la camera. Più breve con una ventola del pezzo forte, più lungo in una camera calda. Usato dall'aumento per l'adesione degli strati."
+
+# AI Translated
+msgid "Interlocking walls need the Classic wall generator."
+msgstr "Le pareti intrecciate richiedono il generatore di pareti classico."
+
+# AI Translated
+msgid "Interlocking walls and Staggered walls cannot be used together."
+msgstr "Le pareti intrecciate e le pareti sfalsate non si possono usare insieme."
+
+# AI Translated
+msgid "Enable Interlocking walls to set their flow."
+msgstr "Attiva le pareti intrecciate per impostarne il flusso."

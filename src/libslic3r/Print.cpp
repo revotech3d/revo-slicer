@@ -374,6 +374,8 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
         "adaptive_nozzle_temperature",
         "adaptive_nozzle_temperature_boost",
         "adaptive_nozzle_temperature_drop",
+        "adaptive_nozzle_temperature_bonding",
+        "adaptive_nozzle_temperature_cooling_time",
         "adaptive_nozzle_temperature_reduce",
         "adaptive_nozzle_temperature_lead",
         "adaptive_nozzle_temperature_flow",

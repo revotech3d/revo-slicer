@@ -1183,7 +1183,7 @@ bool Preset::has_cali_lines(PresetBundle* preset_bundle)
 static std::vector<std::string> s_Preset_print_options{
     "layer_height",
     "initial_layer_print_height",
-    "wall_loops", "zone_nozzle_temperature_offset", "zone_paint_temperatures", "zone_paint_flows", "zone_paint_gradient", "zone_paint_depth", "staggered_perimeters", "outer_wall_half_layers", "wave_infill", "wave_solid_infill", "wave_top_surface",
+    "wall_loops", "zone_nozzle_temperature_offset", "zone_paint_temperatures", "zone_paint_flows", "zone_paint_gradient", "zone_paint_depth", "staggered_perimeters", "interlocking_perimeters", "interlocking_perimeters_flow", "outer_wall_half_layers", "wave_infill", "wave_solid_infill", "wave_top_surface",
     "alternate_extra_wall",
     "slice_closing_radius",
     "spiral_mode",
@@ -1535,7 +1535,7 @@ static std::vector<std::string> s_Preset_filament_options {/*"filament_colour", 
     //BBS:temperature_vitrification
     "temperature_vitrification", "reduce_fan_stop_start_freq","dont_slow_down_outer_wall", "slow_down_for_layer_cooling", "fan_min_speed",
     "fan_max_speed", "enable_overhang_bridge_fan", "overhang_fan_speed", "overhang_fan_threshold", "close_fan_the_first_x_layers", "close_additional_fan_first_x_layers", "first_x_layer_fan_speed", "full_fan_speed_layer", "initial_layer_fan_speed", "additional_fan_full_speed_layer", "fan_cooling_layer_time", "slow_down_layer_time", "slow_down_min_speed",
-    "adaptive_nozzle_temperature", "adaptive_nozzle_temperature_boost", "adaptive_nozzle_temperature_drop", "adaptive_nozzle_temperature_reduce", "adaptive_nozzle_temperature_lead", "adaptive_nozzle_temperature_flow",
+    "adaptive_nozzle_temperature", "adaptive_nozzle_temperature_boost", "adaptive_nozzle_temperature_drop", "adaptive_nozzle_temperature_bonding", "adaptive_nozzle_temperature_cooling_time", "adaptive_nozzle_temperature_reduce", "adaptive_nozzle_temperature_lead", "adaptive_nozzle_temperature_flow",
     "filament_start_gcode", "filament_end_gcode", "filament_change_extrusion_role_gcode",
     //exhaust fan control
     "activate_air_filtration","activate_air_filtration_during_print","activate_air_filtration_on_completion","during_print_exhaust_fan_speed","complete_print_exhaust_fan_speed",

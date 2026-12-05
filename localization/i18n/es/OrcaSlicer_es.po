@@ -40291,3 +40291,47 @@ msgstr "(sin clave)"
 # AI Translated
 msgid "[r]evo Desk"
 msgstr "[r]evo Desk"
+
+# AI Translated
+msgid "Interlocking walls"
+msgstr "Paredes entrelazadas"
+
+# AI Translated
+msgid "Shift the inner walls of every second layer by half a line sideways, so each wall rests on the joint between two walls below and the walls interlock across the layers like a woven mat. The layer height stays the same. Only for the Classic wall generator. Experimental."
+msgstr "Desplaza media línea hacia un lado las paredes interiores de cada segunda capa, de modo que cada pared se apoya en la junta entre dos paredes de abajo y las paredes se entrelazan entre capas como un tejido. La altura de capa no cambia. Solo con el generador de paredes clásico. Experimental."
+
+# AI Translated
+msgid "Interlocking walls flow"
+msgstr "Flujo de las paredes entrelazadas"
+
+# AI Translated
+msgid "Flow of the inner walls with Interlocking walls on. A little over the normal flow presses each wall into the groove between the two walls below it."
+msgstr "Flujo de las paredes interiores con las paredes entrelazadas. Un poco más del flujo normal presiona cada pared en la ranura entre las dos paredes de abajo."
+
+# AI Translated
+msgid "Increase for layer bonding"
+msgstr "Aumento para la unión de capas"
+
+# AI Translated
+msgid "Heat the nozzle more on long layers, so the layer below is still warm enough to bond when the next one lands. The slicer estimates how far each layer cools during the layer time and raises the nozzle by what the bond needs, up to this value. Large cross-sections and many parts on the plate gain most. 0 turns it off. Experimental."
+msgstr "Calienta más la boquilla en capas largas, para que la capa de abajo siga lo bastante caliente para unirse cuando llega la siguiente. El laminador estima cuánto se enfría cada capa durante el tiempo de capa y sube la boquilla lo que la unión necesita, como máximo este valor. Las secciones grandes y las placas con muchas piezas son las que más ganan. 0 lo desactiva. Experimental."
+
+# AI Translated
+msgid "Layer cooling time constant"
+msgstr "Constante de tiempo de enfriamiento de capa"
+
+# AI Translated
+msgid "How fast a freshly printed line cools towards the chamber: the time in which it loses about two thirds of its heat above the chamber temperature. Shorter with a strong part fan, longer in a warm chamber. Used by the increase for layer bonding."
+msgstr "Lo rápido que una línea recién impresa se enfría hacia la temperatura de la cámara: el tiempo en que pierde unos dos tercios de su calor por encima de la cámara. Más corto con un ventilador de pieza fuerte, más largo en una cámara caliente. Lo usa el aumento para la unión de capas."
+
+# AI Translated
+msgid "Interlocking walls need the Classic wall generator."
+msgstr "Las paredes entrelazadas necesitan el generador de paredes clásico."
+
+# AI Translated
+msgid "Interlocking walls and Staggered walls cannot be used together."
+msgstr "Las paredes entrelazadas y las paredes escalonadas no se pueden usar juntas."
+
+# AI Translated
+msgid "Enable Interlocking walls to set their flow."
+msgstr "Activa las paredes entrelazadas para ajustar su flujo."

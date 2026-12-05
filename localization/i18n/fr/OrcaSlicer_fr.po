@@ -40230,3 +40230,47 @@ msgstr "(pas de clé)"
 # AI Translated
 msgid "[r]evo Desk"
 msgstr "[r]evo Desk"
+
+# AI Translated
+msgid "Interlocking walls"
+msgstr "Parois imbriquées"
+
+# AI Translated
+msgid "Shift the inner walls of every second layer by half a line sideways, so each wall rests on the joint between two walls below and the walls interlock across the layers like a woven mat. The layer height stays the same. Only for the Classic wall generator. Experimental."
+msgstr "Décale d'une demi-ligne sur le côté les parois intérieures d'une couche sur deux, pour que chaque paroi repose sur le joint entre deux parois de dessous et que les parois s'imbriquent d'une couche à l'autre comme un tressage. La hauteur de couche ne change pas. Uniquement avec le générateur de parois classique. Expérimental."
+
+# AI Translated
+msgid "Interlocking walls flow"
+msgstr "Débit des parois imbriquées"
+
+# AI Translated
+msgid "Flow of the inner walls with Interlocking walls on. A little over the normal flow presses each wall into the groove between the two walls below it."
+msgstr "Débit des parois intérieures avec les parois imbriquées. Un peu plus que le débit normal presse chaque paroi dans le creux entre les deux parois de dessous."
+
+# AI Translated
+msgid "Increase for layer bonding"
+msgstr "Hausse pour la liaison des couches"
+
+# AI Translated
+msgid "Heat the nozzle more on long layers, so the layer below is still warm enough to bond when the next one lands. The slicer estimates how far each layer cools during the layer time and raises the nozzle by what the bond needs, up to this value. Large cross-sections and many parts on the plate gain most. 0 turns it off. Experimental."
+msgstr "Chauffe davantage la buse sur les couches longues, pour que la couche de dessous soit encore assez chaude pour se lier quand la suivante est déposée. Le slicer estime le refroidissement de chaque couche pendant la durée de couche et relève la buse de ce que la liaison demande, au plus de cette valeur. Les grandes sections et les plateaux chargés y gagnent le plus. 0 désactive. Expérimental."
+
+# AI Translated
+msgid "Layer cooling time constant"
+msgstr "Constante de temps de refroidissement des couches"
+
+# AI Translated
+msgid "How fast a freshly printed line cools towards the chamber: the time in which it loses about two thirds of its heat above the chamber temperature. Shorter with a strong part fan, longer in a warm chamber. Used by the increase for layer bonding."
+msgstr "Vitesse à laquelle une ligne fraîchement imprimée refroidit vers la température de l'enceinte : le temps pendant lequel elle perd environ deux tiers de sa chaleur au-dessus de l'enceinte. Plus court avec un ventilateur de pièce puissant, plus long dans une enceinte chaude. Utilisé par la hausse pour la liaison des couches."
+
+# AI Translated
+msgid "Interlocking walls need the Classic wall generator."
+msgstr "Les parois imbriquées nécessitent le générateur de parois classique."
+
+# AI Translated
+msgid "Interlocking walls and Staggered walls cannot be used together."
+msgstr "Les parois imbriquées et les parois décalées ne peuvent pas être utilisées ensemble."
+
+# AI Translated
+msgid "Enable Interlocking walls to set their flow."
+msgstr "Activez les parois imbriquées pour régler leur débit."

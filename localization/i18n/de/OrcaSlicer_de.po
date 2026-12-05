@@ -40785,3 +40785,47 @@ msgstr "(kein Schlüssel)"
 # AI Translated
 msgid "[r]evo Desk"
 msgstr "[r]evo Desk"
+
+# AI Translated
+msgid "Interlocking walls"
+msgstr "Verzahnte Wände"
+
+# AI Translated
+msgid "Shift the inner walls of every second layer by half a line sideways, so each wall rests on the joint between two walls below and the walls interlock across the layers like a woven mat. The layer height stays the same. Only for the Classic wall generator. Experimental."
+msgstr "Verschiebt die Innenwände jeder zweiten Schicht um eine halbe Linie zur Seite, sodass jede Wand auf der Fuge zwischen zwei Wänden darunter liegt und die Wände sich über die Schichten wie ein Geflecht verzahnen. Die Schichthöhe bleibt gleich. Nur mit dem klassischen Wandgenerator. Experimentell."
+
+# AI Translated
+msgid "Interlocking walls flow"
+msgstr "Fluss der verzahnten Wände"
+
+# AI Translated
+msgid "Flow of the inner walls with Interlocking walls on. A little over the normal flow presses each wall into the groove between the two walls below it."
+msgstr "Fluss der Innenwände bei verzahnten Wänden. Etwas mehr als der normale Fluss drückt jede Wand in die Rille zwischen den zwei Wänden darunter."
+
+# AI Translated
+msgid "Increase for layer bonding"
+msgstr "Erhöhung für die Schichthaftung"
+
+# AI Translated
+msgid "Heat the nozzle more on long layers, so the layer below is still warm enough to bond when the next one lands. The slicer estimates how far each layer cools during the layer time and raises the nozzle by what the bond needs, up to this value. Large cross-sections and many parts on the plate gain most. 0 turns it off. Experimental."
+msgstr "Heizt die Düse bei langen Schichten stärker, damit die Schicht darunter noch warm genug zum Verbinden ist, wenn die nächste aufgetragen wird. Der Slicer schätzt, wie stark jede Schicht während der Schichtzeit abkühlt, und erhöht die Düsentemperatur um das, was die Verbindung braucht, höchstens um diesen Wert. Große Querschnitte und viele Teile auf der Platte profitieren am meisten. 0 schaltet es aus. Experimentell."
+
+# AI Translated
+msgid "Layer cooling time constant"
+msgstr "Abkühlzeitkonstante der Schicht"
+
+# AI Translated
+msgid "How fast a freshly printed line cools towards the chamber: the time in which it loses about two thirds of its heat above the chamber temperature. Shorter with a strong part fan, longer in a warm chamber. Used by the increase for layer bonding."
+msgstr "Wie schnell eine frisch gedruckte Linie auf die Kammertemperatur abkühlt: die Zeit, in der sie etwa zwei Drittel ihrer Wärme über der Kammertemperatur verliert. Kürzer mit starkem Bauteillüfter, länger in einer warmen Kammer. Wird von der Erhöhung für die Schichthaftung verwendet."
+
+# AI Translated
+msgid "Interlocking walls need the Classic wall generator."
+msgstr "Verzahnte Wände brauchen den klassischen Wandgenerator."
+
+# AI Translated
+msgid "Interlocking walls and Staggered walls cannot be used together."
+msgstr "Verzahnte und versetzte Wände können nicht zusammen verwendet werden."
+
+# AI Translated
+msgid "Enable Interlocking walls to set their flow."
+msgstr "Verzahnte Wände aktivieren, um ihren Fluss einzustellen."

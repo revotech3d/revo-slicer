@@ -41475,3 +41475,47 @@ msgstr "(klíč není nastaven)"
 # AI Translated
 msgid "[r]evo Desk"
 msgstr "[r]evo Desk"
+
+# AI Translated
+msgid "Interlocking walls"
+msgstr "Zazubené stěny"
+
+# AI Translated
+msgid "Shift the inner walls of every second layer by half a line sideways, so each wall rests on the joint between two walls below and the walls interlock across the layers like a woven mat. The layer height stays the same. Only for the Classic wall generator. Experimental."
+msgstr "Posune vnitřní stěny každé druhé vrstvy o polovinu linky do strany, takže každá stěna leží na spoji dvou stěn pod ní a stěny se mezi vrstvami zazubí jako výplet. Výška vrstvy zůstává stejná. Pouze s klasickým generátorem stěn. Experimentální."
+
+# AI Translated
+msgid "Interlocking walls flow"
+msgstr "Průtok zazubených stěn"
+
+# AI Translated
+msgid "Flow of the inner walls with Interlocking walls on. A little over the normal flow presses each wall into the groove between the two walls below it."
+msgstr "Průtok vnitřních stěn se zapnutými zazubenými stěnami. O něco vyšší než normální průtok vtlačí každou stěnu do drážky mezi dvěma stěnami pod ní."
+
+# AI Translated
+msgid "Increase for layer bonding"
+msgstr "Zvýšení pro spojení vrstev"
+
+# AI Translated
+msgid "Heat the nozzle more on long layers, so the layer below is still warm enough to bond when the next one lands. The slicer estimates how far each layer cools during the layer time and raises the nozzle by what the bond needs, up to this value. Large cross-sections and many parts on the plate gain most. 0 turns it off. Experimental."
+msgstr "Na dlouhých vrstvách víc ohřívá trysku, aby vrstva pod ní byla ještě dost teplá pro spojení, když se pokládá další. Slicer odhadne, jak moc každá vrstva během doby vrstvy vychladne, a zvýší teplotu trysky o tolik, kolik spojení potřebuje, nejvýše o tuto hodnotu. Nejvíc získají velké průřezy a mnoho dílů na podložce. 0 vypíná. Experimentální."
+
+# AI Translated
+msgid "Layer cooling time constant"
+msgstr "Časová konstanta chladnutí vrstvy"
+
+# AI Translated
+msgid "How fast a freshly printed line cools towards the chamber: the time in which it loses about two thirds of its heat above the chamber temperature. Shorter with a strong part fan, longer in a warm chamber. Used by the increase for layer bonding."
+msgstr "Jak rychle čerstvě vytištěná linka chladne k teplotě komory: doba, za kterou ztratí asi dvě třetiny tepla nad teplotou komory. Kratší se silným ventilátorem dílu, delší v teplé komoře. Používá ho zvýšení pro spojení vrstev."
+
+# AI Translated
+msgid "Interlocking walls need the Classic wall generator."
+msgstr "Zazubené stěny vyžadují klasický generátor stěn."
+
+# AI Translated
+msgid "Interlocking walls and Staggered walls cannot be used together."
+msgstr "Zazubené a odsazené stěny nelze použít současně."
+
+# AI Translated
+msgid "Enable Interlocking walls to set their flow."
+msgstr "Zapněte zazubené stěny pro nastavení jejich průtoku."

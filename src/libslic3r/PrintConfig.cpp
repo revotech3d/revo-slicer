@@ -6204,6 +6204,26 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("interlocking_perimeters", coBool);
+    def->label = L("Interlocking walls");
+    def->category = L("Strength");
+    def->tooltip = L("Shift the inner walls of every second layer by half a line sideways, so each wall rests on the joint between "
+                     "two walls below and the walls interlock across the layers like a woven mat. The layer height stays the same. "
+                     "Only for the Classic wall generator. Experimental.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("interlocking_perimeters_flow", coPercent);
+    def->label = L("Interlocking walls flow");
+    def->category = L("Strength");
+    def->tooltip = L("Flow of the inner walls with Interlocking walls on. A little over the normal flow presses each wall into the "
+                     "groove between the two walls below it.");
+    def->sidetext = "%";
+    def->min = 90;
+    def->max = 130;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionPercent(106));
+
     def = this->add("zone_nozzle_temperature_offset", coInt);
     def->label = L("Zone nozzle temperature offset");
     def->category = L("Strength");
@@ -7147,6 +7167,28 @@ void PrintConfigDef::init_fff_params()
     def->max = 60;
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionFloats{ 10. });
+
+    def = this->add("adaptive_nozzle_temperature_bonding", coFloats);
+    def->label = L("Increase for layer bonding");
+    def->tooltip = L("Heat the nozzle more on long layers, so the layer below is still warm enough to bond when the next one "
+                     "lands. The slicer estimates how far each layer cools during the layer time and raises the nozzle by what the "
+                     "bond needs, up to this value. Large cross-sections and many parts on the plate gain most. 0 turns it off. Experimental.");
+    def->sidetext = u8"℃";
+    def->min = 0;
+    def->max = 40;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloats{ 0. });
+
+    def = this->add("adaptive_nozzle_temperature_cooling_time", coFloats);
+    def->label = L("Layer cooling time constant");
+    def->tooltip = L("How fast a freshly printed line cools towards the chamber: the time in which it loses about two thirds of its "
+                     "heat above the chamber temperature. Shorter with a strong part fan, longer in a warm chamber. Used by the "
+                     "increase for layer bonding.");
+    def->sidetext = "s";
+    def->min = 1;
+    def->max = 120;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloats{ 20. });
 
     def = this->add("adaptive_nozzle_temperature_lead", coFloats);
     def->label = L("Look-ahead time");
