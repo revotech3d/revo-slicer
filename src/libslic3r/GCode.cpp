@@ -7,6 +7,7 @@
 #include "Flow.hpp"
 #include "GCode/ThumbnailData.hpp"
 #include "GCode/ToolOrdering.hpp"
+#include "GCode/WallOrder.hpp"
 #include "GCode/SpiralVase.hpp"
 #include "NonPlanar.hpp"
 #include "GCode/PressureEqualizer.hpp"
@@ -9147,6 +9148,55 @@ std::string GCode::extrude_path(const ExtrusionPath& path, const std::string& de
 }
 
 // Extrude perimeters: Decide where to put seams (hide or align seams).
+// [r]evo: see WallOrder.hpp. The seam of a closed wall is where the nozzle enters it; the seam placer is asked for
+// it from the current nozzle position, so a "nearest" seam is measured from there too.
+std::vector<const ExtrusionEntity*> GCode::order_walls_for_travel(const std::vector<const ExtrusionEntity*> &walls) const
+{
+    if (!m_config.wall_travel_order.value || walls.size() < 3 || m_layer == nullptr || m_config.spiral_mode ||
+        dynamic_cast<const SupportLayer*>(m_layer) != nullptr)
+        return walls;
+
+    const Point start = this->last_pos();
+    std::vector<BoundingBox> boxes;
+    std::vector<Point>       entries, exits;
+    boxes.reserve(walls.size());
+    for (const ExtrusionEntity *ee : walls) {
+        Points pts;
+        ee->collect_points(pts);
+        boxes.push_back(pts.empty() ? BoundingBox() : BoundingBox(pts));
+        if (ee->is_loop()) {
+            ExtrusionLoop loop = *static_cast<const ExtrusionLoop*>(ee);
+            float         overhang = 0.f;
+            m_seam_placer.place_seam(m_layer, loop, start, overhang);
+            entries.push_back(loop.first_point());
+            exits.push_back(loop.first_point());
+        } else {
+            entries.push_back(ee->first_point());
+            exits.push_back(ee->last_point());
+        }
+    }
+
+    const std::vector<std::vector<size_t>> groups = WallOrder::group_concentric(boxes, scale_(2.5));
+    std::vector<WallOrder::Unit> units;
+    units.reserve(groups.size());
+    for (const std::vector<size_t> &g : groups)
+        units.push_back({entries[g.front()], exits[g.back()]});
+
+    std::vector<size_t> plain(groups.size());
+    for (size_t i = 0; i < plain.size(); ++i)
+        plain[i] = i;
+    const std::vector<size_t> order = WallOrder::order_units(units, start);
+    if (WallOrder::travel_length(units, order, start) >= WallOrder::travel_length(units, plain, start))
+        return walls;
+
+    std::vector<const ExtrusionEntity*> out;
+    out.reserve(walls.size());
+    for (size_t gi : order)
+        for (size_t wi : groups[gi])
+            out.push_back(walls[wi]);
+    return out;
+}
+
 std::string GCode::extrude_perimeters(const Print &print, const std::vector<ObjectByExtruder::Island::Region> &by_region, bool is_first_layer, bool is_infill_first, bool unsupported_loops_only)
 {
     std::string gcode;
@@ -9161,6 +9211,9 @@ std::string GCode::extrude_perimeters(const Print &print, const std::vector<Obje
             const int zone_temperature = m_config.zone_nozzle_temperature_offset.value;
             if (zone_temperature != 0)
                 gcode += AdaptiveTemperature::zone_marker(zone_temperature);
+
+            // [r]evo: the walls in the order with the least travel between them, from the seams the nozzle really enters.
+            const std::vector<const ExtrusionEntity*> walls = this->order_walls_for_travel(region.perimeters);
 
             // Build the printed prefix once in emission order, scoped to this
             // region. Disabled or zero-length wipes need no support geometry.
@@ -9192,11 +9245,11 @@ std::string GCode::extrude_perimeters(const Print &print, const std::vector<Obje
             // The deferred pass runs after the infill, so the loops the first pass emitted are
             // already down and belong in the prefix an inward wipe may land on.
             if (wipe_support && defer_unsupported && unsupported_loops_only)
-                for (const ExtrusionEntity* ee : region.perimeters)
+                for (const ExtrusionEntity* ee : walls)
                     if (!waits_for_infill(ee))
                         wipe_support->append(*ee);
 
-            for (const ExtrusionEntity* ee : region.perimeters) {
+            for (const ExtrusionEntity* ee : walls) {
                 if (defer_unsupported && waits_for_infill(ee) != unsupported_loops_only)
                     continue;
                 gcode += this->extrude_entity(*ee, "perimeter", -1., region.perimeters,

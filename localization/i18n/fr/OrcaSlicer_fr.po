@@ -40287,3 +40287,11 @@ msgstr "%1% : le responsable a approuvé %4% au lieu de %3% pour %2%, car il don
 # AI Translated
 msgid "Use the approved preset"
 msgstr "Utiliser le préréglage approuvé"
+
+# AI Translated
+msgid "Shortest travel between walls"
+msgstr "Déplacements les plus courts entre les parois"
+
+# AI Translated
+msgid "Print the walls of each island in the order that needs the least travel, measured from the seam where the nozzle really enters each wall. Walls around the same hole or contour keep their inner and outer order. Helps most on parts with many holes, such as grids and honeycombs."
+msgstr "Imprime les parois de chaque îlot dans l'ordre qui demande le moins de déplacements, mesurés depuis la couture où la buse entre réellement dans chaque paroi. Les parois autour d'un même trou ou contour gardent leur ordre intérieur/extérieur. Utile surtout pour les pièces avec beaucoup de trous, comme les grilles et les nids d'abeille."

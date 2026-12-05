@@ -41693,3 +41693,11 @@ msgstr "%1%: kierownik zatwierdził %4% zamiast %3% dla %2%, bo dawał mniej wad
 # AI Translated
 msgid "Use the approved preset"
 msgstr "Użyj zatwierdzonego presetu"
+
+# AI Translated
+msgid "Shortest travel between walls"
+msgstr "Najkrótsze przejazdy między ścianami"
+
+# AI Translated
+msgid "Print the walls of each island in the order that needs the least travel, measured from the seam where the nozzle really enters each wall. Walls around the same hole or contour keep their inner and outer order. Helps most on parts with many holes, such as grids and honeycombs."
+msgstr "Ściany każdej wyspy są drukowane w kolejności z najkrótszymi przejazdami, liczonymi od szwu, w którym dysza naprawdę wchodzi w ścianę. Ściany wokół tego samego otworu lub konturu zachowują kolejność wewnętrzna/zewnętrzna. Najwięcej daje przy detalach z wieloma otworami, np. kratkach i plastrach miodu."

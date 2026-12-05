@@ -300,6 +300,8 @@ set(lisbslic3r_sources
     GCodeReader.hpp
     GCode/RetractWhenCrossingPerimeters.cpp
     GCode/RetractWhenCrossingPerimeters.hpp
+    GCode/WallOrder.cpp
+    GCode/WallOrder.hpp
     GCode/SeamPlacer.cpp
     GCode/SeamPlacer.hpp
     GCode/SeamContour.cpp

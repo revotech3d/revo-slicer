@@ -1202,7 +1202,7 @@ static std::vector<std::string> s_Preset_print_options{
     "bottom_color_penetration_layers",
     "extra_perimeters_on_overhangs", "arc_overhangs",
     "ensure_vertical_shell_thickness",
-    "reduce_crossing_wall",
+    "reduce_crossing_wall", "wall_travel_order",
     "detect_thin_wall",
     "detect_overhang_wall",
     "unsupported_wall_last",

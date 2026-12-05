@@ -284,6 +284,7 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
         //BBS
         "additional_cooling_fan_speed",
         "reduce_crossing_wall",
+        "wall_travel_order",
         "max_travel_detour_distance",
         "printable_area",
         "thumbnail_size",

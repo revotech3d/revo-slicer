@@ -41532,3 +41532,11 @@ msgstr "%1%: vedoucí schválil %4% místo %3% pro %2%, protože dával méně v
 # AI Translated
 msgid "Use the approved preset"
 msgstr "Použít schválený preset"
+
+# AI Translated
+msgid "Shortest travel between walls"
+msgstr "Nejkratší přejezdy mezi stěnami"
+
+# AI Translated
+msgid "Print the walls of each island in the order that needs the least travel, measured from the seam where the nozzle really enters each wall. Walls around the same hole or contour keep their inner and outer order. Helps most on parts with many holes, such as grids and honeycombs."
+msgstr "Tiskne stěny každého ostrova v pořadí s nejkratšími přejezdy, měřenými od švu, kde tryska skutečně vstupuje do stěny. Stěny kolem stejného otvoru nebo obrysu si zachovají pořadí vnitřní/vnější. Nejvíce pomáhá u dílů s mnoha otvory, například mřížek a voštin."

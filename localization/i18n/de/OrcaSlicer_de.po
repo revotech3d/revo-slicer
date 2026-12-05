@@ -40842,3 +40842,11 @@ msgstr "%1%: Die Leitung hat für %2% %4% statt %3% freigegeben, weil es weniger
 # AI Translated
 msgid "Use the approved preset"
 msgstr "Freigegebenes Preset verwenden"
+
+# AI Translated
+msgid "Shortest travel between walls"
+msgstr "Kürzeste Fahrwege zwischen Wänden"
+
+# AI Translated
+msgid "Print the walls of each island in the order that needs the least travel, measured from the seam where the nozzle really enters each wall. Walls around the same hole or contour keep their inner and outer order. Helps most on parts with many holes, such as grids and honeycombs."
+msgstr "Druckt die Wände jeder Insel in der Reihenfolge mit den kürzesten Leerfahrten, gemessen ab der Naht, an der die Düse tatsächlich in die Wand einsetzt. Wände um dasselbe Loch oder dieselbe Kontur behalten ihre Reihenfolge innen/außen. Bringt am meisten bei Teilen mit vielen Löchern, etwa Gittern und Wabenstrukturen."

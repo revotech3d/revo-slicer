@@ -1363,6 +1363,15 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(INITIAL_REDUCE_CROSSING_WALL));
 
+    def = this->add("wall_travel_order", coBool);
+    def->label = L("Shortest travel between walls");
+    def->category = L("Quality");
+    def->tooltip = L("Print the walls of each island in the order that needs the least travel, measured from the seam "
+                     "where the nozzle really enters each wall. Walls around the same hole or contour keep their "
+                     "inner and outer order. Helps most on parts with many holes, such as grids and honeycombs.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(true));
+
     def = this->add("max_travel_detour_distance", coFloatOrPercent);
     def->label = L("Avoid crossing walls - Max detour length");
     def->category = L("Quality");
