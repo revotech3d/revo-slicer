@@ -3580,7 +3580,7 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
             m_nonplanar->set_slope_flow(0.01 * object->config().nonplanar_slope_flow.value);
             // The same outline the clearance angle comes from; without one, the Belt toolhead clearance.
             std::vector<Vec2d> shape;
-            for (const Vec2d &p : print.config().nozzle_shape.values)
+            for (const Vec2d &p : toolhead_profile(print.config()))
                 if (p.x() > EPSILON && p.y() > EPSILON)
                     shape.push_back(p);
             if (shape.empty())

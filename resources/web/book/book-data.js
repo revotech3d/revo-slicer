@@ -29,6 +29,7 @@ BOOK.features = [
      {k: "nonplanar_gap_width", ex: ["0", "4 mm", "8 mm"]},
      {k: "nonplanar_top_along_slope", ex: ["off", "on"]},
      {k: "nonplanar_slope_flow", ex: ["0%", "50%"]},
+     {k: "hotend_model", ex: ["E3D V6", "E3D V6 + sock"]},
      {k: "nozzle_shape", ex: ["0x0", "2.5x1.5, 4.04x1.5, 8x5"]},
      {k: "top_surface_pattern", ex: ["monotonicline", "radial", "turbine"]},
      {k: "enable_arc_fitting", ex: ["off"]}
@@ -173,7 +174,7 @@ BOOK.presets = [
 BOOK.revoKeys = {};
 BOOK.features.forEach(function (f) {
   f.keys.forEach(function (k) {
-    if (/^(nonplanar_|adaptive_nozzle_|hotend_|zone_paint_|motor_resonance_)|^(staggered_perimeters|stress_aligned_infill|wave_infill|wave_solid_infill|wave_top_surface|arc_overhangs|outer_wall_half_layers|nozzle_shape)$/.test(k.k) &&
+    if (/^(nonplanar_|adaptive_nozzle_|hotend_|zone_paint_|motor_resonance_)|^(staggered_perimeters|stress_aligned_infill|wave_infill|wave_solid_infill|wave_top_surface|arc_overhangs|outer_wall_half_layers|nozzle_shape|hotend_model)$/.test(k.k) &&
         !BOOK.revoKeys[k.k])
       BOOK.revoKeys[k.k] = f.id;
   });

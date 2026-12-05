@@ -10,12 +10,21 @@
 #include <utility>
 
 #include "GCodeWriter.hpp"
+#include "HotendModel.hpp"
+#include "PrintConfig.hpp"
 #include "I18N.hpp"
 #include "LocalesUtils.hpp"
 #include "format.hpp"
 #include "libslic3r.h"
 
 namespace Slic3r {
+
+std::vector<Vec2d> toolhead_profile(const PrintConfig &config)
+{
+    if (config.hotend_model.value != HotendModel::Custom)
+        return hotend_profile(config.hotend_model.value);
+    return config.nozzle_shape.values;
+}
 
 double nozzle_clearance_angle_deg(const std::vector<Vec2d> &shape, double clearance_z, double clearance_y)
 {

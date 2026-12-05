@@ -40245,3 +40245,15 @@ msgstr "Ajustes que bloquean este modo:"
 # AI Translated
 msgid "Load the example preset that slices"
 msgstr "Cargar el preset de ejemplo que se lamina"
+
+# AI Translated
+msgid "Hotend model"
+msgstr "Modelo de hotend"
+
+# AI Translated
+msgid "A 3D model of the hotend under the nozzle, used for the steepest slope of non-planar layers and to check that the nozzle never hits the print. E3D V6: nozzle cone, 7 mm hex and the 16 x 20 mm heater block beside the nozzle; with a silicone sock the block is 1 mm larger on every side and lower. Custom uses Nozzle shape."
+msgstr "Un modelo 3D del hotend bajo la boquilla, para la pendiente máxima de las capas no planas y para comprobar que la boquilla nunca toque la pieza. E3D V6: cono de la boquilla, hexágono de 7 mm y bloque calefactor de 16 x 20 mm junto a la boquilla; con funda de silicona el bloque es 1 mm mayor por cada lado y más bajo. Personalizado usa la forma de la boquilla."
+
+# AI Translated
+msgid "E3D V6 with silicone sock"
+msgstr "E3D V6 con funda de silicona"

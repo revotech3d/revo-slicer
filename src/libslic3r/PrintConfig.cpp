@@ -435,6 +435,13 @@ static t_config_enum_values s_keys_map_BeltRotationAxis {
 };
 CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(BeltRotationAxis)
 
+static t_config_enum_values s_keys_map_HotendModel {
+    { "custom",       int(HotendModel::Custom) },
+    { "e3d_v6",       int(HotendModel::E3DV6) },
+    { "e3d_v6_sock",  int(HotendModel::E3DV6Sock) },
+};
+CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(HotendModel)
+
 static t_config_enum_values s_keys_map_FlatBeltMode {
     { "fixed_bed",  int(FlatBeltMode::FixedBed) },
     { "sequential", int(FlatBeltMode::Sequential) },
@@ -2893,6 +2900,18 @@ void PrintConfigDef::init_fff_params()
     def->min = 0;
     def->mode = comDevelop;
     def->set_default_value(new ConfigOptionFloat(2.5));
+
+    def = this->add("hotend_model", coEnum);
+    def->label = L("Hotend model");
+    def->tooltip = L("A 3D model of the hotend under the nozzle, used for the steepest slope of non-planar layers and to "
+                     "check that the nozzle never hits the print. E3D V6: nozzle cone, 7 mm hex and the 16 x 20 mm "
+                     "heater block beside the nozzle; with a silicone sock the block is 1 mm larger on every side and "
+                     "lower. Custom uses Nozzle shape.");
+    def->enum_keys_map = &ConfigOptionEnum<HotendModel>::get_enum_values();
+    def->enum_values   = {"custom", "e3d_v6", "e3d_v6_sock"};
+    def->enum_labels   = {L("Custom"), "E3D V6", L("E3D V6 with silicone sock")};
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionEnum<HotendModel>(HotendModel::Custom));
 
     def = this->add("nozzle_shape", coPoints);
     def->label = L("Nozzle shape");

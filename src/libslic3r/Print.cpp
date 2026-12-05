@@ -525,7 +525,8 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
             || opt_key == "flat_belt_slope_angle"
             || opt_key == "flat_belt_head_clearance_z"
             || opt_key == "flat_belt_head_clearance_y"
-            || opt_key == "nozzle_shape") {
+            || opt_key == "nozzle_shape"
+            || opt_key == "hotend_model") {
             osteps.emplace_back(posSlice);
         } else if (
                opt_key == "belt_support_floor_offset") {

@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "libslic3r/HotendModel.hpp"
 #include "libslic3r/NonPlanar.hpp"
 #include "libslic3r/Point.hpp"
 #include "libslic3r/TriangleMesh.hpp"
@@ -401,4 +402,20 @@ TEST_CASE("Nozzle clearance follows the nozzle outline", "[NonPlanar]")
     CHECK_THAT(clearance.min_tip_z(Vec2d(0., 0.)), WithinAbs(8.5, 1e-9));
     // Out of reach of the outline: no limit.
     CHECK(std::isinf(clearance.min_tip_z(Vec2d(20., 0.))));
+}
+
+TEST_CASE("E3D V6 hotend model gives the clearance angle of its heater block", "[NonPlanar]")
+{
+    const std::vector<Vec2d> bare = hotend_profile(HotendModel::E3DV6);
+    const std::vector<Vec2d> sock = hotend_profile(HotendModel::E3DV6Sock);
+    REQUIRE_FALSE(bare.empty());
+    const double a_bare = nozzle_clearance_angle_deg(bare, 2.5, 11.), a_sock = nozzle_clearance_angle_deg(sock, 2.5, 11.);
+    // The far corner of the block (8, 15.5) mm at 5 mm limits the bare V6, the sock makes it larger and lower.
+    CHECK(a_bare > 15.);
+    CHECK(a_bare < 18.);
+    CHECK(a_sock < a_bare);
+    // Under the hex the model is 1.5 mm above the tip, under the block 5 mm, outside it nothing.
+    CHECK_THAT(hotend_underside(HotendModel::E3DV6, Vec2d(3.5, 0.)), WithinAbs(1.5, 1e-9));
+    CHECK_THAT(hotend_underside(HotendModel::E3DV6, Vec2d(0., 12.)), WithinAbs(5., 1e-9));
+    CHECK(hotend_underside(HotendModel::E3DV6, Vec2d(0., -12.)) < 0.);
 }

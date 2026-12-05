@@ -20,7 +20,7 @@ The whole slicing pipeline (walls, infill, supports, Arachne) works on flat laye
 
 Because the slope of `g` is bounded, `k` and with it the extrusion multiplier change gradually: neighbouring 1 mm pieces of a curved line differ by a few percent at most.
 
-The clearance angle comes from the nozzle outline in the printer settings, `nozzle_shape`: points `(r, z)` around the tip, `r` from the nozzle axis and `z` above the tip, and the angle is the smallest `atan(z / r)`. The fan duct is left out on purpose, because it can be reshaped, while the nozzle and the heater block cannot. Without a shape the angle is `atan(flat_belt_head_clearance_z / flat_belt_head_clearance_y)`, the reach of the nozzle below the whole toolhead over the distance to its edge.
+The clearance angle comes from the toolhead outline. `hotend_model` picks a built-in 3D model of the hotend (`HotendModel.{hpp,cpp}`): the E3D V6 nozzle cone and hex and its 16 x 20 mm heater block beside the nozzle, optionally with a silicone sock. The model is reduced to a profile around the nozzle axis by taking the lowest point at every radius in any direction, so it holds whichever way the block faces; for a bare V6 the far corner of the block limits the angle to about 16°. With `hotend_model` set to Custom the outline is `nozzle_shape`: points `(r, z)` around the tip, `r` from the nozzle axis and `z` above the tip, and the angle is the smallest `atan(z / r)`. The fan duct is left out on purpose, because it can be reshaped, while the nozzle and the heater block cannot. Without a shape the angle is `atan(flat_belt_head_clearance_z / flat_belt_head_clearance_y)`, the reach of the nozzle below the whole toolhead over the distance to its edge.
 
 ## Conical mode
 

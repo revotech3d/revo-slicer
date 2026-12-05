@@ -18,6 +18,7 @@
 
 #include "Point.hpp"
 #include "libslic3r.h"
+#include "HotendModel.hpp"
 #include "CommonDefs.hpp"
 #include "Config.hpp"
 #include "Polygon.hpp"
@@ -838,6 +839,7 @@ CONFIG_OPTION_ENUM_DECLARE_STATIC_MAPS(IroningType)
 CONFIG_OPTION_ENUM_DECLARE_STATIC_MAPS(SlicingMode)
 CONFIG_OPTION_ENUM_DECLARE_STATIC_MAPS(BeltRotationAxis)
 CONFIG_OPTION_ENUM_DECLARE_STATIC_MAPS(FlatBeltMode)
+CONFIG_OPTION_ENUM_DECLARE_STATIC_MAPS(HotendModel)
 CONFIG_OPTION_ENUM_DECLARE_STATIC_MAPS(FlatBeltSeam)
 CONFIG_OPTION_ENUM_DECLARE_STATIC_MAPS(FlatBeltEject)
 CONFIG_OPTION_ENUM_DECLARE_STATIC_MAPS(RemapAxis)
@@ -2122,6 +2124,7 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionFloat,              extruder_clearance_radius))
     ((ConfigOptionFloat,              nozzle_height))
     ((ConfigOptionPoints,             nozzle_shape))
+    ((ConfigOptionEnum<HotendModel>,  hotend_model))
     ((ConfigOptionStrings,            extruder_colour))
     ((ConfigOptionPoints,             extruder_offset))
     ((ConfigOptionBools,              reduce_fan_stop_start_freq))

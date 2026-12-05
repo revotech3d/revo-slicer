@@ -63,6 +63,10 @@ struct NonPlanarParams
 // (r from the nozzle axis, z above the tip, mm). With no usable point, atan(clearance_z / clearance_y).
 double nozzle_clearance_angle_deg(const std::vector<Vec2d> &shape, double clearance_z, double clearance_y);
 
+class PrintConfig;
+// The outline (r, z) of what the nozzle must clear: the hotend model when one is chosen, else nozzle_shape.
+std::vector<Vec2d> toolhead_profile(const PrintConfig &config);
+
 class NonPlanarField
 {
 public:

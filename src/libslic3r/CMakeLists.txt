@@ -510,6 +510,8 @@ set(lisbslic3r_sources
     Support/BeltFloorContext.hpp
     HalfHeightWalls.cpp
     HalfHeightWalls.hpp
+    HotendModel.cpp
+    HotendModel.hpp
     StaggeredPerimeters.cpp
     StaggeredPerimeters.hpp
     Support/SupportCommon.cpp

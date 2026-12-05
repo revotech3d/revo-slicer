@@ -1472,7 +1472,7 @@ std::shared_ptr<const NonPlanarField> PrintObject::build_nonplanar_field() const
                              "Turn off variable layer height and height range modifiers for this object."));
     const PrintConfig &pc = m_print->config();
     NonPlanarParams    params;
-    params.max_angle_deg = nozzle_clearance_angle_deg(pc.nozzle_shape.values, pc.flat_belt_head_clearance_z.value,
+    params.max_angle_deg = nozzle_clearance_angle_deg(toolhead_profile(pc), pc.flat_belt_head_clearance_z.value,
                                                       pc.flat_belt_head_clearance_y.value);
     params.z_base        = m_layers[1]->print_z;
     params.layer_height  = layer_height;

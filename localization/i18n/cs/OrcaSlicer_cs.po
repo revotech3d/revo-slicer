@@ -41429,3 +41429,15 @@ msgstr "Nastavení, která blokují tento režim:"
 # AI Translated
 msgid "Load the example preset that slices"
 msgstr "Načíst ukázkový preset, který se dá slicovat"
+
+# AI Translated
+msgid "Hotend model"
+msgstr "Model hotendu"
+
+# AI Translated
+msgid "A 3D model of the hotend under the nozzle, used for the steepest slope of non-planar layers and to check that the nozzle never hits the print. E3D V6: nozzle cone, 7 mm hex and the 16 x 20 mm heater block beside the nozzle; with a silicone sock the block is 1 mm larger on every side and lower. Custom uses Nozzle shape."
+msgstr "3D model hotendu pod tryskou pro nejstrmější sklon neplanárních vrstev a kontrolu, že se tryska nikdy nedotkne výtisku. E3D V6: kužel trysky, šestihran 7 mm a topný blok 16 x 20 mm vedle trysky; se silikonovou ponožkou je blok na každé straně o 1 mm větší a níž. Vlastní používá Tvar trysky."
+
+# AI Translated
+msgid "E3D V6 with silicone sock"
+msgstr "E3D V6 se silikonovou ponožkou"

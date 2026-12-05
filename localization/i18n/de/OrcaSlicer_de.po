@@ -40739,3 +40739,15 @@ msgstr "Einstellungen, die diesen Modus blockieren:"
 # AI Translated
 msgid "Load the example preset that slices"
 msgstr "Beispiel-Preset laden, das sich slicen lässt"
+
+# AI Translated
+msgid "Hotend model"
+msgstr "Hotend-Modell"
+
+# AI Translated
+msgid "A 3D model of the hotend under the nozzle, used for the steepest slope of non-planar layers and to check that the nozzle never hits the print. E3D V6: nozzle cone, 7 mm hex and the 16 x 20 mm heater block beside the nozzle; with a silicone sock the block is 1 mm larger on every side and lower. Custom uses Nozzle shape."
+msgstr "Ein 3D-Modell des Hotends unter der Düse, für die steilste Neigung nicht-planarer Schichten und die Prüfung, dass die Düse den Druck nie berührt. E3D V6: Düsenkegel, 7-mm-Sechskant und der 16 x 20 mm Heizblock neben der Düse; mit Silikonsocke ist der Block auf jeder Seite 1 mm größer und tiefer. Benutzerdefiniert verwendet die Düsenform."
+
+# AI Translated
+msgid "E3D V6 with silicone sock"
+msgstr "E3D V6 mit Silikonsocke"
