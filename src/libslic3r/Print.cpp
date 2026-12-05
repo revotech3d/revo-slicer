@@ -2318,8 +2318,17 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
                 const ConfigOption *now = m_config.option(key);
                 if (now == nullptr && !m_objects.empty() && m_objects.front()->num_printing_regions() > 0)
                     now = m_objects.front()->printing_region(0).config().option(key);
+                // The values as the settings show them: the label of an enum choice, Yes or No for a switch.
+                auto shown = [def](const std::string &v) -> std::string {
+                    if (def->type == coBool || def->type == coBools)
+                        return v == "1" ? L("Yes") : L("No");
+                    for (size_t i = 0; i < def->enum_values.size() && i < def->enum_labels.size(); ++i)
+                        if (def->enum_values[i] == v)
+                            return I18N::translate(def->enum_labels[i]);
+                    return v.empty() ? std::string("-") : v;
+                };
                 culprits += "\n- " + (def->label.empty() ? key : I18N::translate(def->label)) + ": " +
-                            (now ? now->serialize() : std::string("?")) + " -> " + (value.empty() ? std::string("-") : value);
+                            (now ? shown(now->serialize()) : std::string("?")) + " → " + shown(value);
             }
         auto belt_error = [&working, &culprits, example](std::string msg, const char *opt_key) {
             StringObjectException e;
