@@ -41559,3 +41559,26 @@ msgstr "Na pochyłych ścianach drukuje zewnętrzną ścianę każdej warstwy ja
 #, boost-format
 msgid "Non-planar layers: the nozzle would touch the print in %1% places, first at Z %2% mm, X %3% Y %4%. Check that Nozzle shape in the printer settings matches your nozzle; a smaller outline means a smaller angle and flatter curved layers. Measure the height from the tip to the hex and the hex across corners, and enter them as RxZ points."
 msgstr "Warstwy nieplanarne: dysza dotknęłaby wydruku w %1% miejscach, pierwsze na Z %2% mm, X %3% Y %4%. Sprawdź, czy Kształt dyszy w ustawieniach drukarki zgadza się z Twoją dyszą; mniejszy obrys to mniejszy kąt i bardziej płaskie wygięte warstwy. Zmierz wysokość od końcówki do sześciokąta i szerokość sześciokąta po narożnikach, i wpisz je jako punkty RxZ."
+
+# AI Translated
+msgid "Apply settings that work"
+msgstr "Ustaw działającą konfigurację"
+
+# AI Translated
+msgid "Scale the part to fit"
+msgstr "Przeskaluj część, żeby się zmieściła"
+
+# AI Translated
+#, boost-format
+msgid "Too thick for Endless cloth: the part is %1% mm high and the toolhead clears %2% mm. Scale the part to %2% mm high, or use Long parts for thicker parts."
+msgstr "Za gruba część na tkaninę bez końca: ma %1% mm wysokości, a głowica mieści %2% mm. Przeskaluj ją do %2% mm wysokości albo do grubszych części użyj trybu Długie części."
+
+# AI Translated
+#, boost-format
+msgid "Endless cloth: the joint between segments is %1% mm long (%2% layers) and leaves no room on the bed. Make the cloth thinner or use a larger layer height, or set a shorter Cloth step."
+msgstr "Tkanina bez końca: łączenie segmentów ma %1% mm (%2% warstw) i nie zostawia miejsca na stole. Zrób tkaninę cieńszą albo użyj większej wysokości warstwy, albo ustaw krótszy krok tkaniny."
+
+# AI Translated
+#, boost-format
+msgid "Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."
+msgstr "Tkanina bez końca potrzebuje dłuższego modelu: ma %1% mm wzdłuż taśmy, a przy tym wypełnieniu potrzeba co najmniej %2% mm. Przeskaluj model w osi Y do %2% mm albo wydłuż go w CAD."

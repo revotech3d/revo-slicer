@@ -40153,3 +40153,26 @@ msgstr "Sur les parois inclinées, la paroi externe de chaque couche est imprim�
 #, boost-format
 msgid "Non-planar layers: the nozzle would touch the print in %1% places, first at Z %2% mm, X %3% Y %4%. Check that Nozzle shape in the printer settings matches your nozzle; a smaller outline means a smaller angle and flatter curved layers. Measure the height from the tip to the hex and the hex across corners, and enter them as RxZ points."
 msgstr "Couches non planes : la buse toucherait l'impression en %1% endroits, d'abord à Z %2% mm, X %3% Y %4%. Vérifiez que la forme de la buse dans les réglages de l'imprimante correspond à votre buse ; un contour plus petit donne un angle plus petit et des couches courbes plus plates. Mesurez la hauteur de la pointe à l'hexagone et l'hexagone sur les angles, et entrez-les en points RxZ."
+
+# AI Translated
+msgid "Apply settings that work"
+msgstr "Appliquer des réglages qui fonctionnent"
+
+# AI Translated
+msgid "Scale the part to fit"
+msgstr "Mettre la pièce à l'échelle"
+
+# AI Translated
+#, boost-format
+msgid "Too thick for Endless cloth: the part is %1% mm high and the toolhead clears %2% mm. Scale the part to %2% mm high, or use Long parts for thicker parts."
+msgstr "Trop épais pour le tissu sans fin : la pièce fait %1% mm de haut et la tête dégage %2% mm. Ramenez la pièce à %2% mm de haut, ou utilisez Pièces longues pour les pièces plus épaisses."
+
+# AI Translated
+#, boost-format
+msgid "Endless cloth: the joint between segments is %1% mm long (%2% layers) and leaves no room on the bed. Make the cloth thinner or use a larger layer height, or set a shorter Cloth step."
+msgstr "Tissu sans fin : la jonction entre segments fait %1% mm (%2% couches) et ne laisse pas de place sur le plateau. Rendez le tissu plus fin, prenez une hauteur de couche plus grande ou un pas de tissu plus court."
+
+# AI Translated
+#, boost-format
+msgid "Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."
+msgstr "Le tissu sans fin demande un modèle plus long : il fait %1% mm le long de la bande et il faut au moins %2% mm pour ce remplissage. Étirez le modèle en Y à %2% mm, ou allongez-le en CAO."

@@ -43,6 +43,13 @@ struct StringObjectException
     StringExceptionType         type = STRING_EXCEPT_NOT_DEFINED;   // warning type for tips
     bool is_warning = false;
     std::vector<std::string>    params; // warning params for tips
+    // [r]evo: a fix the error notification offers as one click: settings to change (key, serialized value)
+    // in the process or printer preset, and/or the first object scaled so its length along Y is `fix_length_y`
+    // and its height `fix_height` (mm, 0 = unchanged). `fix_label` is the link text.
+    std::vector<std::pair<std::string, std::string>> fix_config;
+    double                      fix_length_y = 0.;
+    double                      fix_height   = 0.;
+    std::string                 fix_label;
 };
 
 class CanceledException : public std::exception

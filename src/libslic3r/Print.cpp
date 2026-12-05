@@ -2274,15 +2274,52 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
     }
 
     if (this->flat_belt_mode() != FlatBeltMode::FixedBed) {
+        const bool cloth = this->flat_belt_mode() == FlatBeltMode::Cloth;
+        // Every Belt mode error below comes with one click to a configuration that works: all the settings the
+        // mode needs at once, so fixing one problem does not just uncover the next.
+        std::vector<std::pair<std::string, std::string>> working;
+        {
+            auto want = [&working](bool ok, const char *key, const char *value) { if (!ok) working.emplace_back(key, value); };
+            const FlatBeltMode mode       = this->flat_belt_mode();
+            const bool         segmented  = mode == FlatBeltMode::LongParts || mode == FlatBeltMode::Cloth || mode == FlatBeltMode::Plates;
+            want(!m_config.belt_printer.value, "belt_printer", "0");
+            if (mode == FlatBeltMode::Sequential)
+                want(m_config.print_sequence == PrintSequence::ByObject, "print_sequence", "by object");
+            if (segmented) {
+                want(m_config.print_sequence == PrintSequence::ByLayer, "print_sequence", "by layer");
+                want(m_config.use_relative_e_distances.value, "use_relative_e_distances", "1");
+                want(m_config.enable_arc_fitting.value == ArcFittingMode::Disabled, "enable_arc_fitting", "disabled");
+                want(!m_config.enable_prime_tower.value, "enable_prime_tower", "0");
+            }
+            if (cloth && !m_objects.empty() && m_objects.front()->num_printing_regions() > 0) {
+                const PrintRegionConfig &rc = m_objects.front()->printing_region(0).config();
+                if (FlatBelt::infill_cell_y(int(rc.sparse_infill_pattern.value), rc.sparse_infill_density.value, rc.fill_multiline.value,
+                                            1., rc.infill_direction.value, !rc.sparse_infill_rotate_template.value.empty()) <= 0.) {
+                    working.emplace_back("sparse_infill_pattern", "grid");
+                    working.emplace_back("infill_direction", "45");
+                    working.emplace_back("sparse_infill_rotate_template", "");
+                    if (rc.sparse_infill_density.value <= 0. || rc.sparse_infill_density.value >= 100.)
+                        working.emplace_back("sparse_infill_density", "20%");
+                }
+            }
+        }
+        auto belt_error = [&working](std::string msg, const char *opt_key) {
+            StringObjectException e;
+            e.string     = std::move(msg);
+            e.opt_key    = opt_key;
+            e.fix_config = working;
+            // TRN Link in a Belt mode error: changes every setting the mode needs in one go
+            e.fix_label  = L("Apply settings that work");
+            return e;
+        };
         if (m_config.belt_printer.value)
-            return {L("Belt modes are for flat belt printers; turn off tilted belt printing."), nullptr, "belt_printer"};
+            return belt_error(L("Belt modes are for flat belt printers; turn off tilted belt printing."), "belt_printer");
         if (this->flat_belt_mode() == FlatBeltMode::Sequential && m_config.print_sequence != PrintSequence::ByObject)
-            return {L("Sequential Belt mode needs the \"By object\" print sequence."), nullptr, "print_sequence"};
+            return belt_error(L("Sequential Belt mode needs the \"By object\" print sequence."), "print_sequence");
         if (this->flat_belt_mode() == FlatBeltMode::Sequential && m_objects.size() == 1 && m_objects.front()->instances().size() == 1)
             warn(L("Sequential: the preview, print time and filament are for one piece. The printer repeats it, shows the pieces "
                    "done and the time left, and the number of pieces can be changed on the printer while printing."),
                  "flat_belt_copies");
-        const bool cloth = this->flat_belt_mode() == FlatBeltMode::Cloth;
         if (this->flat_belt_mode() == FlatBeltMode::LongParts || cloth) {
             if (m_objects.size() != 1 || m_objects.front()->instances().size() != 1)
                 return {cloth ? L("Endless cloth Belt mode prints a single object.") : L("Long parts Belt mode prints a single object."),
@@ -2290,6 +2327,23 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
             // A part that fits on the bed needs no segments: say so and offer Fixed bed instead of
             // failing later on the segment length. Endless cloth repeats a middle piece, so the length check
             // comes with the segments when the G-code is written.
+            if (cloth) {
+                // Checked here as well as when the G-code is written, so the error can offer to scale the part.
+                const PrintInstance &inst  = m_objects.front()->instances().front();
+                const double height    = inst.model_instance->get_object()->instance_bounding_box(*inst.model_instance).size().z();
+                const double clearance = FlatBelt::CLEARANCE_SAFETY * m_config.flat_belt_head_clearance_z.value;
+                if (height > clearance + EPSILON) {
+                    StringObjectException e = belt_error(
+                        // TRN Endless cloth. %1%: part height, %2%: the height the toolhead clears, both in mm.
+                        format(L("Too thick for Endless cloth: the part is %1% mm high and the toolhead clears %2% mm. "
+                                 "Scale the part to %2% mm high, or use Long parts for thicker parts."),
+                               std::round(height * 10.) / 10., std::floor(clearance * 10.) / 10.),
+                        "flat_belt_mode");
+                    e.fix_height = std::floor(clearance * 10.) / 10.;
+                    e.fix_label  = L("Scale the part to fit");
+                    return e;
+                }
+            }
             if (!cloth) {
                 const PrintInstance &inst = m_objects.front()->instances().front();
                 const double length = inst.model_instance->get_object()->instance_bounding_box(*inst.model_instance).size().y();
@@ -2313,13 +2367,13 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
                 }
             }
             if (m_config.print_sequence != PrintSequence::ByLayer)
-                return {L("Long parts Belt mode needs the \"By layer\" print sequence."), nullptr, "print_sequence"};
+                return belt_error(L("Long parts Belt mode needs the \"By layer\" print sequence."), "print_sequence");
             if (!m_config.use_relative_e_distances.value)
-                return {L("Long parts Belt mode needs relative E distances."), nullptr, "use_relative_e_distances"};
+                return belt_error(L("Long parts Belt mode needs relative E distances."), "use_relative_e_distances");
             if (m_config.enable_arc_fitting.value != ArcFittingMode::Disabled)
-                return {L("Long parts Belt mode needs Arc fitting disabled."), nullptr, "enable_arc_fitting"};
+                return belt_error(L("Long parts Belt mode needs Arc fitting disabled."), "enable_arc_fitting");
             if (m_config.enable_prime_tower.value)
-                return {L("Long parts Belt mode does not support a prime tower."), nullptr, "enable_prime_tower"};
+                return belt_error(L("Long parts Belt mode does not support a prime tower."), "enable_prime_tower");
             if (this->extruders().size() > 1)
                 return {L("Long parts Belt mode prints with a single filament."), nullptr, "flat_belt_mode"};
             if (cloth) {
@@ -2327,9 +2381,9 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
                 if (FlatBelt::infill_cell_y(int(rc.sparse_infill_pattern.value), rc.sparse_infill_density.value, rc.fill_multiline.value,
                                             1., rc.infill_direction.value, !rc.sparse_infill_rotate_template.value.empty()) <= 0.)
                     // xgettext:no-c-format, no-boost-format
-                    return {L("Endless cloth prints Grid, Rectilinear or Zig zag infill at 0 or 45 degrees, below 100 % density, "
-                              "so the pattern runs on across the seams."),
-                            nullptr, "sparse_infill_pattern"};
+                    return belt_error(L("Endless cloth prints Grid, Rectilinear or Zig zag infill at 0 or 45 degrees, below 100 % density, "
+                                        "so the pattern runs on across the seams."),
+                                      "sparse_infill_pattern");
             }
             warn(cloth || m_config.flat_belt_endless.value ?
                      L("Endless: the preview, print time and filament cover the first segment and one repeat. "
@@ -2340,13 +2394,13 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
         if (this->flat_belt_mode() == FlatBeltMode::Plates) {
             // the plate is replayed by FlatBelt::repeat_plates(), the same straight-move G-code as Long parts
             if (m_config.print_sequence != PrintSequence::ByLayer)
-                return {L("Plates Belt mode needs the \"By layer\" print sequence."), nullptr, "print_sequence"};
+                return belt_error(L("Plates Belt mode needs the \"By layer\" print sequence."), "print_sequence");
             if (!m_config.use_relative_e_distances.value)
-                return {L("Plates Belt mode needs relative E distances."), nullptr, "use_relative_e_distances"};
+                return belt_error(L("Plates Belt mode needs relative E distances."), "use_relative_e_distances");
             if (m_config.enable_arc_fitting.value != ArcFittingMode::Disabled)
-                return {L("Plates Belt mode needs Arc fitting disabled."), nullptr, "enable_arc_fitting"};
+                return belt_error(L("Plates Belt mode needs Arc fitting disabled."), "enable_arc_fitting");
             if (m_config.enable_prime_tower.value)
-                return {L("Plates Belt mode does not support a prime tower."), nullptr, "enable_prime_tower"};
+                return belt_error(L("Plates Belt mode does not support a prime tower."), "enable_prime_tower");
             if (this->extruders().size() > 1)
                 return {L("Plates Belt mode prints with a single filament."), nullptr, "flat_belt_mode"};
             warn(L("Plates: the preview, print time and filament are for one plate. The printer repeats it, shows the plates "

@@ -630,6 +630,10 @@ public:
     void notify_painting_removed();
     void changed_mesh(int obj_idx);
 
+    // [r]evo: one-click fixes from error notifications. Settings go to the process or printer preset that has them;
+    // the first object is scaled so its length along Y and/or its height match (mm, 0 = unchanged).
+    void apply_config_fix(const std::vector<std::pair<std::string, std::string>> &fix);
+    void scale_first_object_to(double length_y, double height);
     void changed_object(ModelObject &object);
     void changed_object(int obj_idx);
     void changed_objects(const std::vector<size_t>& object_idxs);

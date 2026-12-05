@@ -24,7 +24,7 @@ namespace FlatBelt {
 // Kept clear at the front and back edge of the bed.
 static constexpr double BED_MARGIN = 5.;
 // The toolhead clearance is used at 80 %, so a slightly bigger toolhead than measured still clears.
-static constexpr double CLEARANCE_SAFETY = 0.8;
+// CLEARANCE_SAFETY is declared in FlatBelt.hpp.
 static constexpr double TRAVEL_HOP = 0.4;
 
 LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, size_t layer_count)
@@ -87,7 +87,7 @@ LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t l
     const double clearance = CLEARANCE_SAFETY * config.flat_belt_head_clearance_z.value;
     if (part_height > clearance)
         throw SlicingError(format(_u8L("Too thick for Endless cloth: the part is %1% mm high and the toolhead clears %2% mm. "
-                                       "Use Long parts for thicker parts."),
+                                       "Scale the part to %2% mm high, or use Long parts for thicker parts."),
                                   std::round(part_height * 10.) / 10., std::round(clearance * 10.) / 10.));
     plan.cloth   = true;
     plan.steps   = true;
@@ -107,9 +107,22 @@ LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t l
         advance = std::min(advance, 0.5 * (part_length - plan.seam - 1.));
     if (cell > 0.)
         advance = std::floor(advance / cell + 1e-9) * cell;
-    if (advance < std::max(10., cell))
-        throw SlicingError(format(_u8L("Endless cloth needs a longer model: at least %1% mm along the belt for this infill."),
-                                  std::ceil(2. * std::max(10., cell) + plan.seam + 1.)));
+    // The shortest segment: 10 mm, rounded up to whole infill cells. The model must hold two of them and the seam,
+    // so a model of exactly the length the message asks for passes (the rounding down above cannot fail it).
+    const double min_advance = cell > 0. ? std::ceil(std::max(10., cell) / cell - 1e-9) * cell : 10.;
+    if (advance < min_advance - 1e-9) {
+        const double need = std::ceil(2. * min_advance + plan.seam + 1.);
+        if (window - plan.seam < min_advance)
+            // TRN Endless cloth. %1%: seam length in mm, %2%: number of layers.
+            throw SlicingError(format(_u8L("Endless cloth: the joint between segments is %1% mm long (%2% layers) and leaves no room "
+                                           "on the bed. Make the cloth thinner or use a larger layer height, or set a shorter "
+                                           "Cloth step."),
+                                      std::lround(plan.seam), layer_count));
+        // TRN Endless cloth. %1%: model length now, %2%: length needed, both in mm.
+        throw SlicingError(format(_u8L("Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm "
+                                       "for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."),
+                                  std::lround(part_length), need));
+    }
     plan.advance = advance;
     plan.bed_y_min += window - (plan.advance + plan.seam);
     return plan;

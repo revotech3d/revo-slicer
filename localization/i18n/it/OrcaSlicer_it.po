@@ -40963,3 +40963,26 @@ msgstr "Sulle pareti inclinate, la parete esterna di ogni strato viene stampata 
 #, boost-format
 msgid "Non-planar layers: the nozzle would touch the print in %1% places, first at Z %2% mm, X %3% Y %4%. Check that Nozzle shape in the printer settings matches your nozzle; a smaller outline means a smaller angle and flatter curved layers. Measure the height from the tip to the hex and the hex across corners, and enter them as RxZ points."
 msgstr "Strati non planari: l'ugello toccherebbe la stampa in %1% punti, il primo a Z %2% mm, X %3% Y %4%. Verifica che la forma dell'ugello nelle impostazioni della stampante corrisponda al tuo ugello; un profilo più piccolo significa un angolo minore e strati curvi più piatti. Misura l'altezza dalla punta all'esagono e l'esagono sugli spigoli, e inseriscili come punti RxZ."
+
+# AI Translated
+msgid "Apply settings that work"
+msgstr "Applica impostazioni funzionanti"
+
+# AI Translated
+msgid "Scale the part to fit"
+msgstr "Scala il pezzo per farlo entrare"
+
+# AI Translated
+#, boost-format
+msgid "Too thick for Endless cloth: the part is %1% mm high and the toolhead clears %2% mm. Scale the part to %2% mm high, or use Long parts for thicker parts."
+msgstr "Troppo spesso per il tessuto infinito: il pezzo è alto %1% mm e la testina libera %2% mm. Scala il pezzo a %2% mm di altezza o usa Pezzi lunghi per pezzi più spessi."
+
+# AI Translated
+#, boost-format
+msgid "Endless cloth: the joint between segments is %1% mm long (%2% layers) and leaves no room on the bed. Make the cloth thinner or use a larger layer height, or set a shorter Cloth step."
+msgstr "Tessuto infinito: la giunzione tra i segmenti è lunga %1% mm (%2% strati) e non lascia spazio sul piano. Rendi il tessuto più sottile, usa un'altezza di strato maggiore o un passo del tessuto più corto."
+
+# AI Translated
+#, boost-format
+msgid "Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."
+msgstr "Il tessuto infinito richiede un modello più lungo: misura %1% mm lungo il nastro e per questo riempimento servono almeno %2% mm. Scala il modello in Y a %2% mm o allungalo nel CAD."

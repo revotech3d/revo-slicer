@@ -22375,6 +22375,46 @@ void Plater::apply_print_config(const std::function<void(DynamicPrintConfig&)> &
     this->on_config_change(*tab->get_config());
 }
 
+void Plater::apply_config_fix(const std::vector<std::pair<std::string, std::string>> &fix)
+{
+    for (Preset::Type type : {Preset::TYPE_PRINT, Preset::TYPE_PRINTER}) {
+        Tab *tab = wxGetApp().get_tab(type);
+        if (tab == nullptr)
+            continue;
+        DynamicPrintConfig cfg     = type == Preset::TYPE_PRINT ? wxGetApp().preset_bundle->prints.get_edited_preset().config :
+                                                                  wxGetApp().preset_bundle->printers.get_edited_preset().config;
+        bool               changed = false;
+        for (const auto &[key, value] : fix)
+            if (cfg.has(key)) {
+                ConfigSubstitutionContext ctx(ForwardCompatibilitySubstitutionRule::Disable);
+                cfg.set_deserialize(key, value, ctx);
+                changed = true;
+            }
+        if (changed) {
+            tab->load_config(cfg);
+            this->on_config_change(*tab->get_config());
+        }
+    }
+}
+
+void Plater::scale_first_object_to(double length_y, double height)
+{
+    Model &model = this->model();
+    if (model.objects.empty() || model.objects.front()->instances.empty())
+        return;
+    ModelObject   &object = *model.objects.front();
+    ModelInstance &inst   = *object.instances.front();
+    const Vec3d    size   = object.instance_bounding_box(inst).size();
+    Vec3d          factor = inst.get_scaling_factor();
+    if (length_y > 0. && size.y() > EPSILON)
+        factor.y() *= length_y / size.y();
+    if (height > 0. && size.z() > EPSILON)
+        factor.z() *= height / size.z();
+    inst.set_scaling_factor(factor);
+    object.invalidate_bounding_box();
+    this->changed_object(0);
+}
+
 void Plater::on_config_change(const DynamicPrintConfig &config)
 {
     bool update_scheduled = false;

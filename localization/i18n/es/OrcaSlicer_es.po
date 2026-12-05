@@ -40214,3 +40214,26 @@ msgstr "En paredes inclinadas, la pared exterior de cada capa se imprime como do
 #, boost-format
 msgid "Non-planar layers: the nozzle would touch the print in %1% places, first at Z %2% mm, X %3% Y %4%. Check that Nozzle shape in the printer settings matches your nozzle; a smaller outline means a smaller angle and flatter curved layers. Measure the height from the tip to the hex and the hex across corners, and enter them as RxZ points."
 msgstr "Capas no planas: la boquilla tocaría la pieza en %1% puntos, el primero en Z %2% mm, X %3% Y %4%. Comprueba que la forma de la boquilla en los ajustes de la impresora coincide con tu boquilla; un contorno menor da un ángulo menor y capas curvas más planas. Mide la altura de la punta al hexágono y el hexágono entre esquinas, e introdúcelos como puntos RxZ."
+
+# AI Translated
+msgid "Apply settings that work"
+msgstr "Aplicar ajustes que funcionan"
+
+# AI Translated
+msgid "Scale the part to fit"
+msgstr "Escalar la pieza para que quepa"
+
+# AI Translated
+#, boost-format
+msgid "Too thick for Endless cloth: the part is %1% mm high and the toolhead clears %2% mm. Scale the part to %2% mm high, or use Long parts for thicker parts."
+msgstr "Demasiado grueso para tejido sin fin: la pieza mide %1% mm de alto y el cabezal libra %2% mm. Escala la pieza a %2% mm de alto o usa Piezas largas para piezas más gruesas."
+
+# AI Translated
+#, boost-format
+msgid "Endless cloth: the joint between segments is %1% mm long (%2% layers) and leaves no room on the bed. Make the cloth thinner or use a larger layer height, or set a shorter Cloth step."
+msgstr "Tejido sin fin: la unión entre segmentos mide %1% mm (%2% capas) y no deja sitio en la cama. Haz el tejido más fino, usa una altura de capa mayor o un paso de tejido más corto."
+
+# AI Translated
+#, boost-format
+msgid "Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."
+msgstr "El tejido sin fin necesita un modelo más largo: mide %1% mm a lo largo de la banda y con este relleno hacen falta al menos %2% mm. Escala el modelo en Y a %2% mm o alárgalo en CAD."

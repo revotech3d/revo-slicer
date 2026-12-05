@@ -40708,3 +40708,26 @@ msgstr "An schrägen Wänden wird die Außenwand jeder Schicht als zwei Schleife
 #, boost-format
 msgid "Non-planar layers: the nozzle would touch the print in %1% places, first at Z %2% mm, X %3% Y %4%. Check that Nozzle shape in the printer settings matches your nozzle; a smaller outline means a smaller angle and flatter curved layers. Measure the height from the tip to the hex and the hex across corners, and enter them as RxZ points."
 msgstr "Nicht-planare Schichten: die Düse würde den Druck an %1% Stellen berühren, zuerst bei Z %2% mm, X %3% Y %4%. Prüfen Sie, ob die Düsenform in den Druckereinstellungen zu Ihrer Düse passt; ein kleinerer Umriss bedeutet einen kleineren Winkel und flachere gebogene Schichten. Messen Sie die Höhe von der Spitze bis zum Sechskant und den Sechskant über Eck, und tragen Sie sie als RxZ-Punkte ein."
+
+# AI Translated
+msgid "Apply settings that work"
+msgstr "Funktionierende Einstellungen übernehmen"
+
+# AI Translated
+msgid "Scale the part to fit"
+msgstr "Teil passend skalieren"
+
+# AI Translated
+#, boost-format
+msgid "Too thick for Endless cloth: the part is %1% mm high and the toolhead clears %2% mm. Scale the part to %2% mm high, or use Long parts for thicker parts."
+msgstr "Zu dick für Endlosgewebe: das Teil ist %1% mm hoch und der Werkzeugkopf hat %2% mm Freiraum. Skalieren Sie das Teil auf %2% mm Höhe oder nutzen Sie Lange Teile für dickere Teile."
+
+# AI Translated
+#, boost-format
+msgid "Endless cloth: the joint between segments is %1% mm long (%2% layers) and leaves no room on the bed. Make the cloth thinner or use a larger layer height, or set a shorter Cloth step."
+msgstr "Endlosgewebe: die Verbindung zwischen Segmenten ist %1% mm lang (%2% Schichten) und lässt keinen Platz auf dem Bett. Machen Sie das Gewebe dünner, nutzen Sie eine größere Schichthöhe oder einen kürzeren Gewebeschritt."
+
+# AI Translated
+#, boost-format
+msgid "Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."
+msgstr "Endlosgewebe braucht ein längeres Modell: es ist %1% mm lang entlang des Bands und braucht für diese Füllung mindestens %2% mm. Skalieren Sie das Modell in Y auf %2% mm oder verlängern Sie es im CAD."

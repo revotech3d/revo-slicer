@@ -35,6 +35,10 @@ class DynamicPrintConfig;
 //     the finished segment while a step minus the tooth depth is longer than its front.
 namespace FlatBelt {
 
+// Share of the toolhead clearance a part may use: room for a warped edge.
+constexpr double CLEARANCE_SAFETY = 0.8;
+
+
 struct LongPartsPlan
 {
     bool   steps     = false; // Steps or V-steps seam, otherwise Slope

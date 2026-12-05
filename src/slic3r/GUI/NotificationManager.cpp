@@ -1944,6 +1944,20 @@ void NotificationManager::push_validate_error_notification(StringObjectException
         set_slicing_progress_hidden();
         return;
     }
+    if (!error.fix_config.empty() || error.fix_length_y > 0. || error.fix_height > 0.) {
+        // [r]evo: the error carries settings that work (and/or a scale for the part); one click applies them.
+        auto callback = [fix = error.fix_config, length_y = error.fix_length_y, height = error.fix_height](wxEvtHandler *) {
+            if (length_y > 0. || height > 0.)
+                wxGetApp().plater()->scale_first_object_to(length_y, height);
+            if (!fix.empty())
+                wxGetApp().plater()->apply_config_fix(fix);
+            return true;
+        };
+        push_notification_data({NotificationType::ValidateError, NotificationLevel::ErrorNotificationLevel, 0,
+                                _u8L("Error:") + "\n" + error.string, into_u8(wxGetTranslation(from_u8(error.fix_label))), callback}, 0);
+        set_slicing_progress_hidden();
+        return;
+    }
     auto po = dynamic_cast<PrintObjectBase const *>(error.object);
     auto mo = po ? po->model_object() : dynamic_cast<ModelObject const *>(error.object);
     //ORCA: Update to handle ModelInstance selection for validation errors with fallback
