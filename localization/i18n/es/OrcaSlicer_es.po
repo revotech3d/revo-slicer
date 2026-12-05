@@ -40237,3 +40237,11 @@ msgstr "Tejido sin fin: la unión entre segmentos mide %1% mm (%2% capas) y no d
 #, boost-format
 msgid "Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."
 msgstr "El tejido sin fin necesita un modelo más largo: mide %1% mm a lo largo de la banda y con este relleno hacen falta al menos %2% mm. Escala el modelo en Y a %2% mm o alárgalo en CAD."
+
+# AI Translated
+msgid "Settings that block this mode:"
+msgstr "Ajustes que bloquean este modo:"
+
+# AI Translated
+msgid "Load the example preset that slices"
+msgstr "Cargar el preset de ejemplo que se lamina"

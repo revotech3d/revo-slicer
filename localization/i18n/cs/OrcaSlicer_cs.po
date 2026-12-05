@@ -41421,3 +41421,11 @@ msgstr "Nekonečná tkanina: spoj mezi segmenty má %1% mm (%2% vrstev) a nenech
 #, boost-format
 msgid "Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."
 msgstr "Nekonečná tkanina potřebuje delší model: podél pásu má %1% mm a pro tuto výplň potřebuje aspoň %2% mm. Změňte měřítko modelu v ose Y na %2% mm, nebo ho prodlužte v CAD."
+
+# AI Translated
+msgid "Settings that block this mode:"
+msgstr "Nastavení, která blokují tento režim:"
+
+# AI Translated
+msgid "Load the example preset that slices"
+msgstr "Načíst ukázkový preset, který se dá slicovat"

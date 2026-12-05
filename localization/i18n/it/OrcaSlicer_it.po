@@ -40986,3 +40986,11 @@ msgstr "Tessuto infinito: la giunzione tra i segmenti è lunga %1% mm (%2% strat
 #, boost-format
 msgid "Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."
 msgstr "Il tessuto infinito richiede un modello più lungo: misura %1% mm lungo il nastro e per questo riempimento servono almeno %2% mm. Scala il modello in Y a %2% mm o allungalo nel CAD."
+
+# AI Translated
+msgid "Settings that block this mode:"
+msgstr "Impostazioni che bloccano questa modalità:"
+
+# AI Translated
+msgid "Load the example preset that slices"
+msgstr "Carica il preset di esempio che si slicea"

@@ -40731,3 +40731,11 @@ msgstr "Endlosgewebe: die Verbindung zwischen Segmenten ist %1% mm lang (%2% Sch
 #, boost-format
 msgid "Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."
 msgstr "Endlosgewebe braucht ein längeres Modell: es ist %1% mm lang entlang des Bands und braucht für diese Füllung mindestens %2% mm. Skalieren Sie das Modell in Y auf %2% mm oder verlängern Sie es im CAD."
+
+# AI Translated
+msgid "Settings that block this mode:"
+msgstr "Einstellungen, die diesen Modus blockieren:"
+
+# AI Translated
+msgid "Load the example preset that slices"
+msgstr "Beispiel-Preset laden, das sich slicen lässt"

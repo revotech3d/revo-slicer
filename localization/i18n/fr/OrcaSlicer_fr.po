@@ -40176,3 +40176,11 @@ msgstr "Tissu sans fin : la jonction entre segments fait %1% mm (%2% couches) et
 #, boost-format
 msgid "Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."
 msgstr "Le tissu sans fin demande un modèle plus long : il fait %1% mm le long de la bande et il faut au moins %2% mm pour ce remplissage. Étirez le modèle en Y à %2% mm, ou allongez-le en CAO."
+
+# AI Translated
+msgid "Settings that block this mode:"
+msgstr "Réglages qui bloquent ce mode :"
+
+# AI Translated
+msgid "Load the example preset that slices"
+msgstr "Charger le préréglage d'exemple qui se tranche"

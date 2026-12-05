@@ -41582,3 +41582,11 @@ msgstr "Tkanina bez końca: łączenie segmentów ma %1% mm (%2% warstw) i nie z
 #, boost-format
 msgid "Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."
 msgstr "Tkanina bez końca potrzebuje dłuższego modelu: ma %1% mm wzdłuż taśmy, a przy tym wypełnieniu potrzeba co najmniej %2% mm. Przeskaluj model w osi Y do %2% mm albo wydłuż go w CAD."
+
+# AI Translated
+msgid "Settings that block this mode:"
+msgstr "Ustawienia, które blokują ten tryb:"
+
+# AI Translated
+msgid "Load the example preset that slices"
+msgstr "Wczytaj przykładowy preset, który się tnie"

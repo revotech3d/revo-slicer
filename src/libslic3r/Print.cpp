@@ -2303,13 +2303,35 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
                 }
             }
         }
-        auto belt_error = [&working](std::string msg, const char *opt_key) {
+        // The example preset of the mode slices for sure; the error loads it and names the settings that got in the way.
+        const char *example = nullptr;
+        switch (this->flat_belt_mode()) {
+        case FlatBeltMode::Cloth:      example = "0.20mm Example Belt Endless Cloth @Revon"; break;
+        case FlatBeltMode::LongParts:  example = "0.20mm Example Belt Long Part @Revon"; break;
+        case FlatBeltMode::Plates:     example = "0.20mm Example Belt Plates @Revon"; break;
+        case FlatBeltMode::Sequential: example = "0.20mm Example Belt Series @Revon"; break;
+        default: break;
+        }
+        std::string culprits;
+        for (const auto &[key, value] : working)
+            if (const ConfigOptionDef *def = print_config_def.get(key)) {
+                const ConfigOption *now = m_config.option(key);
+                if (now == nullptr && !m_objects.empty() && m_objects.front()->num_printing_regions() > 0)
+                    now = m_objects.front()->printing_region(0).config().option(key);
+                culprits += "\n- " + (def->label.empty() ? key : I18N::translate(def->label)) + ": " +
+                            (now ? now->serialize() : std::string("?")) + " -> " + (value.empty() ? std::string("-") : value);
+            }
+        auto belt_error = [&working, &culprits, example](std::string msg, const char *opt_key) {
             StringObjectException e;
-            e.string     = std::move(msg);
+            e.string = std::move(msg);
+            if (!culprits.empty())
+                // TRN Belt mode error, followed by a list of settings with their current and working values
+                e.string += "\n" + L("Settings that block this mode:") + culprits;
             e.opt_key    = opt_key;
             e.fix_config = working;
-            // TRN Link in a Belt mode error: changes every setting the mode needs in one go
-            e.fix_label  = L("Apply settings that work");
+            e.fix_preset = example ? example : "";
+            // TRN Link in a Belt mode error: loads the mode's example preset and fixes the printer settings
+            e.fix_label  = example ? L("Load the example preset that slices") : L("Apply settings that work");
             return e;
         };
         if (m_config.belt_printer.value)

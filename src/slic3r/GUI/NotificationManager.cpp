@@ -1944,9 +1944,13 @@ void NotificationManager::push_validate_error_notification(StringObjectException
         set_slicing_progress_hidden();
         return;
     }
-    if (!error.fix_config.empty() || error.fix_length_y > 0. || error.fix_height > 0.) {
+    if (!error.fix_config.empty() || !error.fix_preset.empty() || error.fix_length_y > 0. || error.fix_height > 0.) {
         // [r]evo: the error carries settings that work (and/or a scale for the part); one click applies them.
-        auto callback = [fix = error.fix_config, length_y = error.fix_length_y, height = error.fix_height](wxEvtHandler *) {
+        auto callback = [fix = error.fix_config, preset = error.fix_preset, length_y = error.fix_length_y,
+                         height = error.fix_height](wxEvtHandler *) {
+            if (!preset.empty())
+                if (Tab *tab = wxGetApp().get_tab(Preset::TYPE_PRINT))
+                    tab->select_preset(preset);
             if (length_y > 0. || height > 0.)
                 wxGetApp().plater()->scale_first_object_to(length_y, height);
             if (!fix.empty())

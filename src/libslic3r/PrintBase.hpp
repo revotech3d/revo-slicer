@@ -50,6 +50,8 @@ struct StringObjectException
     double                      fix_length_y = 0.;
     double                      fix_height   = 0.;
     std::string                 fix_label;
+    // [r]evo: a process preset known to slice in this mode, loaded by the same click before `fix_config`.
+    std::string                 fix_preset;
 };
 
 class CanceledException : public std::exception
