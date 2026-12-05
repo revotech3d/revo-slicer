@@ -669,7 +669,7 @@ void PrintObject::make_perimeters()
             if (layerm->region().config().staggered_perimeters.value)
                 apply_staggered_perimeters(layerm->perimeters, layer_idx, m_layers.size(), m_layers[layer_idx]->height);
             else if (layer_idx > 0 && layerm->region().config().interlocking_perimeters.value &&
-                     layerm->region().config().wall_generator.value == PerimeterGeneratorType::Classic)
+                     this->config().wall_generator.value == PerimeterGeneratorType::Classic)
                 // Interlocking walls, see StaggeredPerimeters.hpp; the shift itself is in the perimeter generator.
                 apply_interlocking_flow(layerm->perimeters, layerm->region().config().interlocking_perimeters_flow.value / 100.);
 
