@@ -41010,3 +41010,28 @@ msgstr "E3D V6 con calza in silicone"
 # AI Translated
 msgid "DropEffect neXtG UHF + Cartographer (Stealthburner)"
 msgstr "DropEffect neXtG UHF + Cartographer (Stealthburner)"
+
+# AI Translated
+msgid "[r]evo Desk..."
+msgstr "[r]evo Desk..."
+
+# AI Translated
+msgid "Set up the e-paper desk module"
+msgstr "Configura il modulo da scrivania e-paper"
+
+# AI Translated
+#, boost-format
+msgid "[r]evo Desk finds the farm hub on this network and takes the key from it by itself.\n\nSet it up once: power it on, connect your phone to the Wi-Fi network revo-desk-..., and choose your network. To set it up again, press reset twice within 5 seconds.\n\nIf the printer asks for the manager login, enter these in the module's form:\nHub address: %1%\nAPI key: %2%"
+msgstr "[r]evo Desk trova da solo l'hub della farm in questa rete e ne prende la chiave.\n\nConfiguralo una volta: accendilo, collega il telefono alla rete Wi-Fi revo-desk-... e scegli la tua rete. Per configurarlo di nuovo, premi reset due volte entro 5 secondi.\n\nSe la stampante chiede l'accesso del responsabile, inserisci nel modulo:\nIndirizzo hub: %1%\nChiave API: %2%"
+
+# AI Translated
+msgid "(no printer address set)"
+msgstr "(nessun indirizzo stampante)"
+
+# AI Translated
+msgid "(no key set)"
+msgstr "(nessuna chiave)"
+
+# AI Translated
+msgid "[r]evo Desk"
+msgstr "[r]evo Desk"

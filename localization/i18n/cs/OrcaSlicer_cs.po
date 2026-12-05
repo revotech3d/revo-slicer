@@ -41445,3 +41445,28 @@ msgstr "E3D V6 se silikonovou ponožkou"
 # AI Translated
 msgid "DropEffect neXtG UHF + Cartographer (Stealthburner)"
 msgstr "DropEffect neXtG UHF + Cartographer (Stealthburner)"
+
+# AI Translated
+msgid "[r]evo Desk..."
+msgstr "[r]evo Desk..."
+
+# AI Translated
+msgid "Set up the e-paper desk module"
+msgstr "Nastavit stolní modul s e-papírem"
+
+# AI Translated
+#, boost-format
+msgid "[r]evo Desk finds the farm hub on this network and takes the key from it by itself.\n\nSet it up once: power it on, connect your phone to the Wi-Fi network revo-desk-..., and choose your network. To set it up again, press reset twice within 5 seconds.\n\nIf the printer asks for the manager login, enter these in the module's form:\nHub address: %1%\nAPI key: %2%"
+msgstr "[r]evo Desk sám najde hub farmy v této síti a sám si z něj vezme klíč.\n\nNastavte ho jednou: zapněte ho, připojte telefon k Wi-Fi síti revo-desk-... a vyberte svou síť. Pro nové nastavení stiskněte reset dvakrát během 5 sekund.\n\nPokud tiskárna vyžaduje přihlášení vedoucího, zadejte do formuláře modulu:\nAdresa hubu: %1%\nAPI klíč: %2%"
+
+# AI Translated
+msgid "(no printer address set)"
+msgstr "(adresa tiskárny není nastavena)"
+
+# AI Translated
+msgid "(no key set)"
+msgstr "(klíč není nastaven)"
+
+# AI Translated
+msgid "[r]evo Desk"
+msgstr "[r]evo Desk"

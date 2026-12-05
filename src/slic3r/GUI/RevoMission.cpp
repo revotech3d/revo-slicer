@@ -1118,6 +1118,23 @@ void fill_mission_menu(wxMenu* menu, wxWindow* parent)
     item(_L("Unassigned prints"), MissionView::Prints);
     item(_L("Printers and queues"), MissionView::Printers);
     item(_L("Clients"), MissionView::Clients);
+    append_menu_item(menu, wxID_ANY, _L("[r]evo Desk..."), _L("Set up the e-paper desk module"),
+                     [parent](wxCommandEvent&) {
+                         const DynamicPrintConfig& pc   = wxGetApp().preset_bundle->printers.get_edited_preset().config;
+                         const std::string         host = pc.opt_string("print_host");
+                         const std::string         key  = pc.opt_string("printhost_apikey");
+                         // TRN [r]evo Desk setup. %1%: the printer address, %2%: its API key.
+                         const wxString msg = format_wxstr(
+                             _L("[r]evo Desk finds the farm hub on this network and takes the key from it by itself.\n\n"
+                                "Set it up once: power it on, connect your phone to the Wi-Fi network revo-desk-..., and "
+                                "choose your network. To set it up again, press reset twice within 5 seconds.\n\n"
+                                "If the printer asks for the manager login, enter these in the module's form:\n"
+                                "Hub address: %1%\nAPI key: %2%"),
+                             host.empty() ? _L("(no printer address set)") : from_u8(host),
+                             key.empty() ? _L("(no key set)") : from_u8(key));
+                         InfoDialog(parent, _L("[r]evo Desk"), msg).ShowModal();
+                     },
+                     "", nullptr, []() { return true; }, parent);
     menu->AppendSeparator();
     append_menu_item(menu, wxID_ANY, _L("Ask at startup"), _L("Choose Simple Mission or Mission Control when the slicer starts"),
                      [](wxCommandEvent&) {
