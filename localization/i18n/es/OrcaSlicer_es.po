@@ -40209,3 +40209,8 @@ msgstr "Pared exterior de media altura en pendientes"
 # AI Translated
 msgid "On sloped walls, print the outer wall of each layer as two loops of half the layer height, each placed where the slope is at its height. The steps on the surface are half as tall, at the cost of a second outer loop on those layers. Vertical walls are not changed."
 msgstr "En paredes inclinadas, la pared exterior de cada capa se imprime como dos bucles de media altura de capa, cada uno donde está la pendiente a su altura. Los escalones de la superficie son la mitad de altos, a cambio de un segundo bucle exterior en esas capas. Las paredes verticales no cambian."
+
+# AI Translated
+#, boost-format
+msgid "Non-planar layers: the nozzle would touch the print in %1% places, first at Z %2% mm, X %3% Y %4%. Check that Nozzle shape in the printer settings matches your nozzle; a smaller outline means a smaller angle and flatter curved layers. Measure the height from the tip to the hex and the hex across corners, and enter them as RxZ points."
+msgstr "Capas no planas: la boquilla tocaría la pieza en %1% puntos, el primero en Z %2% mm, X %3% Y %4%. Comprueba que la forma de la boquilla en los ajustes de la impresora coincide con tu boquilla; un contorno menor da un ángulo menor y capas curvas más planas. Mide la altura de la punta al hexágono y el hexágono entre esquinas, e introdúcelos como puntos RxZ."

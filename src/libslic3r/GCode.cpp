@@ -3578,6 +3578,14 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
             m_nonplanar = std::make_unique<NonPlanarGCode>(object->nonplanar_field(), m_config.use_relative_e_distances.value,
                                                       m_writer.high_precision());
             m_nonplanar->set_slope_flow(0.01 * object->config().nonplanar_slope_flow.value);
+            // The same outline the clearance angle comes from; without one, the Belt toolhead clearance.
+            std::vector<Vec2d> shape;
+            for (const Vec2d &p : print.config().nozzle_shape.values)
+                if (p.x() > EPSILON && p.y() > EPSILON)
+                    shape.push_back(p);
+            if (shape.empty())
+                shape.emplace_back(print.config().flat_belt_head_clearance_y.value, print.config().flat_belt_head_clearance_z.value);
+            m_nonplanar->set_nozzle_shape(shape);
             break;
         }
 
@@ -4982,6 +4990,17 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                                "(too cold or too hot for most of the pass: %1% / %2%). Make these zones larger, print them "
                                "slower, or lengthen the look-ahead time.")),
                            m_adaptive_temperature->cold_zone_passes(), m_adaptive_temperature->zone_passes()));
+    if (m_nonplanar && m_nonplanar->collisions() > 0)
+        print.active_step_add_warning(
+            PrintStateBase::WarningLevel::NON_CRITICAL,
+            // TRN: Non-planar layers. %1%: number of places, %2%: layer height in mm, %3% and %4%: X and Y in mm.
+            Slic3r::format(_(L("Non-planar layers: the nozzle would touch the print in %1% places, first at Z %2% mm, "
+                               "X %3% Y %4%. Check that Nozzle shape in the printer settings matches your nozzle; a smaller "
+                               "outline means a smaller angle and flatter curved layers. Measure the height from the tip to "
+                               "the hex and the hex across corners, and enter them as RxZ points.")),
+                           m_nonplanar->collisions(), float_to_string_decimal_point(m_nonplanar->first_collision_z(), 2),
+                           float_to_string_decimal_point(m_nonplanar->first_collision_xy().x(), 1),
+                           float_to_string_decimal_point(m_nonplanar->first_collision_xy().y(), 1)));
     //BBS: the last retraction
     // Write end commands to file.
     file.write(this->retract(false, true));

@@ -41554,3 +41554,8 @@ msgstr "Połówkowa ściana zewnętrzna na skosach"
 # AI Translated
 msgid "On sloped walls, print the outer wall of each layer as two loops of half the layer height, each placed where the slope is at its height. The steps on the surface are half as tall, at the cost of a second outer loop on those layers. Vertical walls are not changed."
 msgstr "Na pochyłych ścianach drukuje zewnętrzną ścianę każdej warstwy jako dwie pętle o połowie wysokości warstwy, każdą tam, gdzie skos jest na jej wysokości. Schodki na powierzchni są o połowę niższe, kosztem drugiej zewnętrznej pętli na tych warstwach. Pionowe ściany się nie zmieniają."
+
+# AI Translated
+#, boost-format
+msgid "Non-planar layers: the nozzle would touch the print in %1% places, first at Z %2% mm, X %3% Y %4%. Check that Nozzle shape in the printer settings matches your nozzle; a smaller outline means a smaller angle and flatter curved layers. Measure the height from the tip to the hex and the hex across corners, and enter them as RxZ points."
+msgstr "Warstwy nieplanarne: dysza dotknęłaby wydruku w %1% miejscach, pierwsze na Z %2% mm, X %3% Y %4%. Sprawdź, czy Kształt dyszy w ustawieniach drukarki zgadza się z Twoją dyszą; mniejszy obrys to mniejszy kąt i bardziej płaskie wygięte warstwy. Zmierz wysokość od końcówki do sześciokąta i szerokość sześciokąta po narożnikach, i wpisz je jako punkty RxZ."

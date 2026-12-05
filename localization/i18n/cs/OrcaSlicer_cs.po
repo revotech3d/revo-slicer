@@ -41393,3 +41393,8 @@ msgstr "Vnější stěna poloviční výšky na svazích"
 # AI Translated
 msgid "On sloped walls, print the outer wall of each layer as two loops of half the layer height, each placed where the slope is at its height. The steps on the surface are half as tall, at the cost of a second outer loop on those layers. Vertical walls are not changed."
 msgstr "Na šikmých stěnách se vnější stěna každé vrstvy tiskne jako dvě smyčky poloviční výšky vrstvy, každá tam, kde je svah v její výšce. Schody na povrchu jsou poloviční, za cenu druhé vnější smyčky v těchto vrstvách. Svislé stěny se nemění."
+
+# AI Translated
+#, boost-format
+msgid "Non-planar layers: the nozzle would touch the print in %1% places, first at Z %2% mm, X %3% Y %4%. Check that Nozzle shape in the printer settings matches your nozzle; a smaller outline means a smaller angle and flatter curved layers. Measure the height from the tip to the hex and the hex across corners, and enter them as RxZ points."
+msgstr "Neplanární vrstvy: tryska by se dotkla výtisku na %1% místech, poprvé v Z %2% mm, X %3% Y %4%. Zkontrolujte, že Tvar trysky v nastavení tiskárny odpovídá vaší trysce; menší obrys znamená menší úhel a plošší zakřivené vrstvy. Změřte výšku od špičky k šestihranu a šestihran přes rohy a zadejte je jako body RxZ."

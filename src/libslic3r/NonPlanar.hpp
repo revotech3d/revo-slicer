@@ -2,7 +2,9 @@
 
 #include <cmath>
 #include <memory>
+#include <cstdint>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "Point.hpp"
@@ -126,6 +128,27 @@ private:
 // Puts the G-code of the flattened object back on its curved layers, one layer at a time.
 // G0/G1 moves above z_base are split into pieces of at most `max_segment` mm, each piece gets the
 // Z of the curved layer (plus any lift) and its extrusion is scaled by the local layer thickness.
+// What the nozzle has to clear: the highest printed point in every cell of a grid, and the outline of the
+// nozzle (nozzle_shape: points (r, z), r from the axis, z above the tip). The lowest surface of the nozzle at
+// distance d from its axis is z(d), interpolated between the points from the tip (0, 0); beyond the last
+// point nothing is checked (the fan duct is left out on purpose).
+class NozzleClearance
+{
+public:
+    explicit NozzleClearance(std::vector<Vec2d> shape, double cell = 0.5);
+    // Lowest tip Z at p for which the nozzle stays above everything printed so far (-inf when nothing is in reach).
+    double min_tip_z(const Vec2d &p) const;
+    void   printed(const Vec2d &p, double z);
+    bool   empty() const { return m_reach.empty(); }
+
+private:
+    struct Reach { int di, dj; double z; };
+    double                                m_cell;
+    std::vector<Reach>                    m_reach;
+    std::unordered_map<int64_t, double>   m_top;
+    static int64_t key(int i, int j) { return (int64_t(i) << 32) ^ int64_t(uint32_t(j)); }
+};
+
 class NonPlanarGCode
 {
 public:
@@ -135,9 +158,22 @@ public:
     void        set_origin(const Vec2d &origin) { m_origin = origin; }
     // Share (0..1) of the extra path length along a slope added to the extrusion (nonplanar_slope_flow).
     void        set_slope_flow(double share) { m_slope_flow = share; }
+    // Nozzle outline for the collision check (see NozzleClearance). Travels that would hit the print are
+    // lifted over it; extrusions that would hit it are counted, with the first place, for a warning.
+    void        set_nozzle_shape(const std::vector<Vec2d> &shape) { m_clearance = std::make_unique<NozzleClearance>(shape); }
     std::string process_layer(const std::string &gcode, double print_z);
+    size_t      collisions() const { return m_collisions; }
+    size_t      lifted_travels() const { return m_lifted; }
+    // Layer height and G-code XY of the first collision.
+    double      first_collision_z() const { return m_first_z; }
+    Vec2d       first_collision_xy() const { return m_first_xy; }
 
 private:
+    std::unique_ptr<NozzleClearance> m_clearance;
+    size_t m_collisions { 0 };
+    size_t m_lifted { 0 };
+    double m_first_z { 0. };
+    Vec2d  m_first_xy { Vec2d::Zero() };
     std::shared_ptr<const NonPlanarField> m_field;
     bool   m_relative_e;
     bool   m_high_precision;

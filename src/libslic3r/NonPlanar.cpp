@@ -557,6 +557,49 @@ GLine parse_line(std::string_view line)
 
 } // namespace
 
+NozzleClearance::NozzleClearance(std::vector<Vec2d> shape, double cell) : m_cell(cell)
+{
+    shape.erase(std::remove_if(shape.begin(), shape.end(), [](const Vec2d &p) { return p.x() <= EPSILON || p.y() < 0.; }),
+                shape.end());
+    if (shape.empty())
+        return;
+    std::sort(shape.begin(), shape.end(), [](const Vec2d &a, const Vec2d &b) { return a.x() < b.x(); });
+    shape.insert(shape.begin(), Vec2d::Zero());
+    auto z_at = [&shape](double d) {
+        for (size_t i = 1; i < shape.size(); ++i)
+            if (d <= shape[i].x()) {
+                const double t = (d - shape[i - 1].x()) / std::max(EPSILON, shape[i].x() - shape[i - 1].x());
+                return shape[i - 1].y() + t * (shape[i].y() - shape[i - 1].y());
+            }
+        return shape.back().y();
+    };
+    const double reach = shape.back().x();
+    const int    n     = int(std::ceil(reach / cell));
+    for (int dj = -n; dj <= n; ++dj)
+        for (int di = -n; di <= n; ++di) {
+            const double d = cell * std::hypot(double(di), double(dj));
+            if (d <= reach)
+                m_reach.push_back({di, dj, z_at(d)});
+        }
+}
+
+double NozzleClearance::min_tip_z(const Vec2d &p) const
+{
+    double     need = -std::numeric_limits<double>::infinity();
+    const int  i0 = int(std::floor(p.x() / m_cell + 0.5)), j0 = int(std::floor(p.y() / m_cell + 0.5));
+    for (const Reach &r : m_reach)
+        if (auto it = m_top.find(key(i0 + r.di, j0 + r.dj)); it != m_top.end())
+            need = std::max(need, it->second - r.z);
+    return need;
+}
+
+void NozzleClearance::printed(const Vec2d &p, double z)
+{
+    double &top = m_top.try_emplace(key(int(std::floor(p.x() / m_cell + 0.5)), int(std::floor(p.y() / m_cell + 0.5))),
+                                    -std::numeric_limits<double>::infinity()).first->second;
+    top = std::max(top, z);
+}
+
 NonPlanarGCode::NonPlanarGCode(std::shared_ptr<const NonPlanarField> field, bool relative_e, bool high_precision, double max_segment)
     : m_field(std::move(field)), m_relative_e(relative_e), m_high_precision(high_precision), m_max_segment(max_segment)
 {}
@@ -673,7 +716,25 @@ std::string NonPlanarGCode::process_layer(const std::string &gcode, double print
             GCodeFormatter w(m_high_precision);
             w.emit_string(std::string(l.cmd));
             w.emit_xy(p);
-            w.emit_z(curved_z(p, zc));
+            double     z_out    = curved_z(p, zc);
+            const bool extrudes = l.has_axis('E') && de > 0.;
+            if (m_clearance && !m_clearance->empty()) {
+                // The nozzle must stay above everything printed before. A travel is lifted over it; an extrusion
+                // cannot move, so it is counted and the export warns.
+                const double need = m_clearance->min_tip_z(p);
+                if (!extrudes && z_out < need) {
+                    z_out = need + 0.2;
+                    ++m_lifted;
+                } else if (extrudes && z_out < need - 0.05) {
+                    if (m_collisions++ == 0) {
+                        m_first_z  = m_layer_z;
+                        m_first_xy = p;
+                    }
+                }
+                if (extrudes)
+                    m_clearance->printed(p, z_out);
+            }
+            w.emit_z(z_out);
             if (l.has_axis('E')) {
                 double e = de / pieces;
                 if (e > 0.) {

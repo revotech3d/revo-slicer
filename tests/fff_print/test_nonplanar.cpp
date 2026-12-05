@@ -388,3 +388,17 @@ TEST_CASE("Overhang lean drops the layers only outside the footprint", "[NonPlan
     // The map stays invertible.
     CHECK_THAT(field->flatten_z(Vec2d(0., 15.), field->curve_z(Vec2d(0., 15.), 11.)), WithinAbs(11., 1e-6));
 }
+
+TEST_CASE("Nozzle clearance follows the nozzle outline", "[NonPlanar]")
+{
+    // E3D V6: cone to (2.5, 1.5), hex corner (4.04, 1.5), heater block (8, 5).
+    NozzleClearance clearance({ {2.5, 1.5}, {4.04, 1.5}, {8., 5.} });
+    REQUIRE_FALSE(clearance.empty());
+    // Nothing printed: no limit.
+    CHECK(std::isinf(clearance.min_tip_z(Vec2d(0., 0.))));
+    clearance.printed(Vec2d(3., 0.), 10.);
+    // 3 mm away the nozzle bottom is 1.5 mm above the tip: the tip may go down to 8.5 mm.
+    CHECK_THAT(clearance.min_tip_z(Vec2d(0., 0.)), WithinAbs(8.5, 1e-9));
+    // Out of reach of the outline: no limit.
+    CHECK(std::isinf(clearance.min_tip_z(Vec2d(20., 0.))));
+}

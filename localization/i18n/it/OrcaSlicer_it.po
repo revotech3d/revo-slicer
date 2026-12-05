@@ -40958,3 +40958,8 @@ msgstr "Parete esterna a mezza altezza sulle pendenze"
 # AI Translated
 msgid "On sloped walls, print the outer wall of each layer as two loops of half the layer height, each placed where the slope is at its height. The steps on the surface are half as tall, at the cost of a second outer loop on those layers. Vertical walls are not changed."
 msgstr "Sulle pareti inclinate, la parete esterna di ogni strato viene stampata come due anelli di mezza altezza di strato, ciascuno dove si trova la pendenza alla sua altezza. I gradini sulla superficie sono alti la metà, al costo di un secondo anello esterno su quegli strati. Le pareti verticali non cambiano."
+
+# AI Translated
+#, boost-format
+msgid "Non-planar layers: the nozzle would touch the print in %1% places, first at Z %2% mm, X %3% Y %4%. Check that Nozzle shape in the printer settings matches your nozzle; a smaller outline means a smaller angle and flatter curved layers. Measure the height from the tip to the hex and the hex across corners, and enter them as RxZ points."
+msgstr "Strati non planari: l'ugello toccherebbe la stampa in %1% punti, il primo a Z %2% mm, X %3% Y %4%. Verifica che la forma dell'ugello nelle impostazioni della stampante corrisponda al tuo ugello; un profilo più piccolo significa un angolo minore e strati curvi più piatti. Misura l'altezza dalla punta all'esagono e l'esagono sugli spigoli, e inseriscili come punti RxZ."
