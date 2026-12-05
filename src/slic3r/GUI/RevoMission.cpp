@@ -9,6 +9,8 @@
 #include "RevoKreator.hpp"
 #include "WebViewDialog.hpp"
 #include "Plater.hpp"
+#include "Tab.hpp"
+#include "NotificationManager.hpp"
 #include "slic3r/Utils/Http.hpp"
 #include "slic3r/Utils/RevoMissionNet.hpp"
 #include "wxExtensions.hpp"
@@ -16,6 +18,7 @@
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Preset.hpp"
 #include "libslic3r/PresetBundle.hpp"
+#include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/Utils.hpp"
 
 #include <boost/filesystem.hpp>
@@ -32,6 +35,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -405,6 +409,8 @@ void ask_station(nlohmann::json req, std::function<void(bool, const nlohmann::js
 }
 
 // The MISSION tab: the local Mission Control page.
+void offer_preset_changes(const std::string& printer, const std::string& body);
+
 class MissionPanel : public wxPanel
 {
 public:
@@ -883,6 +889,19 @@ private:
                             body = std::move(b);
                     })
                     .perform_sync();
+                // [r]evo Mission → Quality: preset changes the manager approved on this printer
+                std::string quality;
+                Http::get(base + "/revo/sesja/diagnoza")
+                    .header("X-Api-Key", p.key)
+                    .timeout_connect(2)
+                    .timeout_max(8)
+                    .on_complete([&quality](std::string b, unsigned status) {
+                        if (status == 200)
+                            quality = std::move(b);
+                    })
+                    .perform_sync();
+                if (!quality.empty())
+                    wxTheApp->CallAfter([p, quality] { offer_preset_changes(p.name, quality); });
                 if (body.empty())
                     return;
                 wxTheApp->CallAfter([p, base, body] {
@@ -907,6 +926,46 @@ private:
 };
 
 MissionPanel* MissionPanel::s_instance = nullptr;
+
+// A change approved in [r]evo Mission → Quality ("for PETG use 0.24mm Standard instead of 0.28mm Draft") is offered
+// when the selected print preset and filament type match it. Only a click switches the preset; each change is
+// offered once per session.
+void offer_preset_changes(const std::string& printer, const std::string& body)
+{
+    static std::set<std::string> offered;
+    nlohmann::json j;
+    try {
+        j = nlohmann::json::parse(body);
+    } catch (...) {
+        return;
+    }
+    PresetBundle* bundle = wxGetApp().preset_bundle;
+    if (!bundle || !j.contains("zmiany") || !j["zmiany"].is_array())
+        return;
+    const std::string print = bundle->prints.get_selected_preset_name();
+    const auto* types = bundle->filaments.get_edited_preset().config.option<ConfigOptionStrings>("filament_type");
+    std::string material = types && !types->values.empty() ? types->values.front() : "";
+    std::transform(material.begin(), material.end(), material.begin(), [](unsigned char c) { return char(std::toupper(c)); });
+    for (const auto& c : j["zmiany"]) {
+        if (!c.is_object())
+            continue;
+        const std::string from = c.value("z", ""), to = c.value("na", ""), mat = c.value("material", "");
+        if (from != print || mat != material || to.empty() || !bundle->prints.find_preset(to))
+            continue;
+        if (!offered.insert(printer + "|" + mat + "|" + from + "|" + to).second)
+            continue;
+        // TRN [r]evo Mission → Quality. %1%: printer name, %2%: material, %3%: print preset now, %4%: preset approved instead
+        const std::string text = format(_u8L("%1%: the manager approved %4% instead of %3% for %2%, because it gave fewer defective parts."),
+                                        printer, mat, from, to);
+        wxGetApp().plater()->get_notification_manager()->push_notification(
+            NotificationType::CustomNotification, NotificationManager::NotificationLevel::HintNotificationLevel, text,
+            _u8L("Use the approved preset"), [to](wxEvtHandler*) {
+                if (Tab* tab = wxGetApp().get_tab(Preset::TYPE_PRINT))
+                    tab->select_preset(to);
+                return true;
+            });
+    }
+}
 
 // A newer copy of the orders reached this computer: the page and the start screen follow.
 void deliver(const nlohmann::json& store, long long rev)

@@ -40278,3 +40278,12 @@ msgstr "Activez les parois imbriquées pour régler leur débit."
 # AI Translated
 msgid "[r]evo Witness bar"
 msgstr "[r]evo Éprouvette témoin"
+
+# AI Translated
+#, boost-format
+msgid "%1%: the manager approved %4% instead of %3% for %2%, because it gave fewer defective parts."
+msgstr "%1% : le responsable a approuvé %4% au lieu de %3% pour %2%, car il donnait moins de pièces défectueuses."
+
+# AI Translated
+msgid "Use the approved preset"
+msgstr "Utiliser le préréglage approuvé"

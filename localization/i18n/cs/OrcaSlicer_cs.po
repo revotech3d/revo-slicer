@@ -41523,3 +41523,12 @@ msgstr "Zapněte zazubené stěny pro nastavení jejich průtoku."
 # AI Translated
 msgid "[r]evo Witness bar"
 msgstr "[r]evo Svědečný vzorek"
+
+# AI Translated
+#, boost-format
+msgid "%1%: the manager approved %4% instead of %3% for %2%, because it gave fewer defective parts."
+msgstr "%1%: vedoucí schválil %4% místo %3% pro %2%, protože dával méně vadných dílů."
+
+# AI Translated
+msgid "Use the approved preset"
+msgstr "Použít schválený preset"

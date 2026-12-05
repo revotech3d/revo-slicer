@@ -40833,3 +40833,12 @@ msgstr "Verzahnte Wände aktivieren, um ihren Fluss einzustellen."
 # AI Translated
 msgid "[r]evo Witness bar"
 msgstr "[r]evo Zeugenprobe"
+
+# AI Translated
+#, boost-format
+msgid "%1%: the manager approved %4% instead of %3% for %2%, because it gave fewer defective parts."
+msgstr "%1%: Die Leitung hat für %2% %4% statt %3% freigegeben, weil es weniger fehlerhafte Teile ergab."
+
+# AI Translated
+msgid "Use the approved preset"
+msgstr "Freigegebenes Preset verwenden"

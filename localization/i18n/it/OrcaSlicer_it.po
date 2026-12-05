@@ -41088,3 +41088,12 @@ msgstr "Attiva le pareti intrecciate per impostarne il flusso."
 # AI Translated
 msgid "[r]evo Witness bar"
 msgstr "[r]evo Provino testimone"
+
+# AI Translated
+#, boost-format
+msgid "%1%: the manager approved %4% instead of %3% for %2%, because it gave fewer defective parts."
+msgstr "%1%: il responsabile ha approvato %4% al posto di %3% per %2%, perché dava meno pezzi difettosi."
+
+# AI Translated
+msgid "Use the approved preset"
+msgstr "Usa il preset approvato"

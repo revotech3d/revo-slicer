@@ -41684,3 +41684,12 @@ msgstr "Włącz zazębione ściany, żeby ustawić ich przepływ."
 # AI Translated
 msgid "[r]evo Witness bar"
 msgstr "[r]evo Próbka świadek"
+
+# AI Translated
+#, boost-format
+msgid "%1%: the manager approved %4% instead of %3% for %2%, because it gave fewer defective parts."
+msgstr "%1%: kierownik zatwierdził %4% zamiast %3% dla %2%, bo dawał mniej wadliwych części."
+
+# AI Translated
+msgid "Use the approved preset"
+msgstr "Użyj zatwierdzonego presetu"
