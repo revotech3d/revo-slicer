@@ -4,7 +4,7 @@
 	"inherits": "fdm_machine_common",
 	"from": "system",
 	"instantiation": "false",
-	"hotend_model": "e3d_v6",
+	"hotend_model": "dropeffect_nextg_uhf",
 	"nozzle_shape": [
 		"2.5x1.5",
 		"4.04x1.5",

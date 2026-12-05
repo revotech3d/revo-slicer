@@ -10,15 +10,27 @@ namespace Slic3r {
 
 namespace {
 
-// E3D V6, millimetres, tip at the origin, nozzle axis along Z.
-constexpr double TIP_R        = 0.5;   // flat of the tip
-constexpr double CONE_R       = 2.5;   // where the cone meets the hex
-constexpr double HEX_Z        = 1.5;   // bottom of the hex above the tip
-constexpr double HEX_AF       = 7.0;   // hex across flats
-constexpr double BLOCK_Z      = 5.0;   // bottom of the heater block above the tip
-// Heater block 16 x 20 mm, the nozzle 4.5 mm from one short side.
-constexpr double BLOCK_X0 = -8.0, BLOCK_X1 = 8.0, BLOCK_Y0 = -4.5, BLOCK_Y1 = 15.5;
-constexpr double SOCK         = 1.0;   // silicone sock: thicker on every side and below
+// Millimetres, tip at the origin, nozzle axis along Z. Both hotends take a V6-style nozzle (cone and 7 mm hex).
+constexpr double TIP_R  = 0.5;   // flat of the tip
+constexpr double CONE_R = 2.5;   // where the cone meets the hex
+constexpr double HEX_Z  = 1.5;   // bottom of the hex above the tip
+constexpr double HEX_AF = 7.0;   // hex across flats
+constexpr double SOCK   = 1.0;   // silicone sock: thicker on every side and below
+
+struct Block { double x0, x1, y0, y1, z; };
+
+// E3D V6: heater block 16 x 20 mm, the nozzle 4.5 mm from one short side, bottom 5 mm above the tip.
+// DropEffect neXtG UHF: Dragon-size block centred on the nozzle, about 23 x 16 mm, bottom 5 mm above the tip
+// (estimated from the published 23 mm width and the Dragon footprint; to be checked on the printer).
+Block block_of(HotendModel model)
+{
+    switch (model) {
+    case HotendModel::DropEffectNextGUHF: return {-11.5, 11.5, -8.0, 8.0, 5.0};
+    default:                              return {-8.0, 8.0, -4.5, 15.5, 5.0};
+    }
+}
+
+bool with_sock(HotendModel model) { return model == HotendModel::E3DV6Sock; }
 
 bool inside_hex(const Vec2d &p)
 {
@@ -46,9 +58,10 @@ double hotend_underside(HotendModel model, const Vec2d &p)
         z = HEX_Z * (r - TIP_R) / (CONE_R - TIP_R);
     if (inside_hex(p))
         z = std::min(z, HEX_Z);
-    const double grow = model == HotendModel::E3DV6Sock ? SOCK : 0.;
-    if (p.x() >= BLOCK_X0 - grow && p.x() <= BLOCK_X1 + grow && p.y() >= BLOCK_Y0 - grow && p.y() <= BLOCK_Y1 + grow)
-        z = std::min(z, BLOCK_Z - grow);
+    const Block  b    = block_of(model);
+    const double grow = with_sock(model) ? SOCK : 0.;
+    if (p.x() >= b.x0 - grow && p.x() <= b.x1 + grow && p.y() >= b.y0 - grow && p.y() <= b.y1 + grow)
+        z = std::min(z, b.z - grow);
     return std::isfinite(z) ? z : -1.;
 }
 
@@ -57,8 +70,9 @@ std::vector<Vec2d> hotend_profile(HotendModel model, double step)
     std::vector<Vec2d> out;
     if (model == HotendModel::Custom)
         return out;
-    const double grow  = model == HotendModel::E3DV6Sock ? SOCK : 0.;
-    const double reach = std::hypot(std::max(-BLOCK_X0, BLOCK_X1) + grow, std::max(-BLOCK_Y0, BLOCK_Y1) + grow);
+    const Block  b     = block_of(model);
+    const double grow  = with_sock(model) ? SOCK : 0.;
+    const double reach = std::hypot(std::max(-b.x0, b.x1) + grow, std::max(-b.y0, b.y1) + grow);
     for (double r = step; r <= reach + EPSILON; r += step) {
         // The lowest point of the model at this radius, in any direction.
         double z = std::numeric_limits<double>::infinity();
