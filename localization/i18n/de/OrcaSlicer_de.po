@@ -40829,3 +40829,7 @@ msgstr "Verzahnte und versetzte Wände können nicht zusammen verwendet werden."
 # AI Translated
 msgid "Enable Interlocking walls to set their flow."
 msgstr "Verzahnte Wände aktivieren, um ihren Fluss einzustellen."
+
+# AI Translated
+msgid "[r]evo Witness bar"
+msgstr "[r]evo Zeugenprobe"

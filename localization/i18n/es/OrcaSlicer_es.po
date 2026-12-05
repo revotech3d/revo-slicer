@@ -40335,3 +40335,7 @@ msgstr "Las paredes entrelazadas y las paredes escalonadas no se pueden usar jun
 # AI Translated
 msgid "Enable Interlocking walls to set their flow."
 msgstr "Activa las paredes entrelazadas para ajustar su flujo."
+
+# AI Translated
+msgid "[r]evo Witness bar"
+msgstr "[r]evo Probeta testigo"

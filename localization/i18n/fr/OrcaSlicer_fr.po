@@ -40274,3 +40274,7 @@ msgstr "Les parois imbriquées et les parois décalées ne peuvent pas être uti
 # AI Translated
 msgid "Enable Interlocking walls to set their flow."
 msgstr "Activez les parois imbriquées pour régler leur débit."
+
+# AI Translated
+msgid "[r]evo Witness bar"
+msgstr "[r]evo Éprouvette témoin"

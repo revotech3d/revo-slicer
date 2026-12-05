@@ -41084,3 +41084,7 @@ msgstr "Le pareti intrecciate e le pareti sfalsate non si possono usare insieme.
 # AI Translated
 msgid "Enable Interlocking walls to set their flow."
 msgstr "Attiva le pareti intrecciate per impostarne il flusso."
+
+# AI Translated
+msgid "[r]evo Witness bar"
+msgstr "[r]evo Provino testimone"

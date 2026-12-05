@@ -41680,3 +41680,7 @@ msgstr "Zazębionych ścian i ścian w cegiełkę nie można używać razem."
 # AI Translated
 msgid "Enable Interlocking walls to set their flow."
 msgstr "Włącz zazębione ściany, żeby ustawić ich przepływ."
+
+# AI Translated
+msgid "[r]evo Witness bar"
+msgstr "[r]evo Próbka świadek"

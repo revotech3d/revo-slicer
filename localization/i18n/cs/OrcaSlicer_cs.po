@@ -41519,3 +41519,7 @@ msgstr "Zazubené a odsazené stěny nelze použít současně."
 # AI Translated
 msgid "Enable Interlocking walls to set their flow."
 msgstr "Zapněte zazubené stěny pro nastavení jejich průtoku."
+
+# AI Translated
+msgid "[r]evo Witness bar"
+msgstr "[r]evo Svědečný vzorek"

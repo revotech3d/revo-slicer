@@ -646,6 +646,9 @@ const std::vector<MenuFactory::HandyModel>& MenuFactory::handy_models()
         {"orcasliced_combo",    L("[r]evo Combo"),    {"OrcaSliced.3mf", "OrcaCube_v2.drc", "OrcaPlug_v2.drc"},  true},
         {"orca_badge",          L("[r]evo Badge"),          {"OrcaBadge.3mf"}},
         {"orca_tolerance_test", L("[r]evo Tolerance Test"), {"OrcaToleranceTest.drc"}},
+        // TRN Handy model: an upright tensile test bar (ISO 527-2 type 1BA) printed beside a batch of parts, then pulled
+        // apart to measure how well the layers of that batch bonded.
+        {"revo_witness_bar",    L("[r]evo Witness bar"),    {"RevoWitnessBar.stl"},                                    true},
         {"3dbenchy",            L("3DBenchy"),            {"3DBenchy.drc"}},
         {"cali_cat",            L("Cali Cat"),            {"calicat.drc"}},
         {"autodesk_fdm_test",   L("Autodesk FDM Test"),   {"ksr_fdmtest_v4.drc"}},
