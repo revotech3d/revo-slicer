@@ -41408,6 +41408,11 @@ msgid "Scale the part to fit"
 msgstr "Změnit měřítko dílu, aby se vešel"
 
 # AI Translated
+#: src/libslic3r/Print.cpp
+msgid "Lengthen the model"
+msgstr "Prodloužit model"
+
+# AI Translated
 #, boost-format
 msgid "Too thick for Endless cloth: the part is %1% mm high and the toolhead clears %2% mm. Scale the part to %2% mm high, or use Long parts for thicker parts."
 msgstr "Příliš silné pro nekonečnou tkaninu: díl je vysoký %1% mm a hlava má vůli %2% mm. Zmenšete díl na výšku %2% mm, nebo pro silnější díly použijte Dlouhé díly."

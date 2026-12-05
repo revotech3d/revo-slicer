@@ -675,3 +675,18 @@ TEST_CASE("Endless cloth steps one infill cell per layer, at least 5 mm, unless 
     CHECK_THAT(plan.step, WithinAbs(12., 1e-9));
     CHECK_THAT(plan.seam, WithinAbs(5 * 12. + 0.3, 1e-9));
 }
+
+TEST_CASE("Endless cloth minimum model length matches what plan_cloth accepts", "[FlatBelt]")
+{
+    DynamicPrintConfig config = belt_config("cloth", false);
+    config.set_deserialize_strict({ { "flat_belt_head_clearance_z", 2.5 } });
+    PrintConfig pc;
+    pc.apply(config, true);
+    const double need = FlatBelt::cloth_min_length(pc, 5, 6.7, 0.45);
+    REQUIRE(need > 0.);
+    // the setup check asks for this length, so a model of it slices and a shorter one does not
+    CHECK_NOTHROW(FlatBelt::plan_cloth(pc, 1.6, 5, 6.7, 0.45, need));
+    CHECK_THROWS_AS(FlatBelt::plan_cloth(pc, 1.6, 5, 6.7, 0.45, need - 8.), SlicingError);
+    // a joint longer than the bed leaves no length that works
+    CHECK(FlatBelt::cloth_min_length(pc, 500, 6.7, 0.45) < 0.);
+}

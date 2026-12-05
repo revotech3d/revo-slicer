@@ -40163,6 +40163,11 @@ msgid "Scale the part to fit"
 msgstr "Mettre la pièce à l'échelle"
 
 # AI Translated
+#: src/libslic3r/Print.cpp
+msgid "Lengthen the model"
+msgstr "Allonger le modèle"
+
+# AI Translated
 #, boost-format
 msgid "Too thick for Endless cloth: the part is %1% mm high and the toolhead clears %2% mm. Scale the part to %2% mm high, or use Long parts for thicker parts."
 msgstr "Trop épais pour le tissu sans fin : la pièce fait %1% mm de haut et la tête dégage %2% mm. Ramenez la pièce à %2% mm de haut, ou utilisez Pièces longues pour les pièces plus épaisses."

@@ -2375,6 +2375,33 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
                     e.fix_label  = L("Scale the part to fit");
                     return e;
                 }
+                // Long enough to hold two segments and the joint: checked here with the layer count and infill
+                // cell estimated from the settings, so the error comes while placing the model and can offer to
+                // lengthen it. The G-code check stays as the exact one.
+                const PrintObject      &obj = *m_objects.front();
+                const PrintRegionConfig &rc = obj.num_printing_regions() > 0 ? obj.printing_region(0).config() : m_default_region_config;
+                const double lh     = std::max(0.01, obj.config().layer_height.value);
+                const double first  = std::max(0.01, m_config.initial_layer_print_height.value);
+                const size_t layers = height <= first ? 1 : size_t(std::ceil((height - first) / lh - 1e-6)) + 1;
+                const Flow   flow   = Flow::new_from_config_width(frInfill, rc.sparse_infill_line_width,
+                                                                  float(m_config.nozzle_diameter.get_at(0)), float(lh));
+                const double cell   = FlatBelt::infill_cell_y(int(rc.sparse_infill_pattern.value), rc.sparse_infill_density.value,
+                                                              rc.fill_multiline.value, flow.spacing(), rc.infill_direction.value,
+                                                              !rc.sparse_infill_rotate_template.value.empty());
+                const double need   = FlatBelt::cloth_min_length(m_config, layers, cell, flow.width());
+                const double length = inst.model_instance->get_object()->instance_bounding_box(*inst.model_instance).size().y();
+                if (need > 0. && length + EPSILON < need) {
+                    // the settings are fine, only the model is short: the fix scales it and keeps the presets
+                    StringObjectException e;
+                    // TRN Endless cloth. %1%: model length now, %2%: length needed, both in mm.
+                    e.string  = format(L("Endless cloth needs a longer model: it is %1% mm along the belt and needs at least %2% mm "
+                                         "for this infill. Scale the model along Y to %2% mm, or make it longer in CAD."),
+                                       std::lround(length), std::lround(need));
+                    e.opt_key = "flat_belt_mode";
+                    e.fix_length_y = need;
+                    e.fix_label    = L("Lengthen the model");
+                    return e;
+                }
             }
             if (!cloth) {
                 const PrintInstance &inst = m_objects.front()->instances().front();

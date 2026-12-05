@@ -77,6 +77,31 @@ LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, siz
     return plan;
 }
 
+// A wide lap joint: one infill cell per layer (at least 5 mm) unless set, never shorter than two lines and
+// always longer than the overlap, so a segment's lines never reach under a higher layer of the previous one.
+static double cloth_step(const PrintConfig &config, double cell, double line_width)
+{
+    const double overlap = std::max(0., config.flat_belt_cloth_overlap.value);
+    const double step    = config.flat_belt_cloth_step.value > 0. ? config.flat_belt_cloth_step.value : std::max(cell, 5.);
+    return std::max({step, 2. * line_width, overlap + line_width});
+}
+
+// The shortest segment: 10 mm, rounded up to whole infill cells.
+static double cloth_min_advance(double cell)
+{
+    return cell > 0. ? std::ceil(std::max(10., cell) / cell - 1e-9) * cell : 10.;
+}
+
+double cloth_min_length(const PrintConfig &config, size_t layer_count, double cell, double line_width)
+{
+    const double window = BoundingBoxf(config.printable_area.values).size().y() - 2. * BED_MARGIN;
+    const double seam   = double(layer_count) * cloth_step(config, cell, line_width) + std::max(0., config.flat_belt_cloth_overlap.value);
+    const double min_advance = cloth_min_advance(cell);
+    if (window - seam < min_advance)
+        return -1.;
+    return std::ceil(2. * min_advance + seam + 1.);
+}
+
 LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t layer_count, double cell, double line_width,
                          double part_length)
 {
@@ -93,10 +118,7 @@ LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t l
     plan.steps   = true;
     plan.cell    = cell;
     plan.overlap = std::max(0., config.flat_belt_cloth_overlap.value);
-    // A wide lap joint: one infill cell per layer (at least 5 mm) unless set, never shorter than two lines and
-    // always longer than the overlap, so a segment's lines never reach under a higher layer of the previous one.
-    const double step = config.flat_belt_cloth_step.value > 0. ? config.flat_belt_cloth_step.value : std::max(cell, 5.);
-    plan.step    = std::max({step, 2. * line_width, plan.overlap + line_width});
+    plan.step    = cloth_step(config, cell, line_width);
     plan.seam    = double(layer_count) * plan.step + plan.overlap;
     double advance = window - plan.seam;
     if (const double segment = config.flat_belt_segment_length.value; segment > 0.)
@@ -109,7 +131,7 @@ LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t l
         advance = std::floor(advance / cell + 1e-9) * cell;
     // The shortest segment: 10 mm, rounded up to whole infill cells. The model must hold two of them and the seam,
     // so a model of exactly the length the message asks for passes (the rounding down above cannot fail it).
-    const double min_advance = cell > 0. ? std::ceil(std::max(10., cell) / cell - 1e-9) * cell : 10.;
+    const double min_advance = cloth_min_advance(cell);
     if (advance < min_advance - 1e-9) {
         const double need = std::ceil(2. * min_advance + plan.seam + 1.);
         if (window - plan.seam < min_advance)

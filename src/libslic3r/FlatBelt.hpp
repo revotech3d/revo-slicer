@@ -85,6 +85,11 @@ LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, siz
 LongPartsPlan plan_cloth(const PrintConfig &config, double part_height, size_t layer_count, double cell, double line_width,
                          double part_length = 0.);
 
+// Endless cloth: the shortest model length along Y that plan_cloth() accepts for this joint (two of the shortest
+// segments and the seam), in whole mm; -1 when the joint alone leaves no room on the bed. Lets the setup check
+// offer to lengthen the model before slicing.
+double cloth_min_length(const PrintConfig &config, size_t layer_count, double cell, double line_width);
+
 // Period along Y of a straight-line sparse infill: line spacing over density (Grid: two directions, half the
 // density each), times sqrt(2) when the lines run at 45 degrees. 0 when the pattern is not periodic in Y this
 // simple way (curved or triangular patterns, other angles, a rotation template).

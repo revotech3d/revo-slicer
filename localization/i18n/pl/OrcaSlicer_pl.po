@@ -41569,6 +41569,11 @@ msgid "Scale the part to fit"
 msgstr "Przeskaluj część, żeby się zmieściła"
 
 # AI Translated
+#: src/libslic3r/Print.cpp
+msgid "Lengthen the model"
+msgstr "Wydłuż model"
+
+# AI Translated
 #, boost-format
 msgid "Too thick for Endless cloth: the part is %1% mm high and the toolhead clears %2% mm. Scale the part to %2% mm high, or use Long parts for thicker parts."
 msgstr "Za gruba część na tkaninę bez końca: ma %1% mm wysokości, a głowica mieści %2% mm. Przeskaluj ją do %2% mm wysokości albo do grubszych części użyj trybu Długie części."
