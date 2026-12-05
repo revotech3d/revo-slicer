@@ -5,6 +5,8 @@
 	"from": "system",
 	"setting_id": "K6pWAU1g18AnRE3o",
 	"instantiation": "true",
+	"motor_resonance_speeds": "45-55, 90-110, 180-215",
+	"motor_resonance_corexy": "1",
 	"default_nozzle_volume_type": [
 		"Standard"
 	],
