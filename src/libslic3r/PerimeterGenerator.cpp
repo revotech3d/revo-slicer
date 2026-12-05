@@ -2628,6 +2628,28 @@ std::vector<PerimeterGeneratorArachneExtrusion> reorderPerimetersByProximity(std
     return reordered;
 }
 
+// The point where the nozzle enters a wall coming from `from`: the nearest junction of a closed wall, the first junction of an open one.
+static Point wall_entry_point(const Arachne::ExtrusionLine &wall, const Point &from)
+{
+    if (!wall.is_closed)
+        return wall.junctions.front().p;
+    Point  best      = wall.junctions.front().p;
+    double best_dist = std::numeric_limits<double>::max();
+    for (const Arachne::ExtrusionJunction &j : wall.junctions) {
+        const double d = (j.p - from).cast<double>().squaredNorm();
+        if (d < best_dist) {
+            best_dist = d;
+            best      = j.p;
+        }
+    }
+    return best;
+}
+
+static double wall_entry_distance(const Arachne::ExtrusionLine &wall, const Point &from)
+{
+    return (wall_entry_point(wall, from) - from).cast<double>().norm();
+}
+
 /**
  * @brief Reorders the vector to bring external perimeter (i.e. paths with inset index 0) that are also contours (i.e. external facing lines) to the front.
  *
@@ -2975,8 +2997,10 @@ void PerimeterGenerator::process_arachne()
                         continue;
                     }
 
-                    const Point candidate_position = path->junctions.front().p;
-                    double      distance_sqr = (current_position - candidate_position).cast<double>().norm();
+                    // A closed wall can be entered at any of its points (the seam is placed later), so measure the distance
+                    // to its nearest point, not to its first junction. Measuring to the first junction sent the nozzle across
+                    // the whole part between neighbouring holes.
+                    const double distance_sqr = wall_entry_distance(*path, current_position);
                     if (distance_sqr < best_distance_sqr) { // Closer than the best candidate so far.
                         if (path->is_closed || (!path->is_closed && best_distance_sqr != std::numeric_limits<double>::max()) || (!path->is_closed && !is_best_closed)) {
                             best_candidate = candidate_path_idx;
@@ -2994,7 +3018,7 @@ void PerimeterGenerator::process_arachne()
 
                 if (!best_path->junctions.empty()) { //If all paths were empty, the best path is still empty. We don't upate the current position then.
                     if (best_path->is_closed)
-                        current_position = best_path->junctions[0].p; //We end where we started.
+                        current_position = wall_entry_point(*best_path, current_position); //We end where we entered.
                     else
                         current_position = best_path->junctions.back().p; //Pick the other end from where we started.
                 }
