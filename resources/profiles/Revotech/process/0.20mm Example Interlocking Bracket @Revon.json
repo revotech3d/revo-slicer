@@ -1,0 +1,13 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Interlocking Bracket @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "GPkHLM0R5lbo4tH7",
+	"instantiation": "true",
+	"wall_generator": "classic",
+	"interlocking_perimeters": "1",
+	"interlocking_perimeters_flow": "106%",
+	"wall_loops": "4",
+	"sparse_infill_density": "30%"
+}

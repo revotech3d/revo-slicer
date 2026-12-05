@@ -370,6 +370,17 @@ BOOK_TEXT.pl = {
   "p.belt-cloth.models": "Płaskie maty, siatki, tkaniny drukowane jednym pasem bez końca.",
   "p.belt-cloth.why": "Siatka drukuje się jako jeden ciągły pas: bez ścianek na łączeniach, a pas przesuwa się o całe oczka wypełnienia. Nie widać, gdzie kończy się jeden odcinek i zaczyna następny.",
   "p.belt-cloth.tip": "Tylko na Revon Belt. Bez limitu długości: zatrzymujesz druk, kiedy masz dość.",
+  "p.terrarium-mesh.title": "Siatka do terrarium",
+  "p.terrarium-mesh.models": "Siatki wentylacyjne, maty pod podłoże, osłony grzałek, przesłony do terrariów i paludariów.",
+  "p.terrarium-mesh.why": "Siatka drukuje się na Belcie jednym pasem bez końca: tniesz tyle metrów, ile trzeba na dane terrarium, bez łączeń i bez klejenia.",
+  "p.terrarium-mesh.tip": "Tylko na Revon Belt. Do siatek w terrarium bierz PETG albo ASA: nie miękną od lampy grzewczej.",
+  "p.terrarium-bark.title": "Tło do terrarium z fakturą kory",
+  "p.terrarium-bark.models": "Tła i ściany terrariów, kryjówki, korzenie, dekoracje do akwariów i paludariów.",
+  "p.terrarium-bark.why": "Wypukła faktura kory drukuje się warstwami non-planar, więc na grzbietach nie ma schodków. Szorstki brzeg z fuzzy skin wygląda jak naturalna kora, a rzadkie wypełnienie trzyma niską wagę.",
+  "p.interlocking.title": "Mocny wspornik z zazębionymi ścianami",
+  "p.interlocking.models": "Wsporniki, uchwyty, haki, części pracujące na zginanie w poprzek warstw.",
+  "p.interlocking.why": "Wewnętrzne ściany co drugiej warstwy przesuwają się o pół linii i zazębiają między warstwami. Pęknięcie nie ma prostej drogi po styku ścian. Wydrukuj obok próbkę świadka i zerwij ją, żeby mieć liczbę w raporcie serii.",
+  "p.interlocking.tip": "Eksperymentalne. Działa z klasycznym generatorem ścian.",
   "img.model-belt-cloth.jpg": "Przykładowy model: Belt: tkanina bez końca.",
 
   // Settings of the manual (book-settings.js).

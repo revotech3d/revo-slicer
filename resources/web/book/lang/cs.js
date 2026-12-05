@@ -370,6 +370,17 @@ BOOK_TEXT.cs = {
   "p.belt-cloth.models": "Ploché rohože, sítě a tkaniny tištěné jedním nekonečným pásem.",
   "p.belt-cloth.why": "Síť se tiskne jako jeden souvislý pás: bez stěn na spojích a pás se posouvá o celá oka výplně. Není vidět, kde jeden úsek končí a další začíná.",
   "p.belt-cloth.tip": "Jen pro Revon Belt. Bez limitu délky: tisk zastavíte, až budete mít dost.",
+  "p.terrarium-mesh.title": "Mřížka do terária",
+  "p.terrarium-mesh.models": "Větrací mřížky, podložky pod substrát, kryty topení, zástěny pro terária a paludária.",
+  "p.terrarium-mesh.why": "Mřížka se tiskne na Beltu jako jeden nekonečný pás: tolik metrů, kolik terárium potřebuje, bez spojů a bez lepení.",
+  "p.terrarium-mesh.tip": "Jen Revon Belt. Na mřížky do terária ber PETG nebo ASA: pod topnou lampou neměknou.",
+  "p.terrarium-bark.title": "Pozadí do terária s texturou kůry",
+  "p.terrarium-bark.models": "Pozadí a stěny terárií, úkryty, kořeny, dekorace do akvárií a paludárií.",
+  "p.terrarium-bark.why": "Reliéf kůry se tiskne nerovinnými vrstvami, takže hřbety nemají schůdky. Fuzzy skin zdrsní okraj jako skutečnou kůru a řídká výplň drží nízkou hmotnost.",
+  "p.interlocking.title": "Pevný úhelník se zazubenými stěnami",
+  "p.interlocking.models": "Úhelníky, držáky, háčky, díly namáhané ohybem napříč vrstvami.",
+  "p.interlocking.why": "Každá druhá vrstva posune vnitřní stěny o půl linky, stěny se mezi vrstvami zazubí a trhlina nemá rovnou cestu. Vytiskni vedle svědečný vzorek a přetrhni ho, ať máš číslo v protokolu série.",
+  "p.interlocking.tip": "Experimentální. Funguje s klasickým generátorem stěn.",
   "img.model-belt-cloth.jpg": "Ukázkový model: Belt: nekonečná tkanina.",
 
   // Settings of the manual (book-settings.js).

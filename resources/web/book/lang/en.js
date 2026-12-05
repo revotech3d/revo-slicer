@@ -370,6 +370,17 @@ BOOK_TEXT.en = {
   "p.belt-cloth.models": "Flat mats, meshes and fabrics printed as one strip without end.",
   "p.belt-cloth.why": "The mesh prints as one continuous strip: no walls at the joins, and the belt moves by whole infill cells. You cannot see where one section ends and the next begins.",
   "p.belt-cloth.tip": "Revon Belt only. No length limit: you stop the print when you have enough.",
+  "p.terrarium-mesh.title": "Terrarium mesh",
+  "p.terrarium-mesh.models": "Ventilation meshes, substrate mats, heater guards, screens for terrariums and paludariums.",
+  "p.terrarium-mesh.why": "The mesh prints on the Belt as one strip without end: cut as many metres as the terrarium needs, with no joins and no glue.",
+  "p.terrarium-mesh.tip": "Revon Belt only. Use PETG or ASA for terrarium meshes: they do not soften under a heat lamp.",
+  "p.terrarium-bark.title": "Terrarium background with bark texture",
+  "p.terrarium-bark.models": "Terrarium backgrounds and walls, hides, roots, aquarium and paludarium decor.",
+  "p.terrarium-bark.why": "The bark relief prints with non-planar layers, so the ridges have no steps. Fuzzy skin roughens the edge like real bark, and the sparse infill keeps it light.",
+  "p.interlocking.title": "Strong bracket with interlocking walls",
+  "p.interlocking.models": "Brackets, holders, hooks, parts loaded in bending across the layers.",
+  "p.interlocking.why": "Every second layer shifts the inner walls by half a line, so they interlock across the layers and a crack has no straight path along the walls. Print a witness bar beside it and pull it, to have a number in the batch report.",
+  "p.interlocking.tip": "Experimental. Works with the Classic wall generator.",
   "img.model-belt-cloth.jpg": "Sample model: Belt: endless cloth.",
 
   // Settings of the manual (book-settings.js).

@@ -1,0 +1,17 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Terrarium Mesh @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "QawBl70dLU41MWrO",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Revon Belt 350x350x300 0.4 nozzle"
+	],
+	"flat_belt_mode": "cloth",
+	"flat_belt_endless": "1",
+	"sparse_infill_pattern": "grid",
+	"sparse_infill_density": "35%",
+	"top_shell_layers": "0",
+	"bottom_shell_layers": "0"
+}

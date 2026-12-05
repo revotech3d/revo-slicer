@@ -832,6 +832,58 @@
    "watertight": true,
    "image": "web/book/img/model-belt-cloth.jpg",
    "image_should_show": "Pas Belt: ciągła siatka/tkanina wychodząca z drukarki bez końca."
+  },
+  {
+   "id": "terrarium-mesh",
+   "stl": "revo_models/terrarium-mesh.stl",
+   "preset": "0.20mm Example Terrarium Mesh @Revon",
+   "shape": "belt",
+   "title": {
+    "pl": "Siatka do terrarium",
+    "en": "Terrarium mesh"
+   },
+   "what": {
+    "pl": "Siatki wentylacyjne, maty pod podłoże, osłony grzałek, przesłony do terrariów i paludariów.",
+    "en": "Ventilation meshes, substrate mats, heater guards, screens for terrariums and paludariums."
+   },
+   "why": {
+    "pl": "Siatka drukuje się na Belcie jednym pasem bez końca: tniesz tyle metrów, ile trzeba na dane terrarium, bez łączeń i bez klejenia.",
+    "en": "The mesh prints on the Belt as one strip without end: cut as many metres as the terrarium needs, with no joins and no glue."
+   },
+   "size_mm": [
+    250,
+    150,
+    0.8
+   ],
+   "watertight": true,
+   "image": "",
+   "image_should_show": "Siatka do terrarium wychodząca z Revon Belt jako długi pas; w tle terrarium z izopodami."
+  },
+  {
+   "id": "terrarium-bark",
+   "stl": "revo_models/terrarium-bark.stl",
+   "preset": "0.20mm Example Terrarium Background @Revon",
+   "shape": "panel",
+   "title": {
+    "pl": "Tło do terrarium z fakturą kory",
+    "en": "Terrarium background with bark texture"
+   },
+   "what": {
+    "pl": "Tła i ściany terrariów, kryjówki, korzenie, dekoracje do akwariów i paludariów.",
+    "en": "Terrarium backgrounds and walls, hides, roots, aquarium and paludarium decor."
+   },
+   "why": {
+    "pl": "Wypukła faktura kory drukuje się warstwami non-planar, więc na grzbietach nie ma schodków. Szorstki brzeg z fuzzy skin wygląda jak naturalna kora, a rzadkie wypełnienie trzyma niską wagę.",
+    "en": "The bark relief prints with non-planar layers, so the ridges have no steps. Fuzzy skin roughens the edge like real bark, and the sparse infill keeps it light."
+   },
+   "size_mm": [
+    150,
+    120,
+    10
+   ],
+   "watertight": true,
+   "image": "",
+   "image_should_show": "Panel tła terrarium z pionową fakturą kory, gładkie grzbiety bez schodków."
   }
  ]
 }

@@ -171,7 +171,13 @@ BOOK.presets = [
   {id: "belt-long", model: "belt-long", name: "0.20mm Example Belt Long Part @Revon", shape: "belt", apps: ["machine"], level: "pro", img: "model-belt-long.jpg",
    features: [], tip: true, changes: [["flat_belt_mode", "long_parts"], ["flat_belt_seam", "vsteps"], ["enable_arc_fitting", "off"]]},
   {id: "belt-cloth", model: "belt-cloth", name: "0.20mm Example Belt Endless Cloth @Revon", shape: "belt", apps: ["machine", "material"], level: "pro", img: "model-belt-cloth.jpg",
-   features: [], tip: true, changes: [["flat_belt_mode", "cloth"], ["flat_belt_endless", "on"]]}
+   features: [], tip: true, changes: [["flat_belt_mode", "cloth"], ["flat_belt_endless", "on"]]},
+  {id: "terrarium-mesh", model: "terrarium-mesh", name: "0.20mm Example Terrarium Mesh @Revon", shape: "belt", apps: ["machine", "material"], level: "beginner", img: "model-belt-cloth.jpg",
+   features: [], tip: true, changes: [["flat_belt_mode", "cloth"], ["flat_belt_endless", "on"], ["sparse_infill_pattern", "grid"], ["sparse_infill_density", "35%"], ["top_shell_layers", "0"], ["bottom_shell_layers", "0"]]},
+  {id: "terrarium-bark", model: "terrarium-bark", name: "0.20mm Example Terrarium Background @Revon", shape: "panel", apps: ["surface"], level: "beginner", img: "nonplanar.jpg",
+   features: ["nonplanar"], changes: [["nonplanar_layers", "on"], ["enable_arc_fitting", "off"], ["fuzzy_skin", "external"], ["fuzzy_skin_thickness", "0.3 mm"], ["sparse_infill_density", "10%"], ["top_shell_layers", "4"]]},
+  {id: "interlocking", model: "bracket", name: "0.20mm Example Interlocking Bracket @Revon", shape: "loaded", apps: ["strength"], level: "pro", img: "staggered.jpg",
+   features: ["strength"], tip: true, changes: [["wall_generator", "classic"], ["interlocking_perimeters", "on"], ["interlocking_perimeters_flow", "106%"], ["wall_loops", "4"], ["sparse_infill_density", "30%"]]}
 ];
 
 // Settings that are [r]evo's own, and the chapter that explains each.

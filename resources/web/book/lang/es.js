@@ -370,6 +370,17 @@ BOOK_TEXT.es = {
   "p.belt-cloth.models": "Alfombrillas planas, mallas y tejidos impresos en una tira sin fin.",
   "p.belt-cloth.why": "La malla se imprime como una tira continua: sin paredes en las uniones y la banda avanza por celdas de relleno enteras. No se ve dónde acaba un tramo y empieza el siguiente.",
   "p.belt-cloth.tip": "Solo Revon Belt. Sin límite de longitud: paras la impresión cuando tienes suficiente.",
+  "p.terrarium-mesh.title": "Malla para terrario",
+  "p.terrarium-mesh.models": "Mallas de ventilación, alfombras de sustrato, protectores de calefacción, pantallas para terrarios y paludarios.",
+  "p.terrarium-mesh.why": "La malla se imprime en el Belt como una sola banda sin fin: tantos metros como necesite el terrario, sin uniones ni pegamento.",
+  "p.terrarium-mesh.tip": "Solo Revon Belt. Para mallas de terrario usa PETG o ASA: no se ablandan bajo la lámpara de calor.",
+  "p.terrarium-bark.title": "Fondo de terrario con textura de corteza",
+  "p.terrarium-bark.models": "Fondos y paredes de terrarios, escondites, raíces, decoración de acuarios y paludarios.",
+  "p.terrarium-bark.why": "El relieve de corteza se imprime con capas no planas, así que las crestas no tienen escalones. El fuzzy skin hace el borde rugoso como corteza real y el relleno ligero mantiene poco peso.",
+  "p.interlocking.title": "Escuadra resistente con paredes entrelazadas",
+  "p.interlocking.models": "Escuadras, soportes, ganchos, piezas que trabajan a flexión a través de las capas.",
+  "p.interlocking.why": "Cada segunda capa desplaza las paredes interiores media línea, se entrelazan entre capas y una grieta no tiene camino recto. Imprime al lado una probeta testigo y rómpela para tener un número en el informe de la serie.",
+  "p.interlocking.tip": "Experimental. Funciona con el generador de paredes clásico.",
   "img.model-belt-cloth.jpg": "Modelo de ejemplo: Belt: tejido sin fin.",
 
   // Settings of the manual (book-settings.js).

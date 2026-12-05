@@ -370,6 +370,17 @@ BOOK_TEXT.fr = {
   "p.belt-cloth.models": "Tapis plats, filets et tissus imprimés en une bande sans fin.",
   "p.belt-cloth.why": "Le filet s'imprime en une bande continue : pas de parois aux jonctions, et la bande avance de cellules de remplissage entières. On ne voit pas où un tronçon finit et où le suivant commence.",
   "p.belt-cloth.tip": "Revon Belt uniquement. Pas de limite de longueur : vous arrêtez l'impression quand vous en avez assez.",
+  "p.terrarium-mesh.title": "Grille de terrarium",
+  "p.terrarium-mesh.models": "Grilles d'aération, tapis de substrat, protections de chauffage, écrans pour terrariums et paludariums.",
+  "p.terrarium-mesh.why": "La grille s'imprime sur le Belt en une bande sans fin : autant de mètres que le terrarium en demande, sans jonction ni colle.",
+  "p.terrarium-mesh.tip": "Revon Belt uniquement. Pour les grilles de terrarium, prenez du PETG ou de l'ASA : ils ne ramollissent pas sous une lampe chauffante.",
+  "p.terrarium-bark.title": "Fond de terrarium texture écorce",
+  "p.terrarium-bark.models": "Fonds et parois de terrariums, cachettes, racines, décors d'aquariums et de paludariums.",
+  "p.terrarium-bark.why": "Le relief d'écorce s'imprime en couches non planes, les crêtes n'ont donc pas de marches. Le fuzzy skin rend le bord rugueux comme une vraie écorce et le remplissage léger garde la pièce légère.",
+  "p.interlocking.title": "Équerre solide à parois imbriquées",
+  "p.interlocking.models": "Équerres, supports, crochets, pièces sollicitées en flexion à travers les couches.",
+  "p.interlocking.why": "Une couche sur deux décale les parois intérieures d'une demi-ligne : elles s'imbriquent entre les couches et une fissure n'a pas de chemin droit. Imprimez une éprouvette témoin à côté et cassez-la pour avoir un chiffre dans le rapport de série.",
+  "p.interlocking.tip": "Expérimental. Fonctionne avec le générateur de parois classique.",
   "img.model-belt-cloth.jpg": "Modèle d'exemple : Belt : tissu sans fin.",
 
   // Settings of the manual (book-settings.js).

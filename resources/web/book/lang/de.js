@@ -370,6 +370,17 @@ BOOK_TEXT.de = {
   "p.belt-cloth.models": "Flache Matten, Netze und Gewebe als ein endloser Streifen.",
   "p.belt-cloth.why": "Das Netz wird als ein durchgehender Streifen gedruckt: keine Wände an den Stößen, das Band bewegt sich um ganze Füllzellen. Man sieht nicht, wo ein Abschnitt endet und der nächste beginnt.",
   "p.belt-cloth.tip": "Nur für den Revon Belt. Keine Längengrenze: Sie stoppen den Druck, wenn es reicht.",
+  "p.terrarium-mesh.title": "Terrariengitter",
+  "p.terrarium-mesh.models": "Lüftungsgitter, Substratmatten, Heizungsschutz, Abdeckungen für Terrarien und Paludarien.",
+  "p.terrarium-mesh.why": "Das Gitter wird auf dem Belt als ein endloses Band gedruckt: so viele Meter, wie das Terrarium braucht, ohne Nähte und ohne Kleben.",
+  "p.terrarium-mesh.tip": "Nur Revon Belt. Für Terrariengitter PETG oder ASA nehmen: sie werden unter der Wärmelampe nicht weich.",
+  "p.terrarium-bark.title": "Terrarienrückwand mit Rindenstruktur",
+  "p.terrarium-bark.models": "Rückwände und Wände für Terrarien, Verstecke, Wurzeln, Aquarien- und Paludariendeko.",
+  "p.terrarium-bark.why": "Das Rindenrelief wird mit nicht-planaren Schichten gedruckt, die Grate haben keine Stufen. Fuzzy Skin raut den Rand wie echte Rinde auf, die dünne Füllung hält das Teil leicht.",
+  "p.interlocking.title": "Fester Winkel mit verzahnten Wänden",
+  "p.interlocking.models": "Winkel, Halter, Haken, Teile mit Biegelast quer zu den Schichten.",
+  "p.interlocking.why": "Jede zweite Schicht verschiebt die Innenwände um eine halbe Linie, sie verzahnen sich über die Schichten und ein Riss findet keinen geraden Weg. Drucke daneben eine Zeugenprobe und zerreiße sie, um eine Zahl im Serienbericht zu haben.",
+  "p.interlocking.tip": "Experimentell. Funktioniert mit dem klassischen Wandgenerator.",
   "img.model-belt-cloth.jpg": "Beispielmodell: Belt: endloses Gewebe.",
 
   // Settings of the manual (book-settings.js).

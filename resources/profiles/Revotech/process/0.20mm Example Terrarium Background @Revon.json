@@ -1,0 +1,14 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Terrarium Background @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "IZA3MCGuERwlk9Ab",
+	"instantiation": "true",
+	"nonplanar_layers": "1",
+	"enable_arc_fitting": "0",
+	"fuzzy_skin": "external",
+	"fuzzy_skin_thickness": "0.3",
+	"sparse_infill_density": "10%",
+	"top_shell_layers": "4"
+}
