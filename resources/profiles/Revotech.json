@@ -1,6 +1,6 @@
 {
 	"name": "Revotech",
-	"version": "02.05.00.18",
+	"version": "02.05.00.19",
 	"force_update": "0",
 	"description": "Revotech – drukarki Revon (Revo OS)",
 	"machine_model_list": [
@@ -189,12 +189,20 @@
 			"sub_path": "process/0.20mm Example Funnel @Revon.json"
 		},
 		{
+			"name": "0.20mm Example Half-Height Walls @Revon",
+			"sub_path": "process/0.20mm Example Half-Height Walls @Revon.json"
+		},
+		{
 			"name": "0.20mm Example Inward Bowl @Revon",
 			"sub_path": "process/0.20mm Example Inward Bowl @Revon.json"
 		},
 		{
 			"name": "0.20mm Example LW-PLA Zones @Revon",
 			"sub_path": "process/0.20mm Example LW-PLA Zones @Revon.json"
+		},
+		{
+			"name": "0.20mm Example Lean Overhang @Revon",
+			"sub_path": "process/0.20mm Example Lean Overhang @Revon.json"
 		},
 		{
 			"name": "0.20mm Example Light Stiff @Revon",

@@ -29,6 +29,7 @@ BOOK.features = [
      {k: "nonplanar_gap_width", ex: ["0", "4 mm", "8 mm"]},
      {k: "nonplanar_top_along_slope", ex: ["off", "on"]},
      {k: "nonplanar_slope_flow", ex: ["0%", "50%"]},
+     {k: "nozzle_shape", ex: ["0x0", "2.5x1.5, 4.04x1.5, 8x5"]},
      {k: "top_surface_pattern", ex: ["monotonicline", "radial", "turbine"]},
      {k: "enable_arc_fitting", ex: ["off"]}
    ]},
@@ -37,7 +38,12 @@ BOOK.features = [
      {k: "nonplanar_layers", ex: ["on"]},
      {k: "nonplanar_conical_angle", ex: ["0", "12.8°", "-12.8°", "6°"]},
      {k: "nonplanar_conical_center", ex: ["X 0, Y 0", "X 15, Y 0"]},
-     {k: "nonplanar_conical_ring", ex: ["0", "30 mm"]}
+     {k: "nonplanar_conical_ring", ex: ["0", "30 mm"]},
+     {k: "nonplanar_overhang_lean", ex: ["off", "on"]}
+   ]},
+  {id: "half-walls", img: "model-halfwall.jpg", apps: ["surface"], level: "beginner", limits: 1, slug: "half-height-outer-wall",
+   keys: [
+     {k: "outer_wall_half_layers", ex: ["off", "on"]}
    ]},
   {id: "radial", img: "radial-turbine.jpg", apps: ["surface"], level: "beginner", limits: 1, slug: "radial-turbine",
    keys: [
@@ -127,6 +133,10 @@ BOOK.presets = [
    features: [], changes: [["wall_loops", "3"], ["xy_contour_compensation", "-0.05 mm"], ["top_surface_pattern", "monotonic"], ["seam_position", "back"]]},
   {id: "wave", model: "wave", name: "0.20mm Example Wave Texture @Revon", shape: "everyday", apps: ["surface", "strength"], level: "beginner", img: "model-wave.jpg",
    features: ["strength"], changes: [["wave_top_surface", "on"], ["wave_solid_infill", "on"], ["wave_infill", "on"], ["top_shell_layers", "5"], ["sparse_infill_density", "20%"]]},
+  {id: "lean", model: "lean", name: "0.20mm Example Lean Overhang @Revon", shape: "shelf", apps: ["overhang"], level: "pro", img: "model-lean.jpg",
+   features: ["conical"], changes: [["nonplanar_layers", "on"], ["enable_arc_fitting", "off"], ["nonplanar_overhang_lean", "on"], ["enable_support", "off"], ["wall_loops", "3"]]},
+  {id: "halfwall", model: "halfwall", name: "0.20mm Example Half-Height Walls @Revon", shape: "slanted", apps: ["surface"], level: "beginner", img: "model-halfwall.jpg",
+   features: ["half-walls"], changes: [["outer_wall_half_layers", "on"], ["wall_loops", "3"], ["seam_position", "back"]]},
   {id: "housing", model: "housing", name: "0.20mm Example Electronics Housing @Revon", shape: "enclosure", apps: ["surface", "strength"], level: "beginner", img: "model-housing.jpg",
    features: [], changes: [["wall_loops", "3"], ["xy_hole_compensation", "0.1 mm"], ["sparse_infill_density", "20%"], ["top_surface_pattern", "monotonic"]]},
   {id: "mech", model: "mech", name: "0.20mm Example Strong Mechanical @Revon", shape: "mechanical", apps: ["strength"], level: "pro", img: "model-mech.jpg",
@@ -163,7 +173,7 @@ BOOK.presets = [
 BOOK.revoKeys = {};
 BOOK.features.forEach(function (f) {
   f.keys.forEach(function (k) {
-    if (/^(nonplanar_|adaptive_nozzle_|hotend_|zone_paint_|motor_resonance_)|^(staggered_perimeters|stress_aligned_infill|wave_infill|wave_solid_infill|wave_top_surface|arc_overhangs)$/.test(k.k) &&
+    if (/^(nonplanar_|adaptive_nozzle_|hotend_|zone_paint_|motor_resonance_)|^(staggered_perimeters|stress_aligned_infill|wave_infill|wave_solid_infill|wave_top_surface|arc_overhangs|outer_wall_half_layers|nozzle_shape)$/.test(k.k) &&
         !BOOK.revoKeys[k.k])
       BOOK.revoKeys[k.k] = f.id;
   });

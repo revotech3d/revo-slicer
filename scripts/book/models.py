@@ -100,6 +100,9 @@ def models():
     m["smooth"] = box(100, 60, 4)
     m["tree"] = union(cyl(6, 50), box(70, 8, 6, (0, 0, 50)), cyl(10, 4, (30, 0, 56)))
     m["wave"] = cyl(45, 6, sections=128)   # coaster: the wave top surface as a texture
+    # Two pillars with a beam: the cap overhangs 15 mm outside, the beam bridges 40 mm between them.
+    m["lean"] = union(box(15, 15, 20, (-27.5, 0, 0)), box(15, 15, 20, (27.5, 0, 0)), box(100, 15, 4, (0, 0, 20)))
+    m["halfwall"] = revolve([(0, 0), (30, 0), (12, 40), (0, 40)], sections=128)   # cone: sloped walls, steps halved
     m["belt-series"] = diff(box(40, 30, 15), cyl(6, 30, (0, 0, -5)))
     m["belt-plates"] = box(80, 50, 3)
     m["belt-long"] = box(600, 20, 10)

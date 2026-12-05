@@ -16,6 +16,8 @@ show={
 "bowl":"Misa zwężająca się ku górze: jak kubek, ale ścianki pochylone do środka.",
 "torus":"Donut: warstwy opadające w obie strony od okręgu grzbietu, ścianki zbiegają się do osi.",
 "wave":"Okrągła podkładka: płaska gładka góra kontra góra w łagodne fale co 6 mm, widoczne jako faktura.",
+"lean":"Belka na dwóch nogach: nawis z boku i most między nogami z podporami kontra pochylone warstwy, które opierają każdą linię na poprzedniej, bez podpór.",
+"halfwall":"Stożek: schodki na skośnej ściance przy 0,2 mm kontra o połowę niższe schodki z połówkową ścianą zewnętrzną.",
 "bracket":"Ramię/wspornik z otworami: wypełnienie pod 45° (krótkie odcinki) kontra linie wzdłuż ramienia jak włókna.",
 "strong":"Ucho z otworem pod obciążeniem: ściany w cegiełkę (co druga pół warstwy wyżej), pęknięcie nie idzie prosto.",
 "shelf":"Ściana z półką 90°: półka budowana łukami od krawędzi, bez podpór.",

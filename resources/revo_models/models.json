@@ -392,6 +392,58 @@
    "image_should_show": "Okrągła podkładka: płaska gładka góra kontra góra w łagodne fale co 6 mm, widoczne jako faktura."
   },
   {
+   "id": "lean",
+   "stl": "revo_models/lean.stl",
+   "preset": "0.20mm Example Lean Overhang @Revon",
+   "shape": "shelf",
+   "title": {
+    "pl": "Nawis i most bez podpór",
+    "en": "Overhang and bridge without supports"
+   },
+   "what": {
+    "pl": "Wsporniki, półki, belki na dwóch nogach, daszki, uchwyty z wysuniętą płytką.",
+    "en": "Brackets, shelves, beams on two legs, canopies, holders with a jutting plate."
+   },
+   "why": {
+    "pl": "Pod nawisem i pod mostem warstwy schodzą w stronę krawędzi o kąt dyszy, więc każda linia opiera się na poprzedniej. Nogi stoją na płaskich warstwach, podpory nie są potrzebne.",
+    "en": "Under the overhang and under the bridge the layers drop towards the edge by the nozzle angle, so each line rests on the one before. The legs stand on flat layers and no supports are needed."
+   },
+   "size_mm": [
+    100.0,
+    15.0,
+    24.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-lean.jpg",
+   "image_should_show": "Belka na dwóch nogach: nawis z boku i most między nogami z podporami kontra pochylone warstwy, które opierają każdą linię na poprzedniej, bez podpór."
+  },
+  {
+   "id": "halfwall",
+   "stl": "revo_models/halfwall.stl",
+   "preset": "0.20mm Example Half-Height Walls @Revon",
+   "shape": "slanted",
+   "title": {
+    "pl": "Gładki skos",
+    "en": "Smooth slope"
+   },
+   "what": {
+    "pl": "Stożki, obudowy ze skośnymi bokami, podstawki, figurki.",
+    "en": "Cones, housings with slanted sides, stands, figurines."
+   },
+   "why": {
+    "pl": "Na skosie zewnętrzna ściana drukuje się dwa razy po pół warstwy, więc schodki są o połowę niższe przy czasie bliskim zwykłym 0,2 mm.",
+    "en": "On the slope the outer wall is printed twice at half a layer, so the steps are half as tall, in close to the time of a plain 0.2 mm print."
+   },
+   "size_mm": [
+    60.0,
+    60.0,
+    40.0
+   ],
+   "watertight": true,
+   "image": "web/book/img/model-halfwall.jpg",
+   "image_should_show": "Stożek: schodki na skośnej ściance przy 0,2 mm kontra o połowę niższe schodki z połówkową ścianą zewnętrzną."
+  },
+  {
    "id": "housing",
    "stl": "revo_models/housing.stl",
    "preset": "0.20mm Example Electronics Housing @Revon",

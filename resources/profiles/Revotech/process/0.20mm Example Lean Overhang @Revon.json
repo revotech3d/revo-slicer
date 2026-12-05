@@ -1,0 +1,13 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Lean Overhang @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "CYBs2IThDv0e1Dk5",
+	"instantiation": "true",
+	"nonplanar_layers": "1",
+	"enable_arc_fitting": "0",
+	"nonplanar_overhang_lean": "1",
+	"enable_support": "0",
+	"wall_loops": "3"
+}

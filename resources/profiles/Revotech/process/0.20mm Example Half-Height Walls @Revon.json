@@ -1,0 +1,11 @@
+{
+	"type": "process",
+	"name": "0.20mm Example Half-Height Walls @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "ynChSjHvkLJnbtDc",
+	"instantiation": "true",
+	"outer_wall_half_layers": "1",
+	"wall_loops": "3",
+	"seam_position": "back"
+}
