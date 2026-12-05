@@ -40189,3 +40189,15 @@ msgstr "Forma de la boquilla"
 # AI Translated
 msgid "Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
 msgstr "Contorno de la boquilla y el hotend alrededor de la punta, como puntos \"RxZ, RxZ, ...\": R es la distancia al eje de la boquilla y Z la altura sobre la punta, en mm. Las capas no planas toman de él su pendiente máxima: el menor atan(Z / R) de todos los puntos. Déjelo en 0x0 para usar el espacio libre del cabezal del Belt. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
+
+# AI Translated
+msgid "Lean overhangs"
+msgstr "Inclinar voladizos"
+
+# AI Translated
+msgid "The layers stay flat above the footprint of the first layers and drop outside it, by the toolhead clearance angle per millimetre of distance from it. Every overhang then leans on the layer below, so it prints steeper without support, while the rest of the part keeps flat layers. Replaces the conical layers."
+msgstr "Las capas se mantienen planas sobre la huella de las primeras capas y bajan fuera de ella, el ángulo de holgura del cabezal por milímetro de distancia. Cada voladizo se apoya así en la capa inferior y se imprime más inclinado sin soportes, mientras el resto de la pieza mantiene capas planas. Sustituye a las capas cónicas."
+
+# AI Translated
+msgid "Turn off Lean overhangs to use this setting."
+msgstr "Desactive Inclinar voladizos para usar este ajuste."

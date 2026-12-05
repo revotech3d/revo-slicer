@@ -40938,3 +40938,15 @@ msgstr "Forma dell'ugello"
 # AI Translated
 msgid "Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
 msgstr "Profilo di ugello e hotend attorno alla punta, come punti \"RxZ, RxZ, ...\": R è la distanza dall'asse dell'ugello e Z l'altezza sopra la punta, in mm. Gli strati non planari ne ricavano la pendenza massima: il minimo atan(Z / R) su tutti i punti. Lascia 0x0 per usare la distanza della testina del Belt. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
+
+# AI Translated
+msgid "Lean overhangs"
+msgstr "Inclina sbalzi"
+
+# AI Translated
+msgid "The layers stay flat above the footprint of the first layers and drop outside it, by the toolhead clearance angle per millimetre of distance from it. Every overhang then leans on the layer below, so it prints steeper without support, while the rest of the part keeps flat layers. Replaces the conical layers."
+msgstr "Gli strati restano piani sopra l'impronta dei primi strati e scendono al di fuori, dell'angolo di ingombro della testina per millimetro di distanza. Ogni sbalzo poggia così sullo strato sottostante e si stampa più ripido senza supporti, mentre il resto del pezzo mantiene strati piani. Sostituisce gli strati conici."
+
+# AI Translated
+msgid "Turn off Lean overhangs to use this setting."
+msgstr "Disattiva Inclina sbalzi per usare questa impostazione."

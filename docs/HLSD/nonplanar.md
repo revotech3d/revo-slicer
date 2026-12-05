@@ -32,6 +32,8 @@ The clearance angle comes from the nozzle outline in the printer settings, `nozz
 
 `nonplanar_conical_center` moves the centre off the middle of the footprint, onto the axis of an off-centre hole for instance. With `nonplanar_conical_ring` > 0, `r` is the distance from a ring of that radius around the centre, `r = | |p - c| - R0 |`: the layers fall away on both sides of the ring like a roof bent into a circle, so a torus leans on the layer below on its outer and on its inner side.
 
+`nonplanar_overhang_lean` uses the same map with `r` the distance from the footprint of the first layers instead of from the centre: the grid nodes where the model has material at or below `z_base`, spread by a two-pass chamfer distance transform and sampled bilinearly. Above the footprint `s = 0` and the layers stay flat; outside it they drop by the clearance angle per millimetre, so every overhang, on any side and of any shape, leans on the layer below, and the part that stands on the bed keeps flat layers. The chamfer distance grows up to 8 % faster than the true one, so the slope is divided by 1.0824 to stay within the clearance angle. The angle is always the clearance angle and `nonplanar_conical_angle` is ignored.
+
 The ramp `R` lets the cones grow out of the flat base without dipping below it. `R` is a whole number of layers, large enough that the ramp layers stay within half a layer of the nominal height and inside the nozzle's layer height limits. Cones lowered outwards make the flattened mesh taller than the object, so `slice_volumes()` appends layers of the same height up to the flattened top. The top of the object is printed in conical layers like the rest, and there is no slope direction.
 
 ## Pipeline hooks

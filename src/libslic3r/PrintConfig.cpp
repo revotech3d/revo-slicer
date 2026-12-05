@@ -5383,6 +5383,15 @@ void PrintConfigDef::init_fff_params()
     def->mode     = comAdvanced;
     def->set_default_value(new ConfigOptionPoint(Vec2d(0., 0.)));
 
+    def = this->add("nonplanar_overhang_lean", coBool);
+    def->label    = L("Lean overhangs");
+    def->category = L("Quality");
+    def->tooltip  = L("The layers stay flat above the footprint of the first layers and drop outside it, by the toolhead clearance "
+                      "angle per millimetre of distance from it. Every overhang then leans on the layer below, so it prints "
+                      "steeper without support, while the rest of the part keeps flat layers. Replaces the conical layers.");
+    def->mode     = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("nonplanar_conical_ring", coFloat);
     def->label    = L("Cone ridge radius");
     def->category = L("Quality");

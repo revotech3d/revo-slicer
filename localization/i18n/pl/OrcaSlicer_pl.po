@@ -41534,3 +41534,15 @@ msgstr "Kształt dyszy"
 # AI Translated
 msgid "Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
 msgstr "Obrys dyszy i hotendu wokół końcówki jako punkty \"RxZ, RxZ, ...\": R to odległość od osi dyszy, a Z wysokość nad końcówką, w mm. Warstwy nieplanarne biorą z niego najbardziej strome nachylenie: najmniejszy atan(Z / R) ze wszystkich punktów. Zostaw 0x0, żeby użyć prześwitu głowicy Belta. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
+
+# AI Translated
+msgid "Lean overhangs"
+msgstr "Pochylanie nawisów"
+
+# AI Translated
+msgid "The layers stay flat above the footprint of the first layers and drop outside it, by the toolhead clearance angle per millimetre of distance from it. Every overhang then leans on the layer below, so it prints steeper without support, while the rest of the part keeps flat layers. Replaces the conical layers."
+msgstr "Warstwy zostają płaskie nad obrysem pierwszych warstw, a poza nim opadają o kąt prześwitu głowicy na każdy milimetr odległości od niego. Każdy nawis opiera się wtedy na warstwie poniżej, więc drukuje się bardziej stromo bez podpór, a reszta części ma płaskie warstwy. Zastępuje warstwy stożkowe."
+
+# AI Translated
+msgid "Turn off Lean overhangs to use this setting."
+msgstr "Wyłącz pochylanie nawisów, żeby użyć tego ustawienia."

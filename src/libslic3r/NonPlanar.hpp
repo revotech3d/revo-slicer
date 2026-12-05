@@ -51,6 +51,10 @@ struct NonPlanarParams
     // Radius of the ridge the layers fall away from on both sides, mm (0 = cones around the center point).
     // A ring-shaped part, such as a torus, leans on the layer below on its outer and on its inner side.
     double conical_ring { 0. };
+    // Overhang lean: the layers drop only outside the footprint of the first layers, by
+    // tan(max_angle_deg) per mm of distance from it, so every overhang leans on the layer below
+    // while the part above the footprint stays flat (conical_angle is ignored).
+    bool   overhang_lean { false };
 };
 
 // Steepest slope (degrees) the toolhead clears: the smallest atan(z / r) over the nozzle outline `shape`
@@ -103,7 +107,15 @@ private:
     Vec2d               m_center { Vec2d::Zero() };
     double              m_tan { 0. };  // tan(conical_angle)
     double              m_ramp { 1. }; // R
-    double              cone_shift(const Vec2d &p) const { return -std::abs((p - m_center).norm() - m_ring) * m_tan; }
+    bool                m_lean { false }; // overhang lean: m_k holds the distance from the footprint
+    double              cone_shift(const Vec2d &p) const
+    {
+        return -(m_lean ? this->grid(p) : std::abs((p - m_center).norm() - m_ring)) * m_tan;
+    }
+    void                build_footprint_distance(const std::vector<indexed_triangle_set> &parts, const Vec2d &bb_min,
+                                                 const Vec2d &bb_max, const NonPlanarParams &params);
+    // Bilinear sample of m_k.
+    double              grid(const Vec2d &p) const;
     Vec2d               m_origin { Vec2d::Zero() };
     double              m_cell { 0.5 };
     int                 m_nx { 0 };

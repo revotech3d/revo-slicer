@@ -1480,6 +1480,7 @@ std::shared_ptr<const NonPlanarField> PrintObject::build_nonplanar_field() const
     params.conical_angle = this->config().nonplanar_conical_angle.value;
     params.conical_offset = this->config().nonplanar_conical_center.value;
     params.conical_ring   = this->config().nonplanar_conical_ring.value;
+    params.overhang_lean  = this->config().nonplanar_overhang_lean.value;
     // The curved layers stretch and squeeze, so they must stay inside the layer height limits of every nozzle the object uses.
     std::vector<unsigned int> extruders = this->object_extruders();
     if (extruders.empty())

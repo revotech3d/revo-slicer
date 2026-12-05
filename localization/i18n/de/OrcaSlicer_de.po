@@ -40683,3 +40683,15 @@ msgstr "Düsenform"
 # AI Translated
 msgid "Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
 msgstr "Umriss von Düse und Hotend um die Spitze als Punkte \"RxZ, RxZ, ...\": R ist der Abstand von der Düsenachse, Z die Höhe über der Spitze, in mm. Nicht-planare Schichten nehmen daraus ihre steilste Neigung: das kleinste atan(Z / R) über alle Punkte. Bei 0x0 wird stattdessen der Werkzeugkopf-Abstand des Belts verwendet. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
+
+# AI Translated
+msgid "Lean overhangs"
+msgstr "Überhänge neigen"
+
+# AI Translated
+msgid "The layers stay flat above the footprint of the first layers and drop outside it, by the toolhead clearance angle per millimetre of distance from it. Every overhang then leans on the layer below, so it prints steeper without support, while the rest of the part keeps flat layers. Replaces the conical layers."
+msgstr "Die Schichten bleiben über der Grundfläche der ersten Schichten flach und fallen außerhalb davon ab, um den Freiwinkel des Werkzeugkopfs pro Millimeter Abstand. Jeder Überhang stützt sich dann auf die Schicht darunter und druckt steiler ohne Stützen, während der Rest des Teils flache Schichten behält. Ersetzt die konischen Schichten."
+
+# AI Translated
+msgid "Turn off Lean overhangs to use this setting."
+msgstr "Schalten Sie Überhänge neigen aus, um diese Einstellung zu verwenden."

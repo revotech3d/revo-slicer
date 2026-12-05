@@ -40128,3 +40128,15 @@ msgstr "Forme de la buse"
 # AI Translated
 msgid "Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
 msgstr "Contour de la buse et du hotend autour de la pointe, en points \"RxZ, RxZ, ...\" : R est la distance à l'axe de la buse et Z la hauteur au-dessus de la pointe, en mm. Les couches non planes en tirent leur pente maximale : le plus petit atan(Z / R) sur tous les points. Laissez 0x0 pour utiliser le dégagement de tête du Belt. E3D V6 : 2.5x1.5, 4.04x1.5, 8x5."
+
+# AI Translated
+msgid "Lean overhangs"
+msgstr "Incliner les surplombs"
+
+# AI Translated
+msgid "The layers stay flat above the footprint of the first layers and drop outside it, by the toolhead clearance angle per millimetre of distance from it. Every overhang then leans on the layer below, so it prints steeper without support, while the rest of the part keeps flat layers. Replaces the conical layers."
+msgstr "Les couches restent planes au-dessus de l'empreinte des premières couches et descendent en dehors, de l'angle de dégagement de la tête par millimètre de distance. Chaque surplomb s'appuie alors sur la couche inférieure et s'imprime plus raide sans support, le reste de la pièce gardant des couches planes. Remplace les couches coniques."
+
+# AI Translated
+msgid "Turn off Lean overhangs to use this setting."
+msgstr "Désactivez Incliner les surplombs pour utiliser ce réglage."

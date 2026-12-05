@@ -41373,3 +41373,15 @@ msgstr "Tvar trysky"
 # AI Translated
 msgid "Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
 msgstr "Obrys trysky a hotendu kolem špičky jako body \"RxZ, RxZ, ...\": R je vzdálenost od osy trysky a Z výška nad špičkou, v mm. Neplanární vrstvy z něj berou nejstrmější sklon: nejmenší atan(Z / R) ze všech bodů. Ponechte 0x0 pro použití vůle hlavy Beltu. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
+
+# AI Translated
+msgid "Lean overhangs"
+msgstr "Naklánět převisy"
+
+# AI Translated
+msgid "The layers stay flat above the footprint of the first layers and drop outside it, by the toolhead clearance angle per millimetre of distance from it. Every overhang then leans on the layer below, so it prints steeper without support, while the rest of the part keeps flat layers. Replaces the conical layers."
+msgstr "Vrstvy zůstávají rovné nad půdorysem prvních vrstev a mimo něj klesají o úhel vůle hlavy na každý milimetr vzdálenosti. Každý převis se pak opírá o vrstvu pod ním a tiskne se strměji bez podpor, zatímco zbytek dílu má rovné vrstvy. Nahrazuje kuželové vrstvy."
+
+# AI Translated
+msgid "Turn off Lean overhangs to use this setting."
+msgstr "Vypněte Naklánět převisy pro použití tohoto nastavení."

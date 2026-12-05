@@ -9,6 +9,7 @@
 
 #include "libslic3r/NonPlanar.hpp"
 #include "libslic3r/Point.hpp"
+#include "libslic3r/TriangleMesh.hpp"
 
 using namespace Slic3r;
 using Catch::Matchers::WithinAbs;
@@ -355,4 +356,35 @@ TEST_CASE("Non-planar clearance angle comes from the nozzle shape", "[NonPlanar]
     // No usable point: the Belt toolhead clearance.
     CHECK_THAT(nozzle_clearance_angle_deg({}, 2.5, 11.), WithinAbs(std::atan2(2.5, 11.) * 180. / PI, 1e-9));
     CHECK_THAT(nozzle_clearance_angle_deg({ {0., 0.} }, 2.5, 11.), WithinAbs(std::atan2(2.5, 11.) * 180. / PI, 1e-9));
+}
+
+TEST_CASE("Overhang lean drops the layers only outside the footprint", "[NonPlanar]")
+{
+    // A 10 mm pillar under a 30 mm cap: the cap overhangs the pillar by 10 mm on every side.
+    auto box = [](float x, float y, float z, const Vec3f &at) {
+        indexed_triangle_set its = its_make_cube(x, y, z);
+        for (stl_vertex &v : its.vertices)
+            v += at;
+        return its;
+    };
+    const indexed_triangle_set pillar = box(10.f, 10.f, 10.f, Vec3f(10.f, 10.f, 0.f));
+    const indexed_triangle_set cap    = box(30.f, 30.f, 2.f, Vec3f(0.f, 0.f, 10.f));
+    NonPlanarParams params;
+    params.max_angle_deg = 20.;
+    params.z_base        = 0.4;
+    params.layer_height  = 0.2;
+    params.overhang_lean = true;
+    std::string error;
+    auto        field = NonPlanarField::build({pillar, cap}, params, error);
+    REQUIRE(field);
+    CHECK(field->conical());
+    const double tan_a = std::tan(20. * PI / 180.);
+    // Above the pillar the layers stay flat.
+    CHECK_THAT(field->curve_z(Vec2d(15., 15.), 11.), WithinAbs(11., 1e-6));
+    // At the edge of the cap, 10 mm out from the pillar, they have dropped by up to 10 mm * tan(a).
+    const double drop = 11. - field->curve_z(Vec2d(0., 15.), 11.);
+    CHECK(drop > 0.85 * 10. * tan_a);
+    CHECK(drop <= 10. * tan_a + 1e-6);
+    // The map stays invertible.
+    CHECK_THAT(field->flatten_z(Vec2d(0., 15.), field->curve_z(Vec2d(0., 15.), 11.)), WithinAbs(11., 1e-6));
 }

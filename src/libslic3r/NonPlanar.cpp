@@ -51,16 +51,20 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
     field->m_cell         = params.cell;
     field->m_z_base       = params.z_base;
     field->m_layer_height = params.layer_height;
-    if (params.conical_angle != 0.) {
-        const double angle = std::clamp(params.conical_angle, -params.max_angle_deg, params.max_angle_deg);
+    if (params.conical_angle != 0. || params.overhang_lean) {
+        const double angle = params.overhang_lean ? params.max_angle_deg :
+                                                    std::clamp(params.conical_angle, -params.max_angle_deg, params.max_angle_deg);
         field->m_conical   = true;
-        field->m_tan       = std::tan(angle * PI / 180.);
+        // A chamfer distance grows up to 1.0824 times faster than the true one: keep the lean within the angle.
+        field->m_tan       = std::tan(angle * PI / 180.) / (params.overhang_lean ? 1.0824 : 1.);
         field->m_center    = 0.5 * (bb_min + bb_max) + params.conical_offset;
         field->m_ring      = std::max(0., params.conical_ring);
+        if (params.overhang_lean)
+            field->build_footprint_distance(parts, bb_min, bb_max, params);
         double r_max = 0.;
         for (const indexed_triangle_set &its : parts)
             for (const stl_vertex &v : its.vertices)
-                r_max = std::max(r_max, std::abs((Vec2d(v.x(), v.y()) - field->m_center).norm() - field->m_ring));
+                r_max = std::max(r_max, -field->cone_shift(Vec2d(v.x(), v.y())) / std::abs(field->m_tan));
         // In the ramp the layers are 1 + s / R times as thick: keep that within half a layer either way
         // and inside the nozzle's layer height limits.
         double room = 0.5;
@@ -333,10 +337,75 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
     return field;
 }
 
+// Overhang lean: m_k becomes the distance (mm) of every grid node from the footprint of the first layers,
+// the nodes where the model has material at or below z_base. A chamfer distance (steps 1 and sqrt 2) never
+// grows faster than 1 per mm, so the layers it lowers stay within the clearance angle.
+void NonPlanarField::build_footprint_distance(const std::vector<indexed_triangle_set> &parts, const Vec2d &bb_min,
+                                              const Vec2d &bb_max, const NonPlanarParams &params)
+{
+    m_lean            = true;
+    const double cell = m_cell;
+    m_origin          = bb_min - Vec2d(2. * cell, 2. * cell);
+    const int nx = m_nx = int(std::ceil((bb_max.x() - bb_min.x() + 4. * cell) / cell)) + 1;
+    const int ny = m_ny = int(std::ceil((bb_max.y() - bb_min.y() + 4. * cell) / cell)) + 1;
+    const double inf = std::numeric_limits<double>::infinity();
+    m_k.assign(size_t(nx) * ny, inf);
+    const double z_max = params.z_base + EPSILON;
+    for (const indexed_triangle_set &its : parts)
+        for (const stl_triangle_vertex_indices &tri : its.indices) {
+            const Vec3d a = its.vertices[tri(0)].cast<double>(), b = its.vertices[tri(1)].cast<double>(),
+                        c = its.vertices[tri(2)].cast<double>();
+            if (std::min({a.z(), b.z(), c.z()}) > z_max)
+                continue;
+            const double d = (b.y() - c.y()) * (a.x() - c.x()) + (c.x() - b.x()) * (a.y() - c.y());
+            if (std::abs(d) <= 1e-12) // vertical or degenerate: its foot lies on the edge of a face that counts
+                continue;
+            const int i0 = std::max(0, int(std::floor((std::min({a.x(), b.x(), c.x()}) - m_origin.x()) / cell)));
+            const int i1 = std::min(nx - 1, int(std::ceil((std::max({a.x(), b.x(), c.x()}) - m_origin.x()) / cell)));
+            const int j0 = std::max(0, int(std::floor((std::min({a.y(), b.y(), c.y()}) - m_origin.y()) / cell)));
+            const int j1 = std::min(ny - 1, int(std::ceil((std::max({a.y(), b.y(), c.y()}) - m_origin.y()) / cell)));
+            for (int j = j0; j <= j1; ++j)
+                for (int i = i0; i <= i1; ++i) {
+                    const double x  = m_origin.x() + i * cell, y = m_origin.y() + j * cell;
+                    const double l1 = ((b.y() - c.y()) * (x - c.x()) + (c.x() - b.x()) * (y - c.y())) / d;
+                    const double l2 = ((c.y() - a.y()) * (x - c.x()) + (a.x() - c.x()) * (y - c.y())) / d;
+                    const double l3 = 1. - l1 - l2;
+                    if (l1 < -1e-9 || l2 < -1e-9 || l3 < -1e-9)
+                        continue;
+                    if (l1 * a.z() + l2 * b.z() + l3 * c.z() <= z_max)
+                        m_k[size_t(j) * nx + i] = 0.;
+                }
+        }
+    // Two-pass chamfer distance transform.
+    const double diag = std::sqrt(2.) * cell;
+    auto relax = [&](int i, int j, int di, int dj, double w) {
+        const int ii = i + di, jj = j + dj;
+        if (ii < 0 || jj < 0 || ii >= nx || jj >= ny)
+            return;
+        double &v = m_k[size_t(j) * nx + i];
+        v = std::min(v, m_k[size_t(jj) * nx + ii] + w);
+    };
+    for (int j = 0; j < ny; ++j)
+        for (int i = 0; i < nx; ++i) {
+            relax(i, j, -1, 0, cell); relax(i, j, 0, -1, cell); relax(i, j, -1, -1, diag); relax(i, j, 1, -1, diag);
+        }
+    for (int j = ny - 1; j >= 0; --j)
+        for (int i = nx - 1; i >= 0; --i) {
+            relax(i, j, 1, 0, cell); relax(i, j, 0, 1, cell); relax(i, j, 1, 1, diag); relax(i, j, -1, 1, diag);
+        }
+    // No footprint at all (cannot happen for a printable object): no lean.
+    for (double &v : m_k)
+        if (!std::isfinite(v))
+            v = 0.;
+}
+
 double NonPlanarField::k(const Vec2d &p) const
 {
-    if (m_conical)
-        return 1.;
+    return m_conical ? 1. : this->grid(p);
+}
+
+double NonPlanarField::grid(const Vec2d &p) const
+{
     const double fx = std::clamp((p.x() - m_origin.x()) / m_cell, 0., double(m_nx - 1) - 1e-6);
     const double fy = std::clamp((p.y() - m_origin.y()) / m_cell, 0., double(m_ny - 1) - 1e-6);
     const int    i = int(fx), j = int(fy);

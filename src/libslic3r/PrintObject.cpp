@@ -1650,6 +1650,7 @@ bool PrintObject::invalidate_state_by_config_options(
             || opt_key == "nonplanar_conical_angle"
             || opt_key == "nonplanar_conical_center"
             || opt_key == "nonplanar_conical_ring"
+            || opt_key == "nonplanar_overhang_lean"
             || opt_key == "zone_paint_depth"
             || opt_key == "zone_paint_gradient"
             || opt_key == "interlocking_beam"

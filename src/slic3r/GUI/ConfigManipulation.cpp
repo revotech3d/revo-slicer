@@ -1156,9 +1156,11 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
     toggle_line("ironing_speed", has_ironing || has_support_ironing, -1, _L("Enable ironing or support ironing to edit ironing speed."));
 
     bool has_nonplanar = config->opt_bool("nonplanar_layers");
-    for (auto el : {"nonplanar_gap_width", "nonplanar_top_along_slope", "nonplanar_conical_angle"})
+    for (auto el : {"nonplanar_gap_width", "nonplanar_top_along_slope", "nonplanar_overhang_lean"})
         toggle_line(el, has_nonplanar, -1, _L("Enable non-planar layers to use this setting."));
-    const bool has_cones = has_nonplanar && config->opt_float("nonplanar_conical_angle") != 0.;
+    const bool has_lean = has_nonplanar && config->opt_bool("nonplanar_overhang_lean");
+    toggle_line("nonplanar_conical_angle", has_nonplanar && !has_lean, -1, _L("Turn off Lean overhangs to use this setting."));
+    const bool has_cones = has_nonplanar && !has_lean && config->opt_float("nonplanar_conical_angle") != 0.;
     toggle_line("nonplanar_conical_ring", has_cones, -1, _L("Set an angle for the conical layers to use this setting."));
     // The center offset also places the center of the radial and turbine surface patterns.
     auto is_radial = [](InfillPattern p) { return p == ipRadial || p == ipTurbine; };
