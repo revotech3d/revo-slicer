@@ -40695,3 +40695,11 @@ msgstr "Die Schichten bleiben über der Grundfläche der ersten Schichten flach 
 # AI Translated
 msgid "Turn off Lean overhangs to use this setting."
 msgstr "Schalten Sie Überhänge neigen aus, um diese Einstellung zu verwenden."
+
+# AI Translated
+msgid "Half-height outer wall on slopes"
+msgstr "Halbhohe Außenwand an Schrägen"
+
+# AI Translated
+msgid "On sloped walls, print the outer wall of each layer as two loops of half the layer height, each placed where the slope is at its height. The steps on the surface are half as tall, at the cost of a second outer loop on those layers. Vertical walls are not changed."
+msgstr "An schrägen Wänden wird die Außenwand jeder Schicht als zwei Schleifen mit halber Schichthöhe gedruckt, jede dort, wo die Schräge auf ihrer Höhe liegt. Die Stufen auf der Oberfläche sind halb so hoch, auf Kosten einer zweiten äußeren Schleife in diesen Schichten. Senkrechte Wände bleiben unverändert."

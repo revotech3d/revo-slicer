@@ -1607,6 +1607,7 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionPercents, zone_paint_flows))
     ((ConfigOptionFloat, zone_paint_gradient))
     ((ConfigOptionBool, staggered_perimeters))
+    ((ConfigOptionBool, outer_wall_half_layers))
     ((ConfigOptionBool, wave_infill))
     ((ConfigOptionBool, wave_solid_infill))
     ((ConfigOptionBool, wave_top_surface))

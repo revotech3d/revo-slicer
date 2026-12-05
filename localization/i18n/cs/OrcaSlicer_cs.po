@@ -41385,3 +41385,11 @@ msgstr "Vrstvy zůstávají rovné nad půdorysem prvních vrstev a mimo něj kl
 # AI Translated
 msgid "Turn off Lean overhangs to use this setting."
 msgstr "Vypněte Naklánět převisy pro použití tohoto nastavení."
+
+# AI Translated
+msgid "Half-height outer wall on slopes"
+msgstr "Vnější stěna poloviční výšky na svazích"
+
+# AI Translated
+msgid "On sloped walls, print the outer wall of each layer as two loops of half the layer height, each placed where the slope is at its height. The steps on the surface are half as tall, at the cost of a second outer loop on those layers. Vertical walls are not changed."
+msgstr "Na šikmých stěnách se vnější stěna každé vrstvy tiskne jako dvě smyčky poloviční výšky vrstvy, každá tam, kde je svah v její výšce. Schody na povrchu jsou poloviční, za cenu druhé vnější smyčky v těchto vrstvách. Svislé stěny se nemění."

@@ -508,6 +508,8 @@ set(lisbslic3r_sources
     Slicing.hpp
     Support/BeltFloorContext.cpp
     Support/BeltFloorContext.hpp
+    HalfHeightWalls.cpp
+    HalfHeightWalls.hpp
     StaggeredPerimeters.cpp
     StaggeredPerimeters.hpp
     Support/SupportCommon.cpp

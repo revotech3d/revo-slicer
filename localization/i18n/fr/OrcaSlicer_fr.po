@@ -40140,3 +40140,11 @@ msgstr "Les couches restent planes au-dessus de l'empreinte des premières couch
 # AI Translated
 msgid "Turn off Lean overhangs to use this setting."
 msgstr "Désactivez Incliner les surplombs pour utiliser ce réglage."
+
+# AI Translated
+msgid "Half-height outer wall on slopes"
+msgstr "Paroi externe à mi-hauteur sur les pentes"
+
+# AI Translated
+msgid "On sloped walls, print the outer wall of each layer as two loops of half the layer height, each placed where the slope is at its height. The steps on the surface are half as tall, at the cost of a second outer loop on those layers. Vertical walls are not changed."
+msgstr "Sur les parois inclinées, la paroi externe de chaque couche est imprimée en deux boucles d'une demi-hauteur de couche, chacune là où se trouve la pente à sa hauteur. Les marches sur la surface sont deux fois moins hautes, au prix d'une seconde boucle externe sur ces couches. Les parois verticales ne changent pas."

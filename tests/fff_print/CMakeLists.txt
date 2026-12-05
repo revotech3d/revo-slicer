@@ -41,6 +41,7 @@ add_executable(${_TEST_NAME}_tests
 	test_seam_placer.cpp
 	test_skirt_brim.cpp
 	test_staggered_perimeters.cpp
+	test_half_height_walls.cpp
 	test_wave_infill.cpp
 	test_slicing_pipeline_hook.cpp
 	test_spiral_vase.cpp

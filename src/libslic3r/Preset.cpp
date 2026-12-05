@@ -1183,7 +1183,7 @@ bool Preset::has_cali_lines(PresetBundle* preset_bundle)
 static std::vector<std::string> s_Preset_print_options{
     "layer_height",
     "initial_layer_print_height",
-    "wall_loops", "zone_nozzle_temperature_offset", "zone_paint_temperatures", "zone_paint_flows", "zone_paint_gradient", "zone_paint_depth", "staggered_perimeters", "wave_infill", "wave_solid_infill", "wave_top_surface",
+    "wall_loops", "zone_nozzle_temperature_offset", "zone_paint_temperatures", "zone_paint_flows", "zone_paint_gradient", "zone_paint_depth", "staggered_perimeters", "outer_wall_half_layers", "wave_infill", "wave_solid_infill", "wave_top_surface",
     "alternate_extra_wall",
     "slice_closing_radius",
     "spiral_mode",

@@ -41546,3 +41546,11 @@ msgstr "Warstwy zostają płaskie nad obrysem pierwszych warstw, a poza nim opad
 # AI Translated
 msgid "Turn off Lean overhangs to use this setting."
 msgstr "Wyłącz pochylanie nawisów, żeby użyć tego ustawienia."
+
+# AI Translated
+msgid "Half-height outer wall on slopes"
+msgstr "Połówkowa ściana zewnętrzna na skosach"
+
+# AI Translated
+msgid "On sloped walls, print the outer wall of each layer as two loops of half the layer height, each placed where the slope is at its height. The steps on the surface are half as tall, at the cost of a second outer loop on those layers. Vertical walls are not changed."
+msgstr "Na pochyłych ścianach drukuje zewnętrzną ścianę każdej warstwy jako dwie pętle o połowie wysokości warstwy, każdą tam, gdzie skos jest na jej wysokości. Schodki na powierzchni są o połowę niższe, kosztem drugiej zewnętrznej pętli na tych warstwach. Pionowe ściany się nie zmieniają."

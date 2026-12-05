@@ -22,6 +22,7 @@
 #include "PrintBase.hpp"
 #include "ArcOverhangs.hpp"
 #include "StaggeredPerimeters.hpp"
+#include "HalfHeightWalls.hpp"
 #include "WaveInfill.hpp"
 #include "PrintConfig.hpp"
 #include "SLA/IndexedMesh.hpp"
@@ -667,6 +668,29 @@ void PrintObject::make_perimeters()
         for (LayerRegion *layerm : m_layers[layer_idx]->regions())
             if (layerm->region().config().staggered_perimeters.value)
                 apply_staggered_perimeters(layerm->perimeters, layer_idx, m_layers.size(), m_layers[layer_idx]->height);
+
+    // Half-height outer walls, see HalfHeightWalls.hpp. The outer walls of every layer are read before any is split.
+    {
+        auto enabled = [](const LayerRegion *layerm) { return layerm->region().config().outer_wall_half_layers.value; };
+        std::vector<Lines> walls(m_layers.size());
+        bool               any = false;
+        for (size_t layer_idx = 0; layer_idx < m_layers.size(); ++layer_idx)
+            for (const LayerRegion *layerm : m_layers[layer_idx]->regions())
+                if (enabled(layerm)) {
+                    any = true;
+                    append(walls[layer_idx], external_wall_lines(layerm->perimeters));
+                }
+        if (any) {
+            const Lines none;
+            // The first layer stays whole: it lies on the bed.
+            for (size_t layer_idx = 1; layer_idx < m_layers.size(); ++layer_idx)
+                for (LayerRegion *layerm : m_layers[layer_idx]->regions())
+                    if (enabled(layerm))
+                        apply_half_height_walls(layerm->perimeters, walls[layer_idx - 1],
+                                                layer_idx + 1 < m_layers.size() ? walls[layer_idx + 1] : none,
+                                                m_layers[layer_idx]->height);
+        }
+    }
 
     this->set_done(posPerimeters);
 }
@@ -1593,6 +1617,7 @@ bool PrintObject::invalidate_state_by_config_options(
         } else if (
                opt_key == "wall_loops"
             || opt_key == "staggered_perimeters"
+            || opt_key == "outer_wall_half_layers"
             || opt_key == "alternate_extra_wall"
             || opt_key == "top_one_wall_type"
             || opt_key == "min_width_top_surface"

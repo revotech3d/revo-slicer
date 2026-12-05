@@ -40950,3 +40950,11 @@ msgstr "Gli strati restano piani sopra l'impronta dei primi strati e scendono al
 # AI Translated
 msgid "Turn off Lean overhangs to use this setting."
 msgstr "Disattiva Inclina sbalzi per usare questa impostazione."
+
+# AI Translated
+msgid "Half-height outer wall on slopes"
+msgstr "Parete esterna a mezza altezza sulle pendenze"
+
+# AI Translated
+msgid "On sloped walls, print the outer wall of each layer as two loops of half the layer height, each placed where the slope is at its height. The steps on the surface are half as tall, at the cost of a second outer loop on those layers. Vertical walls are not changed."
+msgstr "Sulle pareti inclinate, la parete esterna di ogni strato viene stampata come due anelli di mezza altezza di strato, ciascuno dove si trova la pendenza alla sua altezza. I gradini sulla superficie sono alti la metà, al costo di un secondo anello esterno su quegli strati. Le pareti verticali non cambiano."

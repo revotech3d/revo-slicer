@@ -6164,6 +6164,15 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("outer_wall_half_layers", coBool);
+    def->label = L("Half-height outer wall on slopes");
+    def->category = L("Quality");
+    def->tooltip = L("On sloped walls, print the outer wall of each layer as two loops of half the layer height, each placed "
+                     "where the slope is at its height. The steps on the surface are half as tall, at the cost of a second "
+                     "outer loop on those layers. Vertical walls are not changed.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("staggered_perimeters", coBool);
     def->label = L("Staggered walls");
     def->category = L("Strength");

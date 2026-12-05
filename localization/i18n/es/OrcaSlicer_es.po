@@ -40201,3 +40201,11 @@ msgstr "Las capas se mantienen planas sobre la huella de las primeras capas y ba
 # AI Translated
 msgid "Turn off Lean overhangs to use this setting."
 msgstr "Desactive Inclinar voladizos para usar este ajuste."
+
+# AI Translated
+msgid "Half-height outer wall on slopes"
+msgstr "Pared exterior de media altura en pendientes"
+
+# AI Translated
+msgid "On sloped walls, print the outer wall of each layer as two loops of half the layer height, each placed where the slope is at its height. The steps on the surface are half as tall, at the cost of a second outer loop on those layers. Vertical walls are not changed."
+msgstr "En paredes inclinadas, la pared exterior de cada capa se imprime como dos bucles de media altura de capa, cada uno donde está la pendiente a su altura. Los escalones de la superficie son la mitad de altos, a cambio de un segundo bucle exterior en esas capas. Las paredes verticales no cambian."
