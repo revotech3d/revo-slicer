@@ -57,6 +57,8 @@ BOOK.features = [
      {k: "adaptive_nozzle_temperature_boost", ex: ["0", "10 °C", "20 °C"]},
      {k: "adaptive_nozzle_temperature_reduce", ex: ["0", "5 °C", "15 °C"]},
      {k: "adaptive_nozzle_temperature_drop", ex: ["0", "10 °C"]},
+     {k: "adaptive_nozzle_temperature_bonding", ex: ["0", "15 °C"]},
+     {k: "adaptive_nozzle_temperature_cooling_time", ex: ["10 s", "30 s"]},
      {k: "adaptive_nozzle_temperature_lead", ex: ["1 s", "4 s"]},
      {k: "adaptive_nozzle_temperature_flow", ex: ["210:100, 230:80, 250:65"]},
      {k: "hotend_heating_rate", ex: ["2 °C/s", "5 °C/s"]},
@@ -72,6 +74,8 @@ BOOK.features = [
   {id: "strength", img: "staggered.jpg", imgs: ["along-part.jpg", "wave.jpg"], apps: ["strength"], level: "beginner", limits: 0, slug: "strength",
    keys: [
      {k: "staggered_perimeters", ex: ["off", "on"]},
+     {k: "interlocking_perimeters", ex: ["off", "on"]},
+     {k: "interlocking_perimeters_flow", ex: ["100%", "106%"]},
      {k: "stress_aligned_infill", ex: ["off", "on"]},
      {k: "wave_infill", ex: ["off", "on"]},
      {k: "wave_solid_infill", ex: ["off", "on"]},
@@ -174,7 +178,7 @@ BOOK.presets = [
 BOOK.revoKeys = {};
 BOOK.features.forEach(function (f) {
   f.keys.forEach(function (k) {
-    if (/^(nonplanar_|adaptive_nozzle_|hotend_|zone_paint_|motor_resonance_)|^(staggered_perimeters|stress_aligned_infill|wave_infill|wave_solid_infill|wave_top_surface|arc_overhangs|outer_wall_half_layers|nozzle_shape|hotend_model)$/.test(k.k) &&
+    if (/^(nonplanar_|adaptive_nozzle_|hotend_|zone_paint_|motor_resonance_)|^(staggered_perimeters|interlocking_perimeters|interlocking_perimeters_flow|stress_aligned_infill|wave_infill|wave_solid_infill|wave_top_surface|arc_overhangs|outer_wall_half_layers|nozzle_shape|hotend_model)$/.test(k.k) &&
         !BOOK.revoKeys[k.k])
       BOOK.revoKeys[k.k] = f.id;
   });
