@@ -25,12 +25,19 @@ struct Block { double x0, x1, y0, y1, z; };
 Block block_of(HotendModel model)
 {
     switch (model) {
-    case HotendModel::DropEffectNextGUHF: return {-11.5, 11.5, -8.0, 8.0, 5.0};
+    case HotendModel::DropEffectNextGUHF:
+    case HotendModel::DropEffectNextGUHFCartographer: return {-11.5, 11.5, -8.0, 8.0, 5.0};
     default:                              return {-8.0, 8.0, -4.5, 15.5, 5.0};
     }
 }
 
 bool with_sock(HotendModel model) { return model == HotendModel::E3DV6Sock; }
+
+// Cartographer3D on the Voron Stealthburner mount of Revon printers: coil 21.1 mm behind the nozzle
+// (y_offset in printer.cfg), its underside 2.6 mm above the tip (the lower end of the 2.6 to 3 mm the
+// Cartographer documentation requires). The board is taken as 24 x 20 mm around the coil.
+constexpr Block CARTOGRAPHER { -12.0, 12.0, 11.1, 31.1, 2.6 };
+bool with_probe(HotendModel model) { return model == HotendModel::DropEffectNextGUHFCartographer; }
 
 bool inside_hex(const Vec2d &p)
 {
@@ -62,6 +69,9 @@ double hotend_underside(HotendModel model, const Vec2d &p)
     const double grow = with_sock(model) ? SOCK : 0.;
     if (p.x() >= b.x0 - grow && p.x() <= b.x1 + grow && p.y() >= b.y0 - grow && p.y() <= b.y1 + grow)
         z = std::min(z, b.z - grow);
+    if (with_probe(model) && p.x() >= CARTOGRAPHER.x0 && p.x() <= CARTOGRAPHER.x1 && p.y() >= CARTOGRAPHER.y0 &&
+        p.y() <= CARTOGRAPHER.y1)
+        z = std::min(z, CARTOGRAPHER.z);
     return std::isfinite(z) ? z : -1.;
 }
 
@@ -72,7 +82,9 @@ std::vector<Vec2d> hotend_profile(HotendModel model, double step)
         return out;
     const Block  b     = block_of(model);
     const double grow  = with_sock(model) ? SOCK : 0.;
-    const double reach = std::hypot(std::max(-b.x0, b.x1) + grow, std::max(-b.y0, b.y1) + grow);
+    double       reach = std::hypot(std::max(-b.x0, b.x1) + grow, std::max(-b.y0, b.y1) + grow);
+    if (with_probe(model))
+        reach = std::max(reach, std::hypot(CARTOGRAPHER.x1, CARTOGRAPHER.y1));
     for (double r = step; r <= reach + EPSILON; r += step) {
         // The lowest point of the model at this radius, in any direction.
         double z = std::numeric_limits<double>::infinity();

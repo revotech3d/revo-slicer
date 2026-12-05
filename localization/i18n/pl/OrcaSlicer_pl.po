@@ -41602,3 +41602,7 @@ msgstr "Model 3D hotendu pod dyszą, z którego slicer liczy najbardziej stromy 
 # AI Translated
 msgid "E3D V6 with silicone sock"
 msgstr "E3D V6 z silikonową koszulką"
+
+# AI Translated
+msgid "DropEffect neXtG UHF + Cartographer (Stealthburner)"
+msgstr "DropEffect neXtG UHF + Cartographer (Stealthburner)"

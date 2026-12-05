@@ -40257,3 +40257,7 @@ msgstr "Un modelo 3D del hotend bajo la boquilla, para la pendiente máxima de l
 # AI Translated
 msgid "E3D V6 with silicone sock"
 msgstr "E3D V6 con funda de silicona"
+
+# AI Translated
+msgid "DropEffect neXtG UHF + Cartographer (Stealthburner)"
+msgstr "DropEffect neXtG UHF + Cartographer (Stealthburner)"

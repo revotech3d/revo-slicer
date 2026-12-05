@@ -41441,3 +41441,7 @@ msgstr "3D model hotendu pod tryskou pro nejstrmější sklon neplanárních vrs
 # AI Translated
 msgid "E3D V6 with silicone sock"
 msgstr "E3D V6 se silikonovou ponožkou"
+
+# AI Translated
+msgid "DropEffect neXtG UHF + Cartographer (Stealthburner)"
+msgstr "DropEffect neXtG UHF + Cartographer (Stealthburner)"

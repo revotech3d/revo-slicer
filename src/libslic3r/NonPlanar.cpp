@@ -26,11 +26,12 @@ std::vector<Vec2d> toolhead_profile(const PrintConfig &config)
     return config.nozzle_shape.values;
 }
 
-double nozzle_clearance_angle_deg(const std::vector<Vec2d> &shape, double clearance_z, double clearance_y)
+double nozzle_clearance_angle_deg(const std::vector<Vec2d> &shape, double clearance_z, double clearance_y, double max_rise)
 {
     double angle = -1.;
     for (const Vec2d &p : shape)
-        if (p.x() > EPSILON && p.y() > EPSILON) {
+        // A part of the toolhead higher above the tip than the curved layers ever rise can never touch them.
+        if (p.x() > EPSILON && p.y() > EPSILON && p.y() < max_rise) {
             const double a = std::atan2(p.y(), p.x());
             angle          = angle < 0. ? a : std::min(angle, a);
         }

@@ -440,6 +440,7 @@ static t_config_enum_values s_keys_map_HotendModel {
     { "e3d_v6",       int(HotendModel::E3DV6) },
     { "e3d_v6_sock",  int(HotendModel::E3DV6Sock) },
     { "dropeffect_nextg_uhf", int(HotendModel::DropEffectNextGUHF) },
+    { "dropeffect_nextg_uhf_cartographer", int(HotendModel::DropEffectNextGUHFCartographer) },
 };
 CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(HotendModel)
 
@@ -2909,8 +2910,9 @@ void PrintConfigDef::init_fff_params()
                      "heater block beside the nozzle; with a silicone sock the block is 1 mm larger on every side and "
                      "lower. Custom uses Nozzle shape.");
     def->enum_keys_map = &ConfigOptionEnum<HotendModel>::get_enum_values();
-    def->enum_values   = {"custom", "e3d_v6", "e3d_v6_sock", "dropeffect_nextg_uhf"};
-    def->enum_labels   = {L("Custom"), "E3D V6", L("E3D V6 with silicone sock"), "DropEffect neXtG UHF"};
+    def->enum_values   = {"custom", "e3d_v6", "e3d_v6_sock", "dropeffect_nextg_uhf", "dropeffect_nextg_uhf_cartographer"};
+    def->enum_labels   = {L("Custom"), "E3D V6", L("E3D V6 with silicone sock"), "DropEffect neXtG UHF",
+                          L("DropEffect neXtG UHF + Cartographer (Stealthburner)")};
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionEnum<HotendModel>(HotendModel::Custom));
 

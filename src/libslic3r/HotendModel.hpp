@@ -14,7 +14,7 @@ namespace Slic3r {
 // The non-planar code works with a profile around the axis, points (r, z): r from the nozzle axis, z above the
 // tip. hotend_profile() turns the 3D model into one by taking, at every radius, the lowest point of the model
 // in any direction, so the profile is safe whichever way the heater block faces.
-enum class HotendModel { Custom, E3DV6, E3DV6Sock, DropEffectNextGUHF };
+enum class HotendModel { Custom, E3DV6, E3DV6Sock, DropEffectNextGUHF, DropEffectNextGUHFCartographer };
 
 // The underside of the model at (x, y) from the nozzle axis: the height above the tip of its lowest point there,
 // or a negative value where the model has nothing.

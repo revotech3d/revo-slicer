@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <limits>
 #include <memory>
 #include <cstdint>
 #include <string>
@@ -61,7 +62,10 @@ struct NonPlanarParams
 
 // Steepest slope (degrees) the toolhead clears: the smallest atan(z / r) over the nozzle outline `shape`
 // (r from the nozzle axis, z above the tip, mm). With no usable point, atan(clearance_z / clearance_y).
-double nozzle_clearance_angle_deg(const std::vector<Vec2d> &shape, double clearance_z, double clearance_y);
+// `max_rise`: how much the curved layers can rise at most (the height of the object above the flat base); points of
+// the outline higher than that are out of reach. Without a usable point, atan(clearance_z / clearance_y).
+double nozzle_clearance_angle_deg(const std::vector<Vec2d> &shape, double clearance_z, double clearance_y,
+                                  double max_rise = std::numeric_limits<double>::infinity());
 
 class PrintConfig;
 // The outline (r, z) of what the nozzle must clear: the hotend model when one is chosen, else nozzle_shape.

@@ -40751,3 +40751,7 @@ msgstr "Ein 3D-Modell des Hotends unter der Düse, für die steilste Neigung nic
 # AI Translated
 msgid "E3D V6 with silicone sock"
 msgstr "E3D V6 mit Silikonsocke"
+
+# AI Translated
+msgid "DropEffect neXtG UHF + Cartographer (Stealthburner)"
+msgstr "DropEffect neXtG UHF + Cartographer (Stealthburner)"
