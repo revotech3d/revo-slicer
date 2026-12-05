@@ -497,6 +497,8 @@ public:
     const wxString& printer_api_key() const { return m_printer_api_key; }
     void        update_mission_menu();   // also shows or hides the MISSION tab
     void        place_mission_tab();
+    // [r]evo: Manual, Presets and Mission first, then a gap with "|" before the other tabs.
+    void        place_revo_tabs();
     bool        is_printer_view() const;
     void        refresh_plugin_tips();
     void RunScript(wxString js);

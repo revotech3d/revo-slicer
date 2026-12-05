@@ -1251,6 +1251,7 @@ void MainFrame::update_layout()
         m_tabpanel->InsertPage(prepare_pos, TAB_ID_PREPARE, m_plater, _L("Prepare"), "tab_3d_active");
         m_tabpanel->InsertPage(prepare_pos + 1, TAB_ID_PREVIEW, m_plater, _L("Preview"), "tab_preview_active");
         place_mission_tab();   // [r]evo: MISSION before Prepare
+        place_revo_tabs();
         m_main_sizer->Add(m_tabpanel, 1, wxEXPAND | wxTOP, 0);
 
         m_tabpanel->Bind(wxCUSTOMEVT_NOTEBOOK_SEL_CHANGED, [this](wxCommandEvent& evt)
@@ -1660,6 +1661,7 @@ void MainFrame::init_tabpanel() {
     // Plugin pages are appended after the built-in tabs; their ids are namespaced
     // (plugin.<plugin_key>.<name>) so they can't collide with the built-in TAB_ID_* constants.
     m_plugin_pages.initialize(m_tabpanel);
+    place_revo_tabs();
 
     if (m_plater) {
         // load initial config
@@ -4732,11 +4734,13 @@ void MainFrame::update_mission_menu()
         page->Show(false);
         m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_HOME}), TAB_ID_MISSION, page, _L("Mission"), "tab_mission_active");
         place_mission_tab();
+        place_revo_tabs();
         fit_tab_labels();
     } else if (!Slic3r::GUI::Revo::mission_control() && idx != wxNOT_FOUND) {
         if (m_tabpanel->GetSelection() == idx)
             select_tab(wxString(TAB_ID_PREPARE));
         m_tabpanel->RemovePage(idx);
+        place_revo_tabs();
         fit_tab_labels();
     }
 }
@@ -4753,6 +4757,30 @@ void MainFrame::place_mission_tab()
     wxWindow*  page     = m_tabpanel->GetPage(idx);
     m_tabpanel->RemovePage(idx);
     m_tabpanel->InsertPage(size_t(m_tabpanel->FindPageByName(TAB_ID_PREPARE)), TAB_ID_MISSION, page, _L("Mission"), "tab_mission_active", selected);
+}
+
+void MainFrame::place_revo_tabs()
+{
+    if (!m_tabpanel)
+        return;
+    // Right after the Home page (hidden behind the logo), in this order.
+    const int home = m_tabpanel->FindPageByName(TAB_ID_HOME);
+    size_t    pos  = home == wxNOT_FOUND ? 0 : size_t(home) + 1;
+    for (const char *id : {TAB_ID_MANUAL, TAB_ID_PRESETS, TAB_ID_MISSION}) {
+        const int idx = m_tabpanel->FindPageByName(id);
+        if (idx == wxNOT_FOUND)
+            continue;
+        if (size_t(idx) != pos) {
+            const bool        selected = m_tabpanel->GetSelection() == idx;
+            wxWindow         *page     = m_tabpanel->GetPage(idx);
+            const wxString    label    = m_tabpanel->GetPageLabel(idx);
+            const std::string icon     = m_tabpanel->GetBtnsListCtrl()->GetPageIcon(idx);
+            m_tabpanel->RemovePage(idx);
+            m_tabpanel->InsertPage(pos, id, page, label, icon, selected);
+        }
+        ++pos;
+    }
+    m_tabpanel->GetBtnsListCtrl()->SetGroupBreak(pos < m_tabpanel->GetPageCount() ? int(pos) : -1);
 }
 
 bool MainFrame::is_printer_view() const { return m_tabpanel->GetSelectedPageName() == TAB_ID_MONITOR; }

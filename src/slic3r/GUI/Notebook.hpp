@@ -58,6 +58,9 @@ public:
     // ORCA: a companion widget shown right after the tab buttons (before any side_tools), e.g.
     // an overflow indicator. Pass nullptr to remove it; ownership stays with the caller.
     void SetOverflowButton(wxWindow* button);
+    // [r]evo: a gap with a "|" before page `n` (-1 = none), between the [r]evo tabs and the rest. Pages inserted
+    // or removed before it move it along.
+    void SetGroupBreak(int n);
     wxWindow* GetOverflowButton() const { return m_overflow_button; }
 
 private:
@@ -72,6 +75,8 @@ private:
     std::vector<wxString>           m_pageLabels; // ORCA
     std::vector<std::string>        m_pageIcons;  // ORCA: resource icon name per page, plugin pages empty
     wxWindow*                       m_overflow_button{nullptr}; // ORCA
+    int                             m_group_break{-1};          // [r]evo
+    void                            apply_group_break();
 };
 
 class Notebook : public wxBookCtrlBase

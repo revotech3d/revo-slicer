@@ -142,6 +142,15 @@ void ButtonsListCtrl::OnPaint(wxPaintEvent&)
         dc.SetBrush(clr);
         dc.DrawRectangle(pos.x, pos.y + size.y, size.x, sz.y - size.y);
     }
+    // [r]evo: "|" in the gap between the [r]evo tabs and the rest
+    if (m_group_break > 0 && m_group_break < int(m_pageButtons.size())) {
+        const Button *btn = m_pageButtons[m_group_break];
+        const int     gap = 3 * em_unit(this);
+        dc.SetFont(GetFont());
+        dc.SetTextForeground(wxColour("#868E97"));
+        const wxSize ts = dc.GetTextExtent("|");
+        dc.DrawText("|", btn->GetPosition().x - gap / 2 - ts.x / 2, btn->GetPosition().y + (btn->GetSize().y - ts.y) / 2);
+    }
     // Draw orange bottom line
 
     dc.SetPen(btn_marker_color);
@@ -281,8 +290,30 @@ bool ButtonsListCtrl::InsertPage(size_t n, const wxString &text, bool bSelect /*
     if (bmp_name == "tab_auxiliary_active")
         btn->Hide(); // [r]evo: zakładka Project (opis projektu do publikacji w MakerWorld) nie jest używana
     m_buttons_sizer->SetCols(m_buttons_sizer->GetCols() + 1);
+    if (m_group_break >= int(n))
+        ++m_group_break;
+    apply_group_break();
     m_sizer->Layout();
     return true;
+}
+
+void ButtonsListCtrl::SetGroupBreak(int n)
+{
+    m_group_break = n;
+    apply_group_break();
+    m_sizer->Layout();
+    Refresh();
+}
+
+void ButtonsListCtrl::apply_group_break()
+{
+    const int gap = 3 * em_unit(this);
+    for (size_t i = 0; i < m_buttons_sizer->GetItemCount(); ++i)
+        if (wxSizerItem *item = m_buttons_sizer->GetItem(i)) {
+            const bool brk = int(i) == m_group_break;
+            item->SetFlag(brk ? wxLEFT : 0);
+            item->SetBorder(brk ? gap : 0);
+        }
 }
 
 void ButtonsListCtrl::RemovePage(size_t n)
@@ -300,6 +331,11 @@ void ButtonsListCtrl::RemovePage(size_t n)
     m_pageLabels.erase(m_pageLabels.begin() + n); // ORCA
     m_pageIcons.erase(m_pageIcons.begin() + n);
     m_buttons_sizer->Remove(n);
+    if (m_group_break > int(n))
+        --m_group_break;
+    else if (m_group_break == int(n))
+        m_group_break = -1;
+    apply_group_break();
 #if __WXOSX__
     RemoveChild(btn);
 #else
