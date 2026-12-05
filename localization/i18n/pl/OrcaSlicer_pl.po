@@ -41526,3 +41526,11 @@ msgstr "Przepływ na spadku"
 #, no-c-format
 msgid "Extrude more where a curved layer climbs or falls, in proportion to how much longer the path is along the slope than seen from above: 100% adds all of it, 0% none. A curved layer is measured vertically, so the default 0% already gives the right amount of plastic; raise it only if steep curved areas come out underextruded on a test print. Experimental."
 msgstr "Więcej materiału tam, gdzie zakrzywiona warstwa wznosi się albo opada, proporcjonalnie do tego, o ile ścieżka po spadku jest dłuższa niż widziana z góry: 100% dodaje całość, 0% nic. Zakrzywiona warstwa jest mierzona w pionie, więc domyślne 0% daje już właściwą ilość plastiku; zwiększ tylko wtedy, gdy na wydruku testowym strome zakrzywione miejsca wychodzą niedolane. Eksperymentalne."
+
+# AI Translated
+msgid "Nozzle shape"
+msgstr "Kształt dyszy"
+
+# AI Translated
+msgid "Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
+msgstr "Obrys dyszy i hotendu wokół końcówki jako punkty \"RxZ, RxZ, ...\": R to odległość od osi dyszy, a Z wysokość nad końcówką, w mm. Warstwy nieplanarne biorą z niego najbardziej strome nachylenie: najmniejszy atan(Z / R) ze wszystkich punktów. Zostaw 0x0, żeby użyć prześwitu głowicy Belta. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."

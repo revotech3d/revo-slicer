@@ -17,6 +17,20 @@
 
 namespace Slic3r {
 
+double nozzle_clearance_angle_deg(const std::vector<Vec2d> &shape, double clearance_z, double clearance_y)
+{
+    double angle = -1.;
+    for (const Vec2d &p : shape)
+        if (p.x() > EPSILON && p.y() > EPSILON) {
+            const double a = std::atan2(p.y(), p.x());
+            angle          = angle < 0. ? a : std::min(angle, a);
+        }
+    if (angle < 0.)
+        angle = std::atan2(clearance_z, clearance_y);
+    return angle * 180. / PI;
+}
+
+
 std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_triangle_set> &parts,
                                                       const NonPlanarParams                   &params,
                                                       std::string                             &error)

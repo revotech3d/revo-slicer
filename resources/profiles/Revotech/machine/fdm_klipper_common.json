@@ -4,6 +4,11 @@
 	"inherits": "fdm_machine_common",
 	"from": "system",
 	"instantiation": "false",
+	"nozzle_shape": [
+		"2.5x1.5",
+		"4.04x1.5",
+		"8x5"
+	],
 	"default_nozzle_volume_type": [
 		"Standard"
 	],

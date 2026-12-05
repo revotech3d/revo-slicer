@@ -41365,3 +41365,11 @@ msgstr "Průtok ve svahu"
 #, no-c-format
 msgid "Extrude more where a curved layer climbs or falls, in proportion to how much longer the path is along the slope than seen from above: 100% adds all of it, 0% none. A curved layer is measured vertically, so the default 0% already gives the right amount of plastic; raise it only if steep curved areas come out underextruded on a test print. Experimental."
 msgstr "Vytlačovat více tam, kde zakřivená vrstva stoupá nebo klesá, úměrně tomu, o kolik je dráha po svahu delší než při pohledu shora: 100 % přidá vše, 0 % nic. Zakřivená vrstva se měří svisle, takže výchozích 0 % už dává správné množství plastu; zvyšte jen tehdy, když strmá zakřivená místa vyjdou na zkušebním tisku podextrudovaná. Experimentální."
+
+# AI Translated
+msgid "Nozzle shape"
+msgstr "Tvar trysky"
+
+# AI Translated
+msgid "Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
+msgstr "Obrys trysky a hotendu kolem špičky jako body \"RxZ, RxZ, ...\": R je vzdálenost od osy trysky a Z výška nad špičkou, v mm. Neplanární vrstvy z něj berou nejstrmější sklon: nejmenší atan(Z / R) ze všech bodů. Ponechte 0x0 pro použití vůle hlavy Beltu. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."

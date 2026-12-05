@@ -53,6 +53,10 @@ struct NonPlanarParams
     double conical_ring { 0. };
 };
 
+// Steepest slope (degrees) the toolhead clears: the smallest atan(z / r) over the nozzle outline `shape`
+// (r from the nozzle axis, z above the tip, mm). With no usable point, atan(clearance_z / clearance_y).
+double nozzle_clearance_angle_deg(const std::vector<Vec2d> &shape, double clearance_z, double clearance_y);
+
 class NonPlanarField
 {
 public:

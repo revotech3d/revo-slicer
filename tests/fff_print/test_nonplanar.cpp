@@ -346,3 +346,13 @@ TEST_CASE("A steep funnel keeps its steps local and the rest of the top stays cu
         CHECK_THAT(field->curve_z(p, field->top()), WithinAbs(8., 0.1));
     CHECK(field->curve_z(Vec2d(0.5, 0.), field->top()) > 2.);
 }
+
+TEST_CASE("Non-planar clearance angle comes from the nozzle shape", "[NonPlanar]")
+{
+    // E3D V6: the bottom corner of the hex limits the slope.
+    const std::vector<Vec2d> v6 { {2.5, 1.5}, {4.04, 1.5}, {8., 5.} };
+    CHECK_THAT(nozzle_clearance_angle_deg(v6, 2.5, 11.), WithinAbs(std::atan2(1.5, 4.04) * 180. / PI, 1e-9));
+    // No usable point: the Belt toolhead clearance.
+    CHECK_THAT(nozzle_clearance_angle_deg({}, 2.5, 11.), WithinAbs(std::atan2(2.5, 11.) * 180. / PI, 1e-9));
+    CHECK_THAT(nozzle_clearance_angle_deg({ {0., 0.} }, 2.5, 11.), WithinAbs(std::atan2(2.5, 11.) * 180. / PI, 1e-9));
+}

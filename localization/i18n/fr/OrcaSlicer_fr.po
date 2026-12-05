@@ -40120,3 +40120,11 @@ msgstr "Débit en pente"
 #, no-c-format
 msgid "Extrude more where a curved layer climbs or falls, in proportion to how much longer the path is along the slope than seen from above: 100% adds all of it, 0% none. A curved layer is measured vertically, so the default 0% already gives the right amount of plastic; raise it only if steep curved areas come out underextruded on a test print. Experimental."
 msgstr "Extruder davantage là où une couche courbe monte ou descend, proportionnellement à l'allongement du trajet le long de la pente par rapport à la vue de dessus : 100 % ajoute tout, 0 % rien. Une couche courbe est mesurée verticalement, donc la valeur par défaut de 0 % donne déjà la bonne quantité de plastique ; augmentez-la seulement si les zones courbes raides sont sous-extrudées sur une impression de test. Expérimental."
+
+# AI Translated
+msgid "Nozzle shape"
+msgstr "Forme de la buse"
+
+# AI Translated
+msgid "Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
+msgstr "Contour de la buse et du hotend autour de la pointe, en points \"RxZ, RxZ, ...\" : R est la distance à l'axe de la buse et Z la hauteur au-dessus de la pointe, en mm. Les couches non planes en tirent leur pente maximale : le plus petit atan(Z / R) sur tous les points. Laissez 0x0 pour utiliser le dégagement de tête du Belt. E3D V6 : 2.5x1.5, 4.04x1.5, 8x5."

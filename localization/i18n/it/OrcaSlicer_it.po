@@ -40930,3 +40930,11 @@ msgstr "Flusso in pendenza"
 #, no-c-format
 msgid "Extrude more where a curved layer climbs or falls, in proportion to how much longer the path is along the slope than seen from above: 100% adds all of it, 0% none. A curved layer is measured vertically, so the default 0% already gives the right amount of plastic; raise it only if steep curved areas come out underextruded on a test print. Experimental."
 msgstr "Estrudere di più dove uno strato curvo sale o scende, in proporzione a quanto il percorso lungo la pendenza è più lungo rispetto alla vista dall'alto: 100% aggiunge tutto, 0% nulla. Uno strato curvo è misurato in verticale, quindi lo 0% predefinito dà già la giusta quantità di plastica; aumentarlo solo se le zone curve ripide risultano sottoestruse in una stampa di prova. Sperimentale."
+
+# AI Translated
+msgid "Nozzle shape"
+msgstr "Forma dell'ugello"
+
+# AI Translated
+msgid "Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
+msgstr "Profilo di ugello e hotend attorno alla punta, come punti \"RxZ, RxZ, ...\": R è la distanza dall'asse dell'ugello e Z l'altezza sopra la punta, in mm. Gli strati non planari ne ricavano la pendenza massima: il minimo atan(Z / R) su tutti i punti. Lascia 0x0 per usare la distanza della testina del Belt. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."

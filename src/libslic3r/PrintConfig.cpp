@@ -2894,6 +2894,16 @@ void PrintConfigDef::init_fff_params()
     def->mode = comDevelop;
     def->set_default_value(new ConfigOptionFloat(2.5));
 
+    def = this->add("nozzle_shape", coPoints);
+    def->label = L("Nozzle shape");
+    def->tooltip = L("Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the "
+                     "nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: "
+                     "the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. "
+                     "E3D V6: 2.5x1.5, 4.04x1.5, 8x5.");
+    def->mode = comAdvanced;
+    def->gui_type = ConfigOptionDef::GUIType::one_string;
+    def->set_default_value(new ConfigOptionPoints{ Vec2d(0, 0) });
+
     def          = this->add("bed_mesh_min", coPoint);
     def->label   = L("Bed mesh min");
     def->tooltip = L(
@@ -4945,7 +4955,7 @@ void PrintConfigDef::init_fff_params()
     def->tooltip = L("Probing exclude area of clumping.");
     def->mode = comAdvanced;
     def->gui_type = ConfigOptionDef::GUIType::one_string;
-    def->set_default_value(new ConfigOptionPoints());
+    def->set_default_value(new ConfigOptionPoints{ Vec2d(0, 0) });
 
     def           = this->add("lateral_lattice_angle_1", coFloat);
     def->label    = L("Lateral lattice angle 1");

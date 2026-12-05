@@ -40675,3 +40675,11 @@ msgstr "Fluss am Hang"
 #, no-c-format
 msgid "Extrude more where a curved layer climbs or falls, in proportion to how much longer the path is along the slope than seen from above: 100% adds all of it, 0% none. A curved layer is measured vertically, so the default 0% already gives the right amount of plastic; raise it only if steep curved areas come out underextruded on a test print. Experimental."
 msgstr "Mehr extrudieren, wo eine gekrümmte Schicht steigt oder fällt, im Verhältnis dazu, wie viel länger der Weg am Hang ist als von oben gesehen: 100 % fügt alles hinzu, 0 % nichts. Eine gekrümmte Schicht wird senkrecht gemessen, daher ergibt der Standardwert 0 % bereits die richtige Kunststoffmenge; nur erhöhen, wenn steile gekrümmte Bereiche beim Testdruck unterextrudiert sind. Experimentell."
+
+# AI Translated
+msgid "Nozzle shape"
+msgstr "Düsenform"
+
+# AI Translated
+msgid "Outline of the nozzle and hotend around the tip, as points \"RxZ, RxZ, ...\": R is the distance from the nozzle axis and Z the height above the tip, in mm. Non-planar layers take their steepest slope from it: the smallest atan(Z / R) over all points. Leave it at 0x0 to use the Belt toolhead clearance instead. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
+msgstr "Umriss von Düse und Hotend um die Spitze als Punkte \"RxZ, RxZ, ...\": R ist der Abstand von der Düsenachse, Z die Höhe über der Spitze, in mm. Nicht-planare Schichten nehmen daraus ihre steilste Neigung: das kleinste atan(Z / R) über alle Punkte. Bei 0x0 wird stattdessen der Werkzeugkopf-Abstand des Belts verwendet. E3D V6: 2.5x1.5, 4.04x1.5, 8x5."
