@@ -40918,3 +40918,18 @@ msgstr "RevoEngine"
 # AI Translated
 msgid "Runs RevoEngine after slicing: a separate program by Revotech that optimizes the print order and travel moves. It must be installed; without it the G-code stays as sliced."
 msgstr "Führt nach dem Slicen RevoEngine aus, ein separates Programm von Revotech, das Druckreihenfolge und Leerfahrten optimiert. Es muss installiert sein; ohne es bleibt der G-Code wie gesliced."
+
+# AI Translated
+#, boost-format
+msgid "RevoEngine: print time %1% instead of %2% (%3% shorter)."
+msgstr "RevoEngine: Druckzeit %1% statt %2% (%3% kürzer)."
+
+# AI Translated
+#, boost-format
+msgid "Retractions removed by RevoEngine: %1%, Z lifts removed: %2%."
+msgstr "Von RevoEngine entfernte Rückzüge: %1%, entfernte Z-Hübe: %2%."
+
+# AI Translated
+#, boost-format
+msgid "RevoEngine: zone passes printed away from the zone temperature: %1% of %2%. Larger zones or a slower print help."
+msgstr "RevoEngine: Zonendurchgänge außerhalb der Zonentemperatur gedruckt: %1% von %2%. Größere Zonen oder ein langsamerer Druck helfen."

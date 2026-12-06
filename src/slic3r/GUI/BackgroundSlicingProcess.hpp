@@ -258,6 +258,9 @@ private:
 	SL1Archive                  m_sla_archive;
 		// Temporary G-code, there is one defined for the BackgroundSlicingProcess, differentiated from the other processes by a process ID.
 	std::string 				m_temp_output_path;
+	// [r]evo: what RevoEngine reports at the end of the G-code, shown with "Slicing complete".
+	std::string 				m_engine_report;
+	std::string 				engine_report() const;
 	// Output path provided by the user. The output path may be set even if the slicing is running,
 	// but once set, it cannot be re-set.
 	std::string 				m_export_path;

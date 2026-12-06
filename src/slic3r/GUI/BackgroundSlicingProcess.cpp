@@ -34,6 +34,11 @@
 #include <wx/zipstrm.h>
 
 #include <miniz.h>
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <map>
+#include <boost/nowide/fstream.hpp>
 
 // Print now includes tbb, and tbb includes Windows. This breaks compilation of wxWidgets if included before wx.
 #include "libslic3r/Print.hpp"
@@ -236,6 +241,7 @@ void BackgroundSlicingProcess::process_fff()
         wxQueueEvent(GUI::wxGetApp().mainframe->m_plater, evt.Clone());
 
         m_temp_output_path = this->get_current_plate()->get_tmp_gcode_path();
+        m_engine_report.clear();
         if (!m_export_path.empty()) {
             BOOST_LOG_TRIVIAL(info) << __FUNCTION__
                                     << boost::format(" %1%: export gcode from %2% directly to %3%") % __LINE__ % m_temp_output_path %
@@ -294,8 +300,10 @@ void BackgroundSlicingProcess::process_fff()
         // [r]evo: the [r]evo engine changes the paths, so its result is what the preview shows.
         if (m_fff_print->is_BBL_printer() || !revo_engine_command(m_fff_print->full_print_config()).empty()) {
             try {
-                if (run_post_process_scripts(m_temp_output_path, false, "File", m_temp_output_path, m_fff_print->full_print_config()))
+                if (run_post_process_scripts(m_temp_output_path, false, "File", m_temp_output_path, m_fff_print->full_print_config())) {
                     m_fff_print->reload_gcode_moves(m_gcode_result);
+                    m_engine_report = this->engine_report();
+                }
             } catch (...) {
                 // A failed script or plugin may have left the G-code half edited, so the next run exports
                 // it again instead of reusing it.
@@ -317,10 +325,55 @@ void BackgroundSlicingProcess::process_fff()
             wxQueueEvent(GUI::wxGetApp().mainframe->m_plater, new wxCommandEvent(m_event_export_began_id));
             prepare_upload();
         } else {
-            m_print->set_status(100, _utf8(L("Slicing complete")));
+            m_print->set_status(100, m_engine_report.empty() ? _utf8(L("Slicing complete")) :
+                                                                _utf8(L("Slicing complete")) + "\n" + m_engine_report);
         }
         this->set_step_done(bspsGCodeFinalize);
     }
+}
+
+// [r]evo: RevoEngine writes "; revo_engine_<key> = <value>" lines at the end of the G-code. Its time figures come
+// from its own model, so only their ratio is used, applied to the slicer's estimate of the processed file.
+std::string BackgroundSlicingProcess::engine_report() const
+{
+    std::map<std::string, double> v;
+    boost::nowide::ifstream       in(m_temp_output_path, std::ios::binary);
+    if (!in)
+        return {};
+    in.seekg(0, std::ios::end);
+    const std::streamoff size = in.tellg();
+    in.seekg(std::max<std::streamoff>(0, size - (1 << 20)));
+    const std::string tag = "; revo_engine_";
+    for (std::string line; std::getline(in, line);)
+        if (line.rfind(tag, 0) == 0)
+            if (const size_t eq = line.find(" = "); eq != std::string::npos)
+                v[line.substr(tag.size(), eq - tag.size())] = std::atof(line.c_str() + eq + 3);
+    if (v.empty())
+        return {};
+    std::string out;
+    const double before = v["time_before"], after = v["time_after"];
+    const float  now    = m_gcode_result != nullptr ? m_gcode_result->print_statistics.modes[0].time : 0.f;
+    if (before > 0. && after > 0. && after < before && now > 0.f) {
+        const float  was   = float(now * before / after);
+        const double saved = 100. * (before - after) / before;
+        // TRN %1% and %2% are print times, %3% the share of time saved, e.g. "23%".
+        out += GUI::format(_u8L("RevoEngine: print time %1% instead of %2% (%3% shorter)."), get_time_dhm(now),
+                           get_time_dhm(was), std::to_string(int(std::lround(saved))) + "%");
+    }
+    if (v["retractions_removed"] > 0. || v["lifts_removed"] > 0.) {
+        if (!out.empty())
+            out += "\n";
+        out += GUI::format(_u8L("Retractions removed by RevoEngine: %1%, Z lifts removed: %2%."),
+                           int(v["retractions_removed"]), int(v["lifts_removed"]));
+    }
+    if (v["cold_zone_passes"] > 0.) {
+        if (!out.empty())
+            out += "\n";
+        // TRN Adaptive temperature: share of zone passes that ran too short for the nozzle to reach the zone temperature.
+        out += GUI::format(_u8L("RevoEngine: zone passes printed away from the zone temperature: %1% of %2%. Larger zones or a slower print help."),
+                           int(v["cold_zone_passes"]), int(v["zone_passes"]));
+    }
+    return out;
 }
 
 static void write_thumbnail(Zipper& zipper, const ThumbnailData& data)
