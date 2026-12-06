@@ -8786,8 +8786,10 @@ std::string GCode::extrude_loop(const ExtrusionLoop&                       loop_
     // or, if `start_point` is specified, start the loop at point closest to it
     Point last_pos = start_point ? *start_point : this->last_pos();
     float seam_overhang = std::numeric_limits<float>::lowest();
-    if (!m_config.spiral_mode && description == "perimeter" && is_hole && m_config.hole_seam_shortest.value) {
-        // [r]evo: hole walls start where the nozzle is nearest; the outer contour keeps the placed seam.
+    if (!m_config.spiral_mode && description == "perimeter" && m_config.hole_seam_shortest.value &&
+        (is_hole || loop.role() == erPerimeter)) {
+        // [r]evo: hole walls and inner walls start where the nozzle is nearest; only the outer contour keeps the
+        // placed seam, as it is the only one seen from outside.
         loop.split_at(last_pos, false);
     } else if (!m_config.spiral_mode && description == "perimeter") {
         assert(m_layer != nullptr);
@@ -9176,7 +9178,7 @@ std::vector<WallOrder::Unit> GCode::wall_units(const std::vector<const Extrusion
         boxes.push_back(pts.empty() ? BoundingBox() : BoundingBox(pts));
         if (ee->is_loop()) {
             ExtrusionLoop loop = *static_cast<const ExtrusionLoop*>(ee);
-            if (free_hole_seams && (loop.loop_role() & elrHole) == elrHole && !pts.empty()) {
+            if (free_hole_seams && ((loop.loop_role() & elrHole) == elrHole || loop.role() == erPerimeter) && !pts.empty()) {
                 // Enough points to find the nearest entry within a fraction of the loop.
                 const size_t step = std::max<size_t>(1, pts.size() / 48);
                 Points &ring = rings[boxes.size() - 1];
@@ -9306,7 +9308,7 @@ bool GCode::extrude_zoned(const Print &print, const std::vector<ObjectByExtruder
         const auto *path = dynamic_cast<const ExtrusionPath*>(&e);
         if (join && path != nullptr && path->role() == last_fill_role && !path->polyline.points.empty()) {
             const Point from = this->last_pos();
-            if ((path->first_point() - from).cast<double>().norm() <= 2. * scale_(path->width)) {
+            if ((path->first_point() - from).cast<double>().norm() <= 3. * scale_(path->width)) {
                 ExtrusionPath joined(*path);
                 joined.polyline.points.insert(joined.polyline.points.begin(),
                                               Point3(from.x(), from.y(), joined.polyline.points.front().z()));

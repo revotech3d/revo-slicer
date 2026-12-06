@@ -41719,14 +41719,14 @@ msgid "Open a G-code file in the preview"
 msgstr "Otwórz plik G-code w podglądzie"
 
 # AI Translated
-msgid "Hole seams on the shortest travel"
-msgstr "Szwy otworów na najkrótszej drodze"
+msgid "Inner seams on the shortest travel"
+msgstr "Wewnętrzne szwy na najkrótszej drodze"
 
 # AI Translated
 msgid ""
-"Start the walls of every hole at the point nearest to the nozzle instead of the seam position chosen for the part. The outer contour keeps its seam, so the outside of the part looks the same, while the seams inside holes are spread around them. Cuts the travel between neighbouring holes on grids and honeycombs."
+"Start the inner walls and the walls of every hole at the point nearest to the nozzle instead of the seam position chosen for the part. The outer contour keeps its seam, so the outside of the part looks the same. Cuts the travel on grids, honeycombs and detailed parts."
 msgstr ""
-"Ściany każdego otworu zaczynają się w punkcie najbliższym dyszy zamiast w pozycji szwu wybranej dla części. Zewnętrzny obrys zachowuje swój szew, więc część z zewnątrz wygląda tak samo, a szwy w otworach rozkładają się po ich obwodzie. Skraca przejazdy między sąsiednimi otworami w kratkach i plastrach miodu."
+"Ściany wewnętrzne i ściany każdego otworu zaczynają się w punkcie najbliższym dyszy zamiast w pozycji szwu wybranej dla części. Zewnętrzny obrys zachowuje swój szew, więc część z zewnątrz wygląda tak samo. Skraca przejazdy w kratkach, plastrach miodu i szczegółowych częściach."
 
 # AI Translated
 msgid "Print area by area"
