@@ -59,9 +59,11 @@ TEST_CASE("Outer walls slow down out of a motor resonance band", "[MotorResonanc
             {"motor_resonance_speeds", bands},
             {"motor_resonance_corexy", "0"},
             {"slow_down_for_layer_cooling", "0"},
+            // The default volumetric limit would cap the walls far below 100 mm/s, out of the band anyway.
+            {"filament_max_volumetric_speed", "40"},
         });
         return Test::slice({TriangleMesh(its_make_cube(20, 20, 2))}, config);
     };
-    CHECK(slice("85-120").find("G1 F5100") != std::string::npos);
-    CHECK(slice("").find("G1 F5100") == std::string::npos);
+    CHECK(slice("85-120").find(" F5100") != std::string::npos);
+    CHECK(slice("").find(" F5100") == std::string::npos);
 }
