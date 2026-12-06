@@ -41709,3 +41709,11 @@ msgstr "Z-hop dopiero od"
 # AI Translated
 msgid "Travels shorter than this retract but do not lift the nozzle. Most travels between neighbouring walls and inside the infill are a few millimetres long, and on a slow Z axis every lift costs much more time than the travel itself. 0 lifts on every retraction."
 msgstr "Przejazdy krótsze niż ta wartość robią retrakcję, ale bez podnoszenia dyszy. Większość przejazdów między sąsiednimi ścianami i w wypełnieniu ma kilka milimetrów, a przy wolnej osi Z każde podniesienie kosztuje dużo więcej czasu niż sam przejazd. 0 podnosi przy każdej retrakcji."
+
+# AI Translated
+msgid "Import G-code"
+msgstr "Importuj G-code"
+
+# AI Translated
+msgid "Open a G-code file in the preview"
+msgstr "Otwórz plik G-code w podglądzie"

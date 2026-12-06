@@ -40303,3 +40303,11 @@ msgstr "Z-hop seulement au-delà de"
 # AI Translated
 msgid "Travels shorter than this retract but do not lift the nozzle. Most travels between neighbouring walls and inside the infill are a few millimetres long, and on a slow Z axis every lift costs much more time than the travel itself. 0 lifts on every retraction."
 msgstr "Les déplacements plus courts se rétractent sans lever la buse. La plupart des déplacements entre parois voisines et dans le remplissage font quelques millimètres, et sur un axe Z lent chaque levée coûte bien plus de temps que le déplacement lui-même. 0 lève à chaque rétraction."
+
+# AI Translated
+msgid "Import G-code"
+msgstr "Importer un G-code"
+
+# AI Translated
+msgid "Open a G-code file in the preview"
+msgstr "Ouvrir un fichier G-code dans l’aperçu"

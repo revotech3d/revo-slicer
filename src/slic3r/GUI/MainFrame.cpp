@@ -3152,6 +3152,9 @@ void MainFrame::init_menubar_as_editor()
         append_menu_item(import_menu, wxID_ANY, _L("Import ZIP Archive") + dots, _L("Load models contained within a ZIP archive"),
             [this](wxCommandEvent&) { if (m_plater) m_plater->import_zip_archive(); }, "menu_import", nullptr,
             [this]() { return can_add_models(); });
+        append_menu_item(import_menu, wxID_ANY, _L("Import G-code") + dots, _L("Open a G-code file in the preview"),
+            [this](wxCommandEvent&) { if (m_plater) m_plater->load_gcode(); }, "menu_import", nullptr,
+            [this]() { return m_plater != nullptr; }, this);
         append_menu_item(import_menu, wxID_ANY, _L("Import Configs") + dots /*+ "\t" + ctrl + "I"*/, _L("Load configs"),
             [this](wxCommandEvent&) { load_config_file(); }, "menu_import", nullptr,
             [](){return true; }, this);

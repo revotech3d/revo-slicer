@@ -337,7 +337,7 @@ static const std::array<Color, size_t(EGCodeExtrusionRole::COUNT)> DEFAULT_EXTRU
 } };
 
 static const std::array<Color, size_t(EOptionType::COUNT)> DEFAULT_OPTIONS_COLORS{ {
-    {  56,  72, 155 }, // Travels
+    {  90, 170, 255 }, // Travels: bright enough to read against the dark background
     { 255, 255,   0 }, // Wipes
     { 205,  34, 214 }, // Retractions
     {  73, 173, 207 }, // Unretractions
