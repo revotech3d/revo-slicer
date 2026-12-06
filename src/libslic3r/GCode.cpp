@@ -7568,6 +7568,7 @@ LayerResult GCode::process_layer(
             std::vector<IslandOrderNode> nodes;
             std::vector<std::pair<size_t, bool>> layout;   // Per instance, see IslandOrderCacheEntry
             std::vector<size_t>          node_instances;
+            std::vector<Points>          node_rings;   // [r]evo: island contours on the plate, for the nearest entry
             auto quantize_to_mm = [](const Point &pt) -> Point {
                 const coord_t grid = coord_t(scale_(1.));
                 // Round to the nearest 1 mm symmetrically (integer division truncates toward
@@ -7600,27 +7601,47 @@ LayerResult GCode::process_layer(
                                 nodes.push_back({print_object->id(), instance_id, i,
                                                  quantize_to_mm(obj_layer->lslices[i].contour.centroid() + shift)});
                                 node_instances.emplace_back(instance_idx);
+                                const Points &c    = obj_layer->lslices[i].contour.points;
+                                const size_t  step = std::max<size_t>(1, c.size() / 64);
+                                Points        ring;
+                                for (size_t k = 0; k < c.size(); k += step)
+                                    ring.push_back(c[k] + shift);
+                                node_rings.push_back(std::move(ring));
                             }
                     if (nodes.size() == first_node) {
                         // No chainable islands: tour the whole instance as one stop.
                         nodes.push_back({print_object->id(), instance_id, size_t(-1), quantize_to_mm(shift)});
                         node_instances.emplace_back(instance_idx);
+                        node_rings.push_back(Points{shift});
                     }
                 }
             }
 
             // Reuse the cached tour while this filament's island layout is unchanged.
             auto &cache_entry = m_ordering_cache[filament_id];
-            if (! (cache_entry.nodes == nodes && cache_entry.layout == layout)) {
-                cache_entry.nodes  = nodes;
-                cache_entry.layout = layout;
-                Points node_points;
-                node_points.reserve(nodes.size());
-                for (const IslandOrderNode &node : nodes)
-                    node_points.emplace_back(node.pos);
-                std::vector<size_t> tour = order_points_with_strategy(node_points, print.config().print_order, &wt_pos);
-                // Chained starting near the wipe tower, reversed so the layer ends near it.
-                std::reverse(tour.begin(), tour.end());
+            // [r]evo: with area by area printing every layer chains its islands from where the nozzle is, entering
+            // each at its nearest contour point, so a layer starts where the previous one ended.
+            const bool zone_tour = m_config.zone_print_order.value && !m_config.belt_printer.value &&
+                                   this->last_pos_defined() && !has_wipe_tower;
+            if (zone_tour || ! (cache_entry.nodes == nodes && cache_entry.layout == layout)) {
+                cache_entry.nodes  = zone_tour ? std::vector<IslandOrderNode>{} : nodes;
+                cache_entry.layout = zone_tour ? std::vector<std::pair<size_t, bool>>{} : layout;
+                std::vector<size_t> tour;
+                if (zone_tour) {
+                    std::vector<WallOrder::Unit> units;
+                    units.reserve(node_rings.size());
+                    for (Points &ring : node_rings)
+                        units.push_back({ring.front(), ring.front(), std::move(ring)});
+                    tour = WallOrder::order_units(units, this->last_pos() + Point::new_scale(m_origin.x(), m_origin.y()));
+                } else {
+                    Points node_points;
+                    node_points.reserve(nodes.size());
+                    for (const IslandOrderNode &node : nodes)
+                        node_points.emplace_back(node.pos);
+                    tour = order_points_with_strategy(node_points, print.config().print_order, &wt_pos);
+                    // Chained starting near the wipe tower, reversed so the layer ends near it.
+                    std::reverse(tour.begin(), tour.end());
+                }
 
                 // Group consecutive tour stops of the same instance into visits.
                 std::vector<InstanceVisit> visits;
