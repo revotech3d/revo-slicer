@@ -208,6 +208,29 @@ std::vector<size_t> order_units(const std::vector<Unit> &units_in, const Point &
                     improved = true;
                 }
             }
+            // 2-opt over runs of paths that may be printed either way round: the run is printed backwards, every
+            // path in it turned around, when that joins it better to its neighbours.
+            for (size_t i = 0; i + 1 < n; ++i) {
+                if (!units_in[order[i]].reversible)
+                    continue;
+                const Point a = from(order, i);
+                for (size_t j = i + 1; j < std::min(n, i + window); ++j) {
+                    if (!units_in[order[j]].reversible)
+                        break;
+                    const Unit  &ui   = units[order[i]];
+                    const Unit  &uj   = units[order[j]];
+                    const double next = j + 1 < n ? 1. : 0.;
+                    const double now  = cost(a, ui.entry) + (next > 0. ? cost(uj.exit, units[order[j + 1]].entry) : 0.);
+                    const double flip = cost(a, uj.exit) + (next > 0. ? cost(ui.entry, units[order[j + 1]].entry) : 0.);
+                    if (flip + 1e-6 < now) {
+                        std::reverse(order.begin() + i, order.begin() + j + 1);
+                        for (size_t k = i; k <= j; ++k)
+                            std::swap(units[order[k]].entry, units[order[k]].exit);
+                        improved = true;
+                        break;
+                    }
+                }
+            }
             if (!improved)
                 break;
         }
