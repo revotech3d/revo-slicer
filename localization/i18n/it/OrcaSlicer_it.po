@@ -41161,3 +41161,13 @@ msgid ""
 "Travels up to this length that stay inside the part, without crossing into the air, neither retract nor lift the nozzle: any ooze lands where the next extrusions cover it. Works best with avoid crossing walls, which keeps travels inside the part. 0 disables it."
 msgstr ""
 "Gli spostamenti fino a questa lunghezza che restano dentro il pezzo, senza passare nel vuoto, avvengono senza retrazione né sollevamento dell’ugello: l’eventuale materiale colato finisce dove le estrusioni successive lo coprono. Funziona meglio con l’evitare l’attraversamento delle pareti, che tiene gli spostamenti dentro il pezzo. 0 disattiva."
+
+# AI Translated
+msgid "[r]evo engine"
+msgstr "Motore [r]evo"
+
+# AI Translated
+msgid ""
+"Process the G-code with the [r]evo engine, a separate program by Revotech, after slicing. It must be installed; without it the G-code stays as sliced."
+msgstr ""
+"Elabora il G-code con il motore [r]evo, un programma separato di Revotech, dopo lo slicing. Deve essere installato; senza di esso il G-code resta come generato."

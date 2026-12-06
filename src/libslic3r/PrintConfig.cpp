@@ -1390,6 +1390,14 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("revo_engine", coBool);
+    def->label = L("[r]evo engine");
+    def->category = L("Others");
+    def->tooltip = L("Process the G-code with the [r]evo engine, a separate program by Revotech, after slicing. It must be "
+                     "installed; without it the G-code stays as sliced.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("comb_max_travel", coFloat);
     def->label = L("No retraction inside the part up to");
     def->category = L("Quality");

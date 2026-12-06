@@ -26,6 +26,9 @@ namespace Slic3r {
 // output_name is the final name of the G-code on SD card or when uploaded to PrusaLink or OctoPrint.
 // If uploading to PrusaLink or OctoPrint, then the file will be renamed to output_name first on the target host.
 // The post-processing script may change the output_name.
+// Quoted path of the [r]evo engine when the print enables it and it is installed, else empty.
+std::string revo_engine_command(const DynamicPrintConfig& config);
+
 extern bool run_post_process_scripts(
     std::string& src_path, bool make_copy, const std::string& host, std::string& output_name, const DynamicPrintConfig& config);
 

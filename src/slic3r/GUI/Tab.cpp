@@ -3187,6 +3187,7 @@ void TabPrint::build()
         optgroup->append_single_option_line("zone_print_order");
         optgroup->append_single_option_line("continuous_infill");
         optgroup->append_single_option_line("comb_max_travel");
+        optgroup->append_single_option_line("revo_engine");
         optgroup->append_single_option_line("z_hop_min_travel");
 
         optgroup->append_single_option_line("small_area_infill_flow_compensation", "quality_settings_wall_and_surfaces#small-area-flow-compensation");

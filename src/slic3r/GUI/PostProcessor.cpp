@@ -345,6 +345,31 @@ static void run_post_process_plugins(const ConfigOptionStrings& capabilities,
 // output_name is the final name of the G-code on SD card or when uploaded to PrusaLink or OctoPrint.
 // If uploading to PrusaLink or OctoPrint, then the file will be renamed to output_name first on the target host.
 // The post-processing script may change the output_name.
+// [r]evo: the [r]evo engine is a separate program installed next to the slicer's data, not part of the slicer. When a
+// print enables it, it runs first among the post-processing scripts on the exported G-code, which it changes in
+// place. REVO_ENGINE overrides where it is looked for.
+std::string revo_engine_command(const DynamicPrintConfig& config)
+{
+    const auto* on = config.opt<ConfigOptionBool>("revo_engine");
+    if (on == nullptr || !on->value)
+        return {};
+    boost::filesystem::path exe;
+    if (const char* env = std::getenv("REVO_ENGINE"); env != nullptr && *env != 0)
+        exe = env;
+    else {
+#ifdef _WIN32
+        exe = boost::filesystem::path(data_dir()) / "revo-engine" / "revo-engine.exe";
+#else
+        exe = boost::filesystem::path(data_dir()) / "revo-engine" / "revo-engine";
+#endif
+    }
+    if (!boost::filesystem::exists(exe)) {
+        BOOST_LOG_TRIVIAL(warning) << "[r]evo engine enabled but not found: " << exe.string();
+        return {};
+    }
+    return "\"" + exe.string() + "\"";
+}
+
 static bool run_post_process_scripts_impl(
     std::string& src_path, bool make_copy, const std::string& host, std::string& output_name, const DynamicPrintConfig& config)
 {
@@ -353,7 +378,12 @@ static bool run_post_process_scripts_impl(
     // slicing_pipeline_plugin option drives both the geometry seams and this final G-code seam.
     const auto* post_process            = config.opt<ConfigOptionStrings>("post_process");
     const auto* slicing_pipeline_plugin = config.opt<ConfigOptionStrings>("slicing_pipeline_plugin");
-    const bool  have_scripts            = post_process != nullptr && !post_process->values.empty();
+    std::vector<std::string> scripts_list;
+    if (const std::string engine = revo_engine_command(config); !engine.empty())
+        scripts_list.push_back(engine);
+    if (post_process != nullptr)
+        scripts_list.insert(scripts_list.end(), post_process->values.begin(), post_process->values.end());
+    const bool  have_scripts            = !scripts_list.empty();
     const bool  have_plugins            = slicing_pipeline_plugin != nullptr && !slicing_pipeline_plugin->values.empty();
     if (!have_scripts && !have_plugins)
         return false;
@@ -423,7 +453,7 @@ static bool run_post_process_scripts_impl(
 
     try {
         if (have_scripts) {
-            for (const std::string& scripts : post_process->values) {
+            for (const std::string& scripts : scripts_list) {
                 std::vector<std::string> lines;
                 boost::split(lines, scripts, boost::is_any_of("\r\n"));
                 for (std::string script : lines) {

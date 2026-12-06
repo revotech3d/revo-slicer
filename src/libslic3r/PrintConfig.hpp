@@ -2086,6 +2086,7 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionBool,               zone_print_order))
     ((ConfigOptionBool,               continuous_infill))
     ((ConfigOptionFloat,              comb_max_travel))
+    ((ConfigOptionBool,               revo_engine))
     ((ConfigOptionFloat,              z_hop_min_travel))
     ((ConfigOptionFloatOrPercent,     max_travel_detour_distance))
     ((ConfigOptionPoints,             printable_area))
