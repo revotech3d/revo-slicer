@@ -53,7 +53,6 @@
 #include "BoundingBox.hpp"
 #include "Polyline.hpp"
 #include "BeltBrim.hpp"
-#include "GCode/WallOrder.hpp"
 
 namespace Slic3r { class ExtrusionEntityCollection; }
 
@@ -665,10 +664,6 @@ protected:
 		const size_t                     				 single_object_instance_idx);
 
     std::string     extrude_perimeters(const Print& print, const std::vector<ObjectByExtruder::Island::Region>& by_region, bool is_first_layer, bool is_infill_first, bool unsupported_loops_only = false);
-    std::vector<const ExtrusionEntity*> order_walls_for_travel(const std::vector<const ExtrusionEntity*>& walls) const;
-    std::vector<WallOrder::Unit> wall_units(const std::vector<const ExtrusionEntity*>& walls, std::vector<std::vector<size_t>>& groups) const;
-    WallOrder::Cost travel_cost() const;
-    bool            extrude_zoned(const Print& print, const std::vector<ObjectByExtruder::Island::Region>& by_region, bool is_first_layer, std::string& gcode);
     std::string     extrude_infill(const Print& print, const std::vector<ObjectByExtruder::Island::Region>& by_region, bool ironing);
     std::string     extrude_support(const ExtrusionEntityCollection& support_fills, const ExtrusionRole support_extrusion_role);
 
@@ -855,8 +850,6 @@ protected:
     ExtrusionRole                       m_last_extrusion_role;
     // To ignore gapfill role for retract_lift_enforce
     ExtrusionRole                       m_last_notgapfill_extrusion_role;
-    // [r]evo: the next retraction belongs to a travel shorter than z_hop_min_travel, so it does not lift.
-    bool                                m_short_travel_no_lift { false };
     // Support for G-Code Processor
     float                               m_last_height{ 0.0f };
     float                               m_last_layer_z{ 0.0f };
