@@ -38465,6 +38465,10 @@ msgid "[r]evo Slicer is free software under the GNU AGPL-3.0 licence. The source
 msgstr "[r]evo Slicer est un logiciel libre sous licence GNU AGPL-3.0. Le code source est disponible sur demande à biuro@revo3d.pl."
 
 # AI Translated
+msgid "Some advanced processing steps, such as print order optimization, are performed by RevoEngine, a separate program by Revotech that runs after slicing. [r]evo Slicer works without it; RevoEngine is supplied with Revon printers under its own license."
+msgstr "Certaines étapes de traitement avancées, comme l'optimisation de l'ordre d'impression, sont effectuées par RevoEngine, un programme distinct de Revotech exécuté après le découpage. [r]evo Slicer fonctionne aussi sans lui ; RevoEngine est fourni avec les imprimantes Revon sous sa propre licence."
+
+# AI Translated
 msgid "Copyright (C) 2026 Revotech Sp. z o.o. · Portions Copyright (C) OrcaSlicer Pte Ltd and contributors"
 msgstr "Copyright (C) 2026 Revotech Sp. z o.o. · Parties Copyright (C) OrcaSlicer Pte Ltd et contributeurs"
 
@@ -40353,11 +40357,9 @@ msgstr ""
 "Les déplacements jusqu’à cette longueur qui restent dans la pièce, sans passer dans le vide, se font sans rétraction ni levée de la buse : les coulures tombent là où les extrusions suivantes les recouvrent. Fonctionne au mieux avec l’évitement des parois, qui garde les déplacements dans la pièce. 0 désactive."
 
 # AI Translated
-msgid "[r]evo engine"
-msgstr "Moteur [r]evo"
+msgid "RevoEngine"
+msgstr "RevoEngine"
 
 # AI Translated
-msgid ""
-"Process the G-code with the [r]evo engine, a separate program by Revotech, after slicing. It must be installed; without it the G-code stays as sliced."
-msgstr ""
-"Traite le G-code avec le moteur [r]evo, un programme séparé de Revotech, après le découpage. Il doit être installé ; sans lui, le G-code reste tel que découpé."
+msgid "Runs RevoEngine after slicing: a separate program by Revotech that optimizes the print order and travel moves. It must be installed; without it the G-code stays as sliced."
+msgstr "Exécute RevoEngine après le découpage : un programme distinct de Revotech qui optimise l'ordre d'impression et les déplacements. Il doit être installé ; sans lui, le G-code reste tel que découpé."

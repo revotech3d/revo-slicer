@@ -39714,6 +39714,10 @@ msgid "[r]evo Slicer is free software under the GNU AGPL-3.0 licence. The source
 msgstr "[r]evo Slicer je svobodný software pod licencí GNU AGPL-3.0. Zdrojový kód poskytneme na vyžádání na biuro@revo3d.pl."
 
 # AI Translated
+msgid "Some advanced processing steps, such as print order optimization, are performed by RevoEngine, a separate program by Revotech that runs after slicing. [r]evo Slicer works without it; RevoEngine is supplied with Revon printers under its own license."
+msgstr "Některé pokročilé kroky zpracování, například optimalizaci pořadí tisku, provádí RevoEngine, samostatný program společnosti Revotech spouštěný po slicování. [r]evo Slicer funguje i bez něj; RevoEngine dodáváme s tiskárnami Revon pod vlastní licencí."
+
+# AI Translated
 msgid "Copyright (C) 2026 Revotech Sp. z o.o. · Portions Copyright (C) OrcaSlicer Pte Ltd and contributors"
 msgstr "Copyright (C) 2026 Revotech Sp. z o.o. · Části Copyright (C) OrcaSlicer Pte Ltd a přispěvatelé"
 
@@ -41598,11 +41602,9 @@ msgstr ""
 "Přejezdy do této délky, které zůstávají uvnitř dílu a nevedou do vzduchu, probíhají bez retrakce a bez zvednutí trysky: případně vyteklý materiál skončí tam, kde ho překryjí další extruze. Nejlépe funguje s vyhýbáním se stěnám, které drží přejezdy uvnitř dílu. 0 vypíná."
 
 # AI Translated
-msgid "[r]evo engine"
-msgstr "Engine [r]evo"
+msgid "RevoEngine"
+msgstr "RevoEngine"
 
 # AI Translated
-msgid ""
-"Process the G-code with the [r]evo engine, a separate program by Revotech, after slicing. It must be installed; without it the G-code stays as sliced."
-msgstr ""
-"Po slicování zpracuje G-code enginem [r]evo, samostatným programem od Revotech. Musí být nainstalován; bez něj zůstane G-code tak, jak byl naslicován."
+msgid "Runs RevoEngine after slicing: a separate program by Revotech that optimizes the print order and travel moves. It must be installed; without it the G-code stays as sliced."
+msgstr "Po slicování spustí RevoEngine, samostatný program společnosti Revotech, který optimalizuje pořadí tisku a přejezdy. Musí být nainstalován; bez něj zůstane G-code tak, jak byl naslicován."

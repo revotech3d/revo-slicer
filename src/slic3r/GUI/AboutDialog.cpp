@@ -286,6 +286,7 @@ AboutDialog::AboutDialog()
     text_list.push_back(_L("Revotech Sp. z o.o. · Czeladź, Poland · biuro@revo3d.pl · +48 512 960 411 · revo3d.pl"));
     text_list.push_back(_L("It is built on OrcaSlicer, which grew from Slic3r, PrusaSlicer, Bambu Studio and SuperSlicer. We thank all their authors and communities."));
     text_list.push_back(_L("[r]evo Slicer is free software under the GNU AGPL-3.0 licence. The source code is available on request at biuro@revo3d.pl."));
+    text_list.push_back(_L("Some advanced processing steps, such as print order optimization, are performed by RevoEngine, a separate program by Revotech that runs after slicing. [r]evo Slicer works without it; RevoEngine is supplied with Revon printers under its own license."));
 
     text_sizer->Add( 0, 0, 0, wxTOP, FromDIP(33));
     bool is_zh = wxGetApp().app_config->get("language") == "zh_CN";

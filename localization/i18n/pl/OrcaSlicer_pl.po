@@ -39868,6 +39868,10 @@ msgid "[r]evo Slicer is free software under the GNU AGPL-3.0 licence. The source
 msgstr "[r]evo Slicer jest wolnym oprogramowaniem na licencji GNU AGPL-3.0. Kod źródłowy udostępniamy na życzenie: biuro@revo3d.pl."
 
 # AI Translated
+msgid "Some advanced processing steps, such as print order optimization, are performed by RevoEngine, a separate program by Revotech that runs after slicing. [r]evo Slicer works without it; RevoEngine is supplied with Revon printers under its own license."
+msgstr "Część zaawansowanych etapów przetwarzania, np. optymalizację kolejności druku, wykonuje RevoEngine, osobny program firmy Revotech uruchamiany po cięciu. [r]evo Slicer działa także bez niego. RevoEngine dostarczamy z drukarkami Revon na osobnej licencji."
+
+# AI Translated
 msgid "Copyright (C) 2026 Revotech Sp. z o.o. · Portions Copyright (C) OrcaSlicer Pte Ltd and contributors"
 msgstr "Copyright (C) 2026 Revotech Sp. z o.o. · Fragmenty Copyright (C) OrcaSlicer Pte Ltd i współtwórcy"
 
@@ -41759,11 +41763,9 @@ msgstr ""
 "Przejazdy do tej długości, które nie wychodzą poza część w powietrze, odbywają się bez retrakcji i bez podnoszenia dyszy: ewentualny wyciek trafia tam, gdzie przykryją go kolejne ekstruzje. Najlepiej działa z omijaniem ścian, które utrzymuje przejazdy wewnątrz części. 0 wyłącza."
 
 # AI Translated
-msgid "[r]evo engine"
-msgstr "Silnik [r]evo"
+msgid "RevoEngine"
+msgstr "RevoEngine"
 
 # AI Translated
-msgid ""
-"Process the G-code with the [r]evo engine, a separate program by Revotech, after slicing. It must be installed; without it the G-code stays as sliced."
-msgstr ""
-"Po pocięciu przetwarza G-code silnikiem [r]evo, osobnym programem Revotech. Musi być zainstalowany; bez niego G-code zostaje taki, jak po cięciu."
+msgid "Runs RevoEngine after slicing: a separate program by Revotech that optimizes the print order and travel moves. It must be installed; without it the G-code stays as sliced."
+msgstr "Uruchamia po cięciu RevoEngine, osobny program Revotech, który optymalizuje kolejność druku i przejazdy. Musi być zainstalowany; bez niego G-code zostaje taki, jak po cięciu."

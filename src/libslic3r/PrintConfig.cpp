@@ -1391,10 +1391,10 @@ void PrintConfigDef::init_fff_params()
     def->set_default_value(new ConfigOptionBool(false));
 
     def = this->add("revo_engine", coBool);
-    def->label = L("[r]evo engine");
+    def->label = L("RevoEngine");
     def->category = L("Others");
-    def->tooltip = L("Process the G-code with the [r]evo engine, a separate program by Revotech, after slicing. It must be "
-                     "installed; without it the G-code stays as sliced.");
+    def->tooltip = L("Runs RevoEngine after slicing: a separate program by Revotech that optimizes the print order and "
+                     "travel moves. It must be installed; without it the G-code stays as sliced.");
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 

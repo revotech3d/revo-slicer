@@ -11,6 +11,10 @@
 OrcaSlicer: an open source Next-Gen Slicing Software for Precision 3D Prints.  
 Optimize your prints with ultra-fast slicing, intelligent support generation, and seamless printer compatibility—engineered for perfection.
 
+# [r]evo Slicer
+
+[r]evo Slicer is the Revotech edition of OrcaSlicer for Revon 3D printers, free software under the GNU AGPL-3.0. Some advanced processing steps, such as print order optimization, are performed by RevoEngine, a separate program by Revotech that runs after slicing. [r]evo Slicer works without it; RevoEngine is supplied with Revon printers under its own license.
+
 # Official links and community
 
 #### Official Website:

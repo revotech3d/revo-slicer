@@ -38528,6 +38528,10 @@ msgid "[r]evo Slicer is free software under the GNU AGPL-3.0 licence. The source
 msgstr "[r]evo Slicer es software libre bajo la licencia GNU AGPL-3.0. El código fuente está disponible bajo petición en biuro@revo3d.pl."
 
 # AI Translated
+msgid "Some advanced processing steps, such as print order optimization, are performed by RevoEngine, a separate program by Revotech that runs after slicing. [r]evo Slicer works without it; RevoEngine is supplied with Revon printers under its own license."
+msgstr "Algunos pasos de procesamiento avanzados, como la optimización del orden de impresión, los realiza RevoEngine, un programa independiente de Revotech que se ejecuta tras el laminado. [r]evo Slicer funciona también sin él; RevoEngine se suministra con las impresoras Revon bajo su propia licencia."
+
+# AI Translated
 msgid "Copyright (C) 2026 Revotech Sp. z o.o. · Portions Copyright (C) OrcaSlicer Pte Ltd and contributors"
 msgstr "Copyright (C) 2026 Revotech Sp. z o.o. · Partes Copyright (C) OrcaSlicer Pte Ltd y colaboradores"
 
@@ -40414,11 +40418,9 @@ msgstr ""
 "Los desplazamientos de hasta esta longitud que se quedan dentro de la pieza, sin pasar al aire, no retraen ni elevan la boquilla: el material que gotee cae donde lo cubren las siguientes extrusiones. Funciona mejor con evitar cruzar paredes, que mantiene los desplazamientos dentro de la pieza. 0 lo desactiva."
 
 # AI Translated
-msgid "[r]evo engine"
-msgstr "Motor [r]evo"
+msgid "RevoEngine"
+msgstr "RevoEngine"
 
 # AI Translated
-msgid ""
-"Process the G-code with the [r]evo engine, a separate program by Revotech, after slicing. It must be installed; without it the G-code stays as sliced."
-msgstr ""
-"Procesa el G-code con el motor [r]evo, un programa independiente de Revotech, tras el laminado. Debe estar instalado; sin él, el G-code queda tal como se laminó."
+msgid "Runs RevoEngine after slicing: a separate program by Revotech that optimizes the print order and travel moves. It must be installed; without it the G-code stays as sliced."
+msgstr "Ejecuta RevoEngine tras el laminado: un programa independiente de Revotech que optimiza el orden de impresión y los desplazamientos. Debe estar instalado; sin él, el G-code queda tal como se laminó."

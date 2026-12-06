@@ -39022,6 +39022,10 @@ msgid "[r]evo Slicer is free software under the GNU AGPL-3.0 licence. The source
 msgstr "[r]evo Slicer ist freie Software unter der GNU AGPL-3.0. Der Quellcode ist auf Anfrage unter biuro@revo3d.pl erhältlich."
 
 # AI Translated
+msgid "Some advanced processing steps, such as print order optimization, are performed by RevoEngine, a separate program by Revotech that runs after slicing. [r]evo Slicer works without it; RevoEngine is supplied with Revon printers under its own license."
+msgstr "Einige erweiterte Verarbeitungsschritte, etwa die Optimierung der Druckreihenfolge, übernimmt RevoEngine, ein separates Programm von Revotech, das nach dem Slicen läuft. [r]evo Slicer funktioniert auch ohne es; RevoEngine wird mit Revon-Druckern unter eigener Lizenz geliefert."
+
+# AI Translated
 msgid "Copyright (C) 2026 Revotech Sp. z o.o. · Portions Copyright (C) OrcaSlicer Pte Ltd and contributors"
 msgstr "Copyright (C) 2026 Revotech Sp. z o.o. · Teile Copyright (C) OrcaSlicer Pte Ltd und Mitwirkende"
 
@@ -40908,11 +40912,9 @@ msgstr ""
 "Leerfahrten bis zu dieser Länge, die im Teil bleiben und nicht in die Luft führen, fahren ohne Rückzug und ohne Anheben der Düse: Austretendes Material landet dort, wo es die nächsten Extrusionen überdecken. Wirkt am besten mit dem Vermeiden von Wandüberquerungen, das Leerfahrten im Teil hält. 0 deaktiviert."
 
 # AI Translated
-msgid "[r]evo engine"
-msgstr "[r]evo-Engine"
+msgid "RevoEngine"
+msgstr "RevoEngine"
 
 # AI Translated
-msgid ""
-"Process the G-code with the [r]evo engine, a separate program by Revotech, after slicing. It must be installed; without it the G-code stays as sliced."
-msgstr ""
-"Verarbeitet den G-Code nach dem Slicen mit der [r]evo-Engine, einem separaten Programm von Revotech. Sie muss installiert sein; ohne sie bleibt der G-Code wie gesliced."
+msgid "Runs RevoEngine after slicing: a separate program by Revotech that optimizes the print order and travel moves. It must be installed; without it the G-code stays as sliced."
+msgstr "Führt nach dem Slicen RevoEngine aus, ein separates Programm von Revotech, das Druckreihenfolge und Leerfahrten optimiert. Es muss installiert sein; ohne es bleibt der G-Code wie gesliced."
