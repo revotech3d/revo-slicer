@@ -2082,6 +2082,7 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionFloats,             first_x_layer_fan_speed))
     ((ConfigOptionBool,               reduce_crossing_wall))
     ((ConfigOptionBool,               wall_travel_order))
+    ((ConfigOptionBool,               hole_seam_shortest))
     ((ConfigOptionFloat,              z_hop_min_travel))
     ((ConfigOptionFloatOrPercent,     max_travel_detour_distance))
     ((ConfigOptionPoints,             printable_area))

@@ -1372,6 +1372,16 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(true));
 
+    def = this->add("hole_seam_shortest", coBool);
+    def->label = L("Hole seams on the shortest travel");
+    def->category = L("Quality");
+    def->tooltip = L("Start the walls of every hole at the point nearest to the nozzle instead of the seam position "
+                     "chosen for the part. The outer contour keeps its seam, so the outside of the part looks the "
+                     "same, while the seams inside holes are spread around them. Cuts the travel between "
+                     "neighbouring holes on grids and honeycombs.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("z_hop_min_travel", coFloat);
     def->label = L("Z hop only above");
     def->category = L("Quality");

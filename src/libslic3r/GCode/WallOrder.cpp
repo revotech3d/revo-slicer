@@ -52,19 +52,40 @@ std::vector<std::vector<size_t>> group_concentric(const std::vector<BoundingBox>
     return groups;
 }
 
+Point entry_from(const Unit &unit, const Point &from)
+{
+    if (unit.ring.empty())
+        return unit.entry;
+    const Point *best = &unit.ring.front();
+    double       best_d = std::numeric_limits<double>::max();
+    for (const Point &p : unit.ring) {
+        const double d = (p - from).cast<double>().squaredNorm();
+        if (d < best_d) {
+            best_d = d;
+            best   = &p;
+        }
+    }
+    return *best;
+}
+
+static Point exit_from(const Unit &unit, const Point &entry) { return unit.ring.empty() ? unit.exit : entry; }
+
 double travel_length(const std::vector<Unit> &units, const std::vector<size_t> &order, const Point &start)
 {
     double len = 0.;
     Point  pos = start;
     for (size_t i : order) {
-        len += dist(pos, units[i].entry);
-        pos = units[i].exit;
+        const Point in = entry_from(units[i], pos);
+        len += dist(pos, in);
+        pos = exit_from(units[i], in);
     }
     return len;
 }
 
-std::vector<size_t> order_units(const std::vector<Unit> &units, const Point &start)
+std::vector<size_t> order_units(const std::vector<Unit> &units_in, const Point &start)
 {
+    // Free seams are resolved along the greedy chain, then held fixed while Or-opt moves the units.
+    std::vector<Unit>   units = units_in;
     const size_t n = units.size();
     std::vector<size_t> order;
     order.reserve(n);
@@ -79,7 +100,7 @@ std::vector<size_t> order_units(const std::vector<Unit> &units, const Point &sta
         double best_dist = std::numeric_limits<double>::max();
         for (size_t i = 0; i < n; ++i)
             if (!used[i]) {
-                const double d = dist(pos, units[i].entry);
+                const double d = dist(pos, entry_from(units[i], pos));
                 if (d < best_dist) {
                     best_dist = d;
                     best      = i;
@@ -87,6 +108,9 @@ std::vector<size_t> order_units(const std::vector<Unit> &units, const Point &sta
             }
         used[best] = true;
         order.push_back(best);
+        units[best].entry = entry_from(units[best], pos);
+        units[best].exit  = exit_from(units[best], units[best].entry);
+        units[best].ring.clear();
         pos = units[best].exit;
     }
     if (n < 3)

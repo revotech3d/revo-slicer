@@ -17,14 +17,21 @@ namespace Slic3r {
 // Walls around the same hole or contour form a group whose inner/outer order must stay as generated, so the
 // unit of reordering is a group: the nozzle enters it at the seam of its first wall and leaves it at the end
 // of its last one. The groups are chained greedily from the nozzle position and the chain is then improved by
-// moving runs of one to three groups to a better place (Or-opt), which never reverses a group.
+// moving runs of one to three groups to a better place (Or-opt), which never reverses a group. A group with a free
+// seam is entered at its point nearest to the nozzle; the Or-opt pass keeps the entries the greedy chain chose.
 namespace WallOrder {
 
 struct Unit
 {
     Point entry;
     Point exit;
+    // A hole whose seam is free: the nozzle enters it at the ring point nearest to where it is and, after all the
+    // concentric walls, leaves it near that point. Empty for a unit with a fixed seam.
+    Points ring;
 };
+
+// Where the nozzle enters `unit` coming from `from`.
+Point entry_from(const Unit &unit, const Point &from);
 
 // Splits walls listed in generation order into groups of concentric walls: two walls share a group when one
 // bounding box holds the other and no side of the two is further apart than `max_gap`. Inside a group the walls

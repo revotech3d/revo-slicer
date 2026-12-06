@@ -40311,3 +40311,13 @@ msgstr "Importer un G-code"
 # AI Translated
 msgid "Open a G-code file in the preview"
 msgstr "Ouvrir un fichier G-code dans l’aperçu"
+
+# AI Translated
+msgid "Hole seams on the shortest travel"
+msgstr "Coutures des trous au plus court"
+
+# AI Translated
+msgid ""
+"Start the walls of every hole at the point nearest to the nozzle instead of the seam position chosen for the part. The outer contour keeps its seam, so the outside of the part looks the same, while the seams inside holes are spread around them. Cuts the travel between neighbouring holes on grids and honeycombs."
+msgstr ""
+"Les parois de chaque trou commencent au point le plus proche de la buse au lieu de la position de couture choisie pour la pièce. Le contour extérieur garde sa couture, la pièce a donc le même aspect à l’extérieur, tandis que les coutures dans les trous sont réparties sur leur pourtour. Réduit les déplacements entre trous voisins sur les grilles et les nids d’abeilles."

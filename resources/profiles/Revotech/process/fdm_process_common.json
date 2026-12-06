@@ -3,6 +3,7 @@
 	"name": "fdm_process_common",
 	"from": "system",
 	"instantiation": "false",
+	"hole_seam_shortest": "1",
 	"z_hop_min_travel": "3",
 	"print_extruder_id": [
 		"1",

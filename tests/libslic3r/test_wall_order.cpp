@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <numeric>
 #include <random>
@@ -9,6 +10,7 @@
 #include "libslic3r/BoundingBox.hpp"
 #include "libslic3r/GCode/WallOrder.hpp"
 #include "libslic3r/Point.hpp"
+#include "libslic3r/libslic3r.h"
 
 using namespace Slic3r;
 
@@ -54,4 +56,25 @@ TEST_CASE("A hole inside a much larger contour is a group of its own", "[WallOrd
         BoundingBox(Point::new_scale(40, 40), Point::new_scale(50, 50)),
     };
     CHECK(WallOrder::group_concentric(boxes, scale_(2.5)).size() == 2);
+}
+
+TEST_CASE("Holes with free seams are entered at the point nearest to the nozzle", "[WallOrder]")
+{
+    // A row of round holes, 14 mm apart, all with their fixed seam on the far side from the start.
+    std::vector<WallOrder::Unit> fixed, free;
+    for (int i = 0; i < 8; ++i) {
+        Points ring;
+        for (int k = 0; k < 24; ++k) {
+            const double a = k * PI / 12.;
+            ring.push_back(Point::new_scale(14. * i + 6. * std::cos(a), 6. * std::sin(a)));
+        }
+        const Point seam = Point::new_scale(14. * i, 6.);
+        fixed.push_back({seam, seam, {}});
+        free.push_back({seam, seam, ring});
+    }
+    const Point start = Point::new_scale(-10., 0.);
+    CHECK(WallOrder::entry_from(free[0], start) == Point::new_scale(-6., 0.));
+    const double fixed_len = WallOrder::travel_length(fixed, WallOrder::order_units(fixed, start), start);
+    const double free_len  = WallOrder::travel_length(free, WallOrder::order_units(free, start), start);
+    CHECK(free_len < fixed_len);
 }

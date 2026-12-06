@@ -8778,7 +8778,10 @@ std::string GCode::extrude_loop(const ExtrusionLoop&                       loop_
     // or, if `start_point` is specified, start the loop at point closest to it
     Point last_pos = start_point ? *start_point : this->last_pos();
     float seam_overhang = std::numeric_limits<float>::lowest();
-    if (!m_config.spiral_mode && description == "perimeter") {
+    if (!m_config.spiral_mode && description == "perimeter" && is_hole && m_config.hole_seam_shortest.value) {
+        // [r]evo: hole walls start where the nozzle is nearest; the outer contour keeps the placed seam.
+        loop.split_at(last_pos, false);
+    } else if (!m_config.spiral_mode && description == "perimeter") {
         assert(m_layer != nullptr);
         m_seam_placer.place_seam(m_layer, loop, last_pos, seam_overhang);
     } else
@@ -9159,6 +9162,8 @@ std::vector<const ExtrusionEntity*> GCode::order_walls_for_travel(const std::vec
     const Point start = this->last_pos();
     std::vector<BoundingBox> boxes;
     std::vector<Point>       entries, exits;
+    std::vector<Points>      rings(walls.size());
+    const bool               free_hole_seams = m_config.hole_seam_shortest.value;
     boxes.reserve(walls.size());
     for (const ExtrusionEntity *ee : walls) {
         Points pts;
@@ -9166,6 +9171,8 @@ std::vector<const ExtrusionEntity*> GCode::order_walls_for_travel(const std::vec
         boxes.push_back(pts.empty() ? BoundingBox() : BoundingBox(pts));
         if (ee->is_loop()) {
             ExtrusionLoop loop = *static_cast<const ExtrusionLoop*>(ee);
+            if (free_hole_seams && (loop.loop_role() & elrHole) == elrHole)
+                rings[boxes.size() - 1] = pts;
             float         overhang = 0.f;
             m_seam_placer.place_seam(m_layer, loop, start, overhang);
             entries.push_back(loop.first_point());
@@ -9180,7 +9187,7 @@ std::vector<const ExtrusionEntity*> GCode::order_walls_for_travel(const std::vec
     std::vector<WallOrder::Unit> units;
     units.reserve(groups.size());
     for (const std::vector<size_t> &g : groups)
-        units.push_back({entries[g.front()], exits[g.back()]});
+        units.push_back({entries[g.front()], exits[g.back()], rings[g.front()]});
 
     std::vector<size_t> plain(groups.size());
     for (size_t i = 0; i < plain.size(); ++i)
