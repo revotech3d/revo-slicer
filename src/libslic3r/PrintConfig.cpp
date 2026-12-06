@@ -1372,6 +1372,17 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(true));
 
+    def = this->add("z_hop_min_travel", coFloat);
+    def->label = L("Z hop only above");
+    def->category = L("Quality");
+    def->tooltip = L("Travels shorter than this retract but do not lift the nozzle. Most travels between neighbouring "
+                     "walls and inside the infill are a few millimetres long, and on a slow Z axis every lift costs "
+                     "much more time than the travel itself. 0 lifts on every retraction.");
+    def->sidetext = L("mm");
+    def->min = 0;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(0.));
+
     def = this->add("max_travel_detour_distance", coFloatOrPercent);
     def->label = L("Avoid crossing walls - Max detour length");
     def->category = L("Quality");

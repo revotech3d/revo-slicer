@@ -41105,3 +41105,11 @@ msgstr "Spostamenti più brevi tra le pareti"
 # AI Translated
 msgid "Print the walls of each island in the order that needs the least travel, measured from the seam where the nozzle really enters each wall. Walls around the same hole or contour keep their inner and outer order. Helps most on parts with many holes, such as grids and honeycombs."
 msgstr "Stampa le pareti di ogni isola nell'ordine che richiede meno spostamenti, misurati dalla cucitura in cui l'ugello entra davvero in ogni parete. Le pareti attorno allo stesso foro o contorno mantengono l'ordine interno/esterno. Aiuta soprattutto con pezzi con molti fori, come griglie e nidi d'ape."
+
+# AI Translated
+msgid "Z hop only above"
+msgstr "Z-hop solo oltre"
+
+# AI Translated
+msgid "Travels shorter than this retract but do not lift the nozzle. Most travels between neighbouring walls and inside the infill are a few millimetres long, and on a slow Z axis every lift costs much more time than the travel itself. 0 lifts on every retraction."
+msgstr "Gli spostamenti più brevi ritraggono ma non sollevano l'ugello. La maggior parte degli spostamenti tra pareti vicine e nel riempimento è lunga pochi millimetri e su un asse Z lento ogni sollevamento costa molto più tempo dello spostamento stesso. 0 solleva a ogni retrazione."

@@ -40850,3 +40850,11 @@ msgstr "Kürzeste Fahrwege zwischen Wänden"
 # AI Translated
 msgid "Print the walls of each island in the order that needs the least travel, measured from the seam where the nozzle really enters each wall. Walls around the same hole or contour keep their inner and outer order. Helps most on parts with many holes, such as grids and honeycombs."
 msgstr "Druckt die Wände jeder Insel in der Reihenfolge mit den kürzesten Leerfahrten, gemessen ab der Naht, an der die Düse tatsächlich in die Wand einsetzt. Wände um dasselbe Loch oder dieselbe Kontur behalten ihre Reihenfolge innen/außen. Bringt am meisten bei Teilen mit vielen Löchern, etwa Gittern und Wabenstrukturen."
+
+# AI Translated
+msgid "Z hop only above"
+msgstr "Z-Hop erst ab"
+
+# AI Translated
+msgid "Travels shorter than this retract but do not lift the nozzle. Most travels between neighbouring walls and inside the infill are a few millimetres long, and on a slow Z axis every lift costs much more time than the travel itself. 0 lifts on every retraction."
+msgstr "Kürzere Fahrten ziehen zurück, heben die Düse aber nicht an. Die meisten Fahrten zwischen benachbarten Wänden und in der Füllung sind wenige Millimeter lang, und bei einer langsamen Z-Achse kostet jedes Anheben viel mehr Zeit als die Fahrt selbst. 0 hebt bei jedem Rückzug an."

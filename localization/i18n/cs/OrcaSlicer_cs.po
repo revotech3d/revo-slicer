@@ -41540,3 +41540,11 @@ msgstr "Nejkratší přejezdy mezi stěnami"
 # AI Translated
 msgid "Print the walls of each island in the order that needs the least travel, measured from the seam where the nozzle really enters each wall. Walls around the same hole or contour keep their inner and outer order. Helps most on parts with many holes, such as grids and honeycombs."
 msgstr "Tiskne stěny každého ostrova v pořadí s nejkratšími přejezdy, měřenými od švu, kde tryska skutečně vstupuje do stěny. Stěny kolem stejného otvoru nebo obrysu si zachovají pořadí vnitřní/vnější. Nejvíce pomáhá u dílů s mnoha otvory, například mřížek a voštin."
+
+# AI Translated
+msgid "Z hop only above"
+msgstr "Z-hop až od"
+
+# AI Translated
+msgid "Travels shorter than this retract but do not lift the nozzle. Most travels between neighbouring walls and inside the infill are a few millimetres long, and on a slow Z axis every lift costs much more time than the travel itself. 0 lifts on every retraction."
+msgstr "Kratší přejezdy provedou retrakci, ale trysku nezvednou. Většina přejezdů mezi sousedními stěnami a ve výplni měří pár milimetrů a u pomalé osy Z stojí každé zvednutí mnohem víc času než samotný přejezd. 0 zvedá při každé retrakci."

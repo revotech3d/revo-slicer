@@ -41701,3 +41701,11 @@ msgstr "Najkrótsze przejazdy między ścianami"
 # AI Translated
 msgid "Print the walls of each island in the order that needs the least travel, measured from the seam where the nozzle really enters each wall. Walls around the same hole or contour keep their inner and outer order. Helps most on parts with many holes, such as grids and honeycombs."
 msgstr "Ściany każdej wyspy są drukowane w kolejności z najkrótszymi przejazdami, liczonymi od szwu, w którym dysza naprawdę wchodzi w ścianę. Ściany wokół tego samego otworu lub konturu zachowują kolejność wewnętrzna/zewnętrzna. Najwięcej daje przy detalach z wieloma otworami, np. kratkach i plastrach miodu."
+
+# AI Translated
+msgid "Z hop only above"
+msgstr "Z-hop dopiero od"
+
+# AI Translated
+msgid "Travels shorter than this retract but do not lift the nozzle. Most travels between neighbouring walls and inside the infill are a few millimetres long, and on a slow Z axis every lift costs much more time than the travel itself. 0 lifts on every retraction."
+msgstr "Przejazdy krótsze niż ta wartość robią retrakcję, ale bez podnoszenia dyszy. Większość przejazdów między sąsiednimi ścianami i w wypełnieniu ma kilka milimetrów, a przy wolnej osi Z każde podniesienie kosztuje dużo więcej czasu niż sam przejazd. 0 podnosi przy każdej retrakcji."

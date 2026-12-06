@@ -853,6 +853,8 @@ protected:
     ExtrusionRole                       m_last_extrusion_role;
     // To ignore gapfill role for retract_lift_enforce
     ExtrusionRole                       m_last_notgapfill_extrusion_role;
+    // [r]evo: the next retraction belongs to a travel shorter than z_hop_min_travel, so it does not lift.
+    bool                                m_short_travel_no_lift { false };
     // Support for G-Code Processor
     float                               m_last_height{ 0.0f };
     float                               m_last_layer_z{ 0.0f };

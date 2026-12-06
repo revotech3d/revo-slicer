@@ -10916,7 +10916,9 @@ std::string GCode::travel_to(const Point& point, ExtrusionRole role, std::string
             m_wipe.reset_path();*/
 
         Point last_post_before_retract = this->last_pos();
+        m_short_travel_no_lift = m_config.z_hop_min_travel.value > 0. && travel.length() < scale_(m_config.z_hop_min_travel.value);
         gcode += this->retract(false, false, lift_type, false, role);
+        m_short_travel_no_lift = false;
         // When "Wipe while retracting" is enabled, then extruder moves to another position, and travel from this position can cross perimeters.
         // Because of it, it is necessary to call avoid crossing perimeters again with new starting point after calling retraction()
         // FIXME Lukas H.: Try to predict if this second calling of avoid crossing perimeters will be needed or not. It could save computations.
@@ -11205,7 +11207,7 @@ std::string GCode::retract(bool toolchange, bool is_last_retraction, LiftType li
         can_lift = false;
     }
 
-    if (needs_lift && can_lift) {
+    if (needs_lift && can_lift && !m_short_travel_no_lift) {
         if (apply_instantly)
             gcode += m_writer.eager_lift(lift_type);
         else
