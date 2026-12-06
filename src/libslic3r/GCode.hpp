@@ -15,8 +15,6 @@
 #include "GCode/AvoidCrossingPerimeters.hpp"
 #include "GCode/CoolingBuffer.hpp"
 #include "GCode/ExclusionVolumeTravelAvoidance.hpp"
-#include "GCode/AdaptiveTemperature.hpp"
-#include "GCode/MotorResonance.hpp"
 #include "GCode/FanMover.hpp"
 #include "GCode/RetractWhenCrossingPerimeters.hpp"
 #include "GCode/SpiralVase.hpp"
@@ -948,8 +946,6 @@ protected:
     //some post-processing on the file, with their data class
     std::unique_ptr<FanMover> m_fan_mover;
     // Nozzle temperature following the flow and the layer time, null when no filament enables it.
-    std::unique_ptr<AdaptiveTemperature> m_adaptive_temperature;
-    MotorResonance                       m_motor_resonance;
 
     // BBS
     Print* m_curr_print = nullptr;

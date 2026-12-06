@@ -4,12 +4,10 @@ add_executable(${_TEST_NAME}_tests
 	test_helpers.cpp
 	test_helpers.hpp
 	test_adaptive_pressure_advance.cpp
-	test_adaptive_temperature.cpp
 	test_arc_overhangs.cpp
 	test_stress_aligned.cpp
 	test_zone_sweep.cpp
 	test_zone_painting.cpp
-	test_motor_resonance.cpp
 	test_radial_fill.cpp
 	test_calib.cpp
 	test_cooling.cpp

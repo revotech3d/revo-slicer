@@ -156,6 +156,9 @@ namespace fs = boost::filesystem;
 
 namespace Slic3r {
 
+// [r]evo: start (offset != 0) or end (offset == 0) of a zone with a nozzle temperature offset; the [r]evo engine reads it.
+static std::string revo_zone_marker(int offset) { return ";ZONE_TEMP:" + std::to_string(offset) + "\n"; }
+
 namespace {
 
 // Follow XY commands in a generated G-code block. This deliberately handles
@@ -3749,16 +3752,6 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
     m_cooling_buffer = make_unique<CoolingBuffer>(*this);
     m_cooling_buffer->set_current_extruder(initial_extruder_id, extruder_id);
 
-    bool temperature_zones = false;
-    for (size_t i = 0; i < print.num_print_regions(); ++i)
-        temperature_zones |= print.get_print_region(i).config().zone_nozzle_temperature_offset.value != 0;
-    BOOST_LOG_TRIVIAL(info) << "Temperature zones: " << (temperature_zones ? "yes" : "no") << ", print regions " << print.num_print_regions();
-    m_adaptive_temperature = make_unique<AdaptiveTemperature>(print.config(), temperature_zones,
-        [this](int temperature, int tool) { return m_writer.set_temperature(unsigned(temperature), false, tool); });
-    if (!m_adaptive_temperature->enabled())
-        m_adaptive_temperature.reset();
-    m_motor_resonance = MotorResonance(MotorResonance::parse_bands(print.config().motor_resonance_speeds.value),
-                                       print.config().motor_resonance_corexy.value);
 
     // Orca: Initialise AdaptivePA processor filter
     m_pa_processor = std::make_unique<AdaptivePAProcessor>(*this);
@@ -4983,14 +4976,6 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                 file.write(m_wipe_tower->finalize(*this));
         }
     }
-    if (m_adaptive_temperature && m_adaptive_temperature->cold_zone_passes() > 0)
-        print.active_step_add_warning(
-            PrintStateBase::WarningLevel::NON_CRITICAL,
-            // TRN: %1% and %2% are numbers of zone passes, e.g. "12 / 40".
-            Slic3r::format(_(L("Painted zones: some passes are too short for the nozzle to reach the zone's temperature "
-                               "(too cold or too hot for most of the pass: %1% / %2%). Make these zones larger, print them "
-                               "slower, or lengthen the look-ahead time.")),
-                           m_adaptive_temperature->cold_zone_passes(), m_adaptive_temperature->zone_passes()));
     if (m_nonplanar && m_nonplanar->collisions() > 0)
         print.active_step_add_warning(
             PrintStateBase::WarningLevel::NON_CRITICAL,
@@ -5440,21 +5425,16 @@ void GCode::process_layers(
         return in;
     });
 
-    const auto adaptive_temperature = tbb::make_filter<std::string, std::string>(slic3r_tbb_filtermode::serial_in_order,
-        [adaptive_temperature = this->m_adaptive_temperature.get()](std::string in) -> std::string {
-            CNumericLocalesSetter locales_setter;
-            return adaptive_temperature ? adaptive_temperature->process_layer(std::move(in)) : in;
-        });
 
     // The pipeline elements are joined using const references, thus no copying is performed.
     if (m_spiral_vase && m_pressure_equalizer)
-        tbb::parallel_pipeline(12, source & generator & spiral_mode & pressure_equalizer & cooling & fan_mover & adaptive_temperature & output);
+        tbb::parallel_pipeline(12, source & generator & spiral_mode & pressure_equalizer & cooling & fan_mover & output);
     else if (m_spiral_vase)
-    	tbb::parallel_pipeline(12, source & generator & spiral_mode & cooling & fan_mover & adaptive_temperature & output);
+    	tbb::parallel_pipeline(12, source & generator & spiral_mode & cooling & fan_mover & output);
     else if	(m_pressure_equalizer)
-        tbb::parallel_pipeline(12, source & generator & pressure_equalizer & cooling & fan_mover & adaptive_temperature & pa_processor_filter & output);
+        tbb::parallel_pipeline(12, source & generator & pressure_equalizer & cooling & fan_mover & pa_processor_filter & output);
     else
-    	tbb::parallel_pipeline(12, source & generator & cooling & fan_mover & adaptive_temperature & pa_processor_filter & output);
+    	tbb::parallel_pipeline(12, source & generator & cooling & fan_mover & pa_processor_filter & output);
     // The estimator's precomputed data points into this print's layers.
     m_extrusion_quality_estimator.set_precomputed_layers({});
 
@@ -5546,21 +5526,16 @@ void GCode::process_layers(
         return in;
     });
 
-    const auto adaptive_temperature = tbb::make_filter<std::string, std::string>(slic3r_tbb_filtermode::serial_in_order,
-        [adaptive_temperature = this->m_adaptive_temperature.get()](std::string in) -> std::string {
-            CNumericLocalesSetter locales_setter;
-            return adaptive_temperature ? adaptive_temperature->process_layer(std::move(in)) : in;
-        });
 
     // The pipeline elements are joined using const references, thus no copying is performed.
     if (m_spiral_vase && m_pressure_equalizer)
-        tbb::parallel_pipeline(12, source & generator & spiral_mode & pressure_equalizer & cooling & fan_mover & adaptive_temperature & output);
+        tbb::parallel_pipeline(12, source & generator & spiral_mode & pressure_equalizer & cooling & fan_mover & output);
     else if (m_spiral_vase)
-    	tbb::parallel_pipeline(12, source & generator & spiral_mode & cooling & fan_mover & adaptive_temperature & output);
+    	tbb::parallel_pipeline(12, source & generator & spiral_mode & cooling & fan_mover & output);
     else if	(m_pressure_equalizer)
-        tbb::parallel_pipeline(12, source & generator & pressure_equalizer & cooling & fan_mover & adaptive_temperature & pa_processor_filter & output);
+        tbb::parallel_pipeline(12, source & generator & pressure_equalizer & cooling & fan_mover & pa_processor_filter & output);
     else
-    	tbb::parallel_pipeline(12, source & generator & cooling & fan_mover & adaptive_temperature & pa_processor_filter & output);
+    	tbb::parallel_pipeline(12, source & generator & cooling & fan_mover & pa_processor_filter & output);
     // The estimator's precomputed data points into this print's layers.
     m_extrusion_quality_estimator.set_precomputed_layers({});
 }
@@ -9427,7 +9402,7 @@ std::string GCode::extrude_perimeters(const Print &print, const std::vector<Obje
             if (!should_print) continue;
             const int zone_temperature = m_config.zone_nozzle_temperature_offset.value;
             if (zone_temperature != 0)
-                gcode += AdaptiveTemperature::zone_marker(zone_temperature);
+                gcode += revo_zone_marker(zone_temperature);
 
             // [r]evo: the walls in the order with the least travel between them, from the seams the nozzle really enters.
             const std::vector<const ExtrusionEntity*> walls = this->order_walls_for_travel(region.perimeters);
@@ -9475,7 +9450,7 @@ std::string GCode::extrude_perimeters(const Print &print, const std::vector<Obje
                     wipe_support->append(*ee);
             }
             if (zone_temperature != 0)
-                gcode += AdaptiveTemperature::zone_marker(0);
+                gcode += revo_zone_marker(0);
         }
     return gcode;
 }
@@ -9498,7 +9473,7 @@ std::string GCode::extrude_infill(const Print &print, const std::vector<ObjectBy
                 m_config.apply(print.get_print_region(&region - &by_region.front()).config());
                 const int zone_temperature = m_config.zone_nozzle_temperature_offset.value;
                 if (zone_temperature != 0)
-                    gcode += AdaptiveTemperature::zone_marker(zone_temperature);
+                    gcode += revo_zone_marker(zone_temperature);
                 reversed.clear();
                 chain_and_reorder_extrusion_entities(extrusions, m_last_pos.to_point(), reversed);
                 // The reversed copies are in chain order.
@@ -9529,7 +9504,7 @@ std::string GCode::extrude_infill(const Print &print, const std::vector<ObjectBy
                         gcode += this->extrude_entity(*fill, extrusion_name);
                 }
                 if (zone_temperature != 0)
-                    gcode += AdaptiveTemperature::zone_marker(0);
+                    gcode += revo_zone_marker(0);
             }
         }
     return gcode;
@@ -10584,19 +10559,6 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
 
                 apply_role_based_fan_speed();
             }
-            // Outer walls step down out of the speeds at which a motor of the move's direction resonates (VFA). An arc
-            // takes the direction of its chord.
-            double     line_F                = F;
-            const auto avoid_motor_resonance = [&](const Vec2d &to) {
-                if (path.role() != erExternalPerimeter || m_motor_resonance.empty())
-                    return;
-                const Vec2d  from = m_writer.get_position().head<2>();
-                const double f    = 60. * m_motor_resonance.speed(F / 60., to.x() - from.x(), to.y() - from.y());
-                if (std::abs(f - line_F) > 1.) {
-                    m_writer.set_speed(gcode, f, "", comment);
-                    line_F = f;
-                }
-            };
             // BBS: use G1 if not enable arc fitting or has no arc fitting result or in spiral_mode mode or we are doing sloped extrusion
             // Attention: G2 and G3 is not supported in spiral_mode mode
             if (m_config.enable_arc_fitting.value == ArcFittingMode::Disabled || path.polyline.fitting_result.empty() || m_config.spiral_mode || sloped != nullptr || path.z_contoured || this->should_disable_arc_fitting()) {
@@ -10645,7 +10607,6 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
 
                     } else if (sloped == nullptr) {
                         // Normal extrusion
-                        avoid_motor_resonance(this->point_to_gcode(line.b.to_point()));
                         m_writer.extrude_to_xy(gcode,
                             this->point_to_gcode(line.b.to_point()),
                             dE,
@@ -10686,7 +10647,6 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
                                     flow_description = description + Slic3r::format(" | Old Flow Value: %0.5f Length: %0.5f",oldE, line_length);
                                 }
                             }
-                            avoid_motor_resonance(this->point_to_gcode(line.b));
                             m_writer.extrude_to_xy(gcode,
                                 this->point_to_gcode(line.b),
                                 dE,
@@ -10711,7 +10671,6 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
                                 flow_description = description + Slic3r::format(" | Old Flow Value: %0.5f Length: %0.5f",oldE, arc_length);
                             }
                         }
-                        avoid_motor_resonance(this->point_to_gcode(arc.end_point));
                         m_writer.extrude_arc_to_xy(gcode,
                             this->point_to_gcode(arc.end_point),
                             center_offset,
