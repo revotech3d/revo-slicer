@@ -11343,8 +11343,9 @@ bool GCode::needs_retraction(const Polyline &travel, ExtrusionRole role, LiftTyp
         dynamic_cast<const SupportLayer*>(m_layer) == nullptr && travel.length() <= scale_(m_config.comb_max_travel.value)) {
         const BoundingBox tb = get_extents(travel);
         for (size_t i = 0; i < m_layer->lslices.size(); ++i)
-            if ((i >= m_layer->lslices_bboxes.size() || m_layer->lslices_bboxes[i].contains(tb.min) &&
-                 m_layer->lslices_bboxes[i].contains(tb.max)) && m_layer->lslices[i].contains(travel))
+            if ((i >= m_layer->lslices_bboxes.size() ||
+                 (m_layer->lslices_bboxes[i].contains(tb.min) && m_layer->lslices_bboxes[i].contains(tb.max))) &&
+                m_layer->lslices[i].contains(travel))
                 return false;
     }
 
