@@ -284,7 +284,7 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
         //BBS
         "additional_cooling_fan_speed",
         "reduce_crossing_wall",
-        "wall_travel_order", "hole_seam_shortest", "zone_print_order", "continuous_infill", "z_hop_min_travel",
+        "wall_travel_order", "hole_seam_shortest", "zone_print_order", "continuous_infill", "comb_max_travel", "z_hop_min_travel",
         "max_travel_detour_distance",
         "printable_area",
         "thumbnail_size",

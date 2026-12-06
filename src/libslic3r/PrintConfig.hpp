@@ -2085,6 +2085,7 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionBool,               hole_seam_shortest))
     ((ConfigOptionBool,               zone_print_order))
     ((ConfigOptionBool,               continuous_infill))
+    ((ConfigOptionFloat,              comb_max_travel))
     ((ConfigOptionFloat,              z_hop_min_travel))
     ((ConfigOptionFloatOrPercent,     max_travel_detour_distance))
     ((ConfigOptionPoints,             printable_area))

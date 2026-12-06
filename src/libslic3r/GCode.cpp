@@ -11338,6 +11338,16 @@ bool GCode::needs_retraction(const Polyline &travel, ExtrusionRole role, LiftTyp
     //BBS: translate to current plate coordinate system
     clipped_travel.translate(Point::new_scale(double(m_origin.x() - m_writer.get_xy_offset().x()), double(m_origin.y() - m_writer.get_xy_offset().y())));
 
+    // [r]evo: a travel that stays inside the part, without crossing into air, oozes only where it is covered.
+    if (m_config.comb_max_travel.value > 0. && m_layer != nullptr && !m_config.spiral_mode &&
+        dynamic_cast<const SupportLayer*>(m_layer) == nullptr && travel.length() <= scale_(m_config.comb_max_travel.value)) {
+        const BoundingBox tb = get_extents(travel);
+        for (size_t i = 0; i < m_layer->lslices.size(); ++i)
+            if ((i >= m_layer->lslices_bboxes.size() || m_layer->lslices_bboxes[i].contains(tb.min) &&
+                 m_layer->lslices_bboxes[i].contains(tb.max)) && m_layer->lslices[i].contains(travel))
+                return false;
+    }
+
     //BBS: force to retract when leave from external perimeter for a long travel
     //Better way is judging whether the travel move direction is same with last extrusion move.
     if (is_perimeter(m_last_processor_extrusion_role) && m_last_processor_extrusion_role != erPerimeter) {

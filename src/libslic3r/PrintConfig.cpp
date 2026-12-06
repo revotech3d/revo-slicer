@@ -1390,6 +1390,17 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("comb_max_travel", coFloat);
+    def->label = L("No retraction inside the part up to");
+    def->category = L("Quality");
+    def->tooltip = L("Travels up to this length that stay inside the part, without crossing into the air, neither "
+                     "retract nor lift the nozzle: any ooze lands where the next extrusions cover it. Works best with "
+                     "avoid crossing walls, which keeps travels inside the part. 0 disables it.");
+    def->sidetext = "mm";
+    def->min = 0;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(0.));
+
     def = this->add("hole_seam_shortest", coBool);
     def->label = L("Inner seams on the shortest travel");
     def->category = L("Quality");
