@@ -106,37 +106,61 @@ std::vector<size_t> order_units(const std::vector<Unit> &units_in, const Point &
     if (n == 0)
         return order;
 
-    // A lower bound of the distance to a unit, so the greedy step skips scanning the ring of a far unit.
-    std::vector<Point>  centre(n);
-    std::vector<double> radius(n, 0.);
-    for (size_t i = 0; i < n; ++i) {
-        if (units[i].ring.empty())
-            continue;
-        Point lo = units[i].ring.front(), hi = lo;
-        for (const Point &p : units[i].ring) {
-            lo = lo.cwiseMin(p);
-            hi = hi.cwiseMax(p);
-        }
-        centre[i] = Point((lo.x() + hi.x()) / 2, (lo.y() + hi.y()) / 2);
-        radius[i] = 0.5 * (hi - lo).cast<double>().norm();
-    }
-
-    // Greedy chain: always the nearest unit next.
+    // Greedy chain: always the nearest unit next. The units are put in a grid by every point they can be entered at,
+    // and the search walks rings of cells outwards from the nozzle until no unentered cell can hold a nearer unit,
+    // so a layer with thousands of holes is not scanned whole for every step.
     std::vector<bool> used(n, false);
-    Point             pos = start;
+    Point             lo = start, hi = start;
+    auto              each_point = [&](size_t i, auto &&f) {
+        f(units[i].entry);
+        if (units[i].reversible)
+            f(units[i].exit);
+        for (const Point &p : units[i].ring)
+            f(p);
+    };
+    for (size_t i = 0; i < n; ++i)
+        each_point(i, [&](const Point &p) { lo = lo.cwiseMin(p); hi = hi.cwiseMax(p); });
+    const double span = std::max(1., std::max(double(hi.x() - lo.x()), double(hi.y() - lo.y())));
+    const int    side = std::max(1, std::min(512, int(std::sqrt(double(n)))));
+    const double cell = span / side + 1.;
+    auto         key  = [&](const Point &p) {
+        return std::make_pair(std::clamp(int((p.x() - lo.x()) / cell), 0, side - 1),
+                              std::clamp(int((p.y() - lo.y()) / cell), 0, side - 1));
+    };
+    std::vector<std::vector<size_t>> grid(size_t(side) * side);
+    for (size_t i = 0; i < n; ++i)
+        each_point(i, [&](const Point &p) {
+            const auto c = key(p);
+            std::vector<size_t> &b = grid[size_t(c.second) * side + c.first];
+            if (b.empty() || b.back() != i)
+                b.push_back(i);
+        });
+
+    Point pos = start;
     for (size_t step = 0; step < n; ++step) {
-        size_t best      = 0;
-        double best_dist = std::numeric_limits<double>::max();
-        for (size_t i = 0; i < n; ++i)
-            if (!used[i]) {
-                if (!units[i].ring.empty() && dist(pos, centre[i]) - radius[i] >= best_dist)
-                    continue;
-                const double d = dist(pos, entry_from(units[i], pos));
-                if (d < best_dist) {
-                    best_dist = d;
-                    best      = i;
+        size_t     best      = n;
+        double     best_dist = std::numeric_limits<double>::max();
+        const auto c0        = key(pos);
+        for (int r = 0; r < side; ++r) {
+            // Every cell outside ring r - 1 is at least (r - 1) cells away from the nozzle's cell.
+            if (best < n && best_dist <= (r - 1) * cell)
+                break;
+            for (int cy = c0.second - r; cy <= c0.second + r; ++cy)
+                for (int cx = c0.first - r; cx <= c0.first + r; ++cx) {
+                    if (cx < 0 || cy < 0 || cx >= side || cy >= side ||
+                        (std::abs(cx - c0.first) != r && std::abs(cy - c0.second) != r))
+                        continue;
+                    for (size_t i : grid[size_t(cy) * side + cx]) {
+                        if (used[i])
+                            continue;
+                        const double d = dist(pos, entry_from(units[i], pos));
+                        if (d < best_dist || (d == best_dist && i < best)) {
+                            best_dist = d;
+                            best      = i;
+                        }
+                    }
                 }
-            }
+        }
         used[best] = true;
         order.push_back(best);
         units[best].entry      = entry_from(units[best], pos);
