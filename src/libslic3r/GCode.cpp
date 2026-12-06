@@ -9277,16 +9277,17 @@ bool GCode::extrude_zoned(const Print &print, const std::vector<ObjectByExtruder
 
     // Infill paths, one by one; a collection that must keep its own order stays one unit.
     std::vector<const ExtrusionEntity*> fills;
-    for (const ExtrusionEntity *ee : region->infills) {
-        if (ee->role() == erIroning)
-            continue;
+    std::function<void(const ExtrusionEntity*)> collect = [&](const ExtrusionEntity *ee) {
         const auto *eec = dynamic_cast<const ExtrusionEntityCollection*>(ee);
         if (eec != nullptr && !eec->no_sort)
             for (const ExtrusionEntity *e : eec->entities)
-                fills.push_back(e);
+                collect(e);
         else
             fills.push_back(ee);
-    }
+    };
+    for (const ExtrusionEntity *ee : region->infills)
+        if (ee->role() != erIroning)
+            collect(ee);
 
     const Point                      start = this->last_pos();
     std::vector<std::vector<size_t>> groups;
@@ -9304,6 +9305,14 @@ bool GCode::extrude_zoned(const Print &print, const std::vector<ObjectByExtruder
     // so the nozzle keeps moving instead of retracting and lifting for a step to the side.
     const bool    join = m_config.continuous_infill.value;
     ExtrusionRole last_fill_role = erNone;
+    // A collection that keeps its own order is printed child by child.
+    std::function<void(const ExtrusionEntity&, const char*)> emit = [&](const ExtrusionEntity &e, const char *what) {
+        if (const auto *eec = dynamic_cast<const ExtrusionEntityCollection*>(&e))
+            for (const ExtrusionEntity *c : eec->entities)
+                emit(*c, what);
+        else
+            gcode += this->extrude_entity(e, what, -1., region->perimeters);
+    };
     auto          emit_fill = [&](const ExtrusionEntity &e) {
         const auto *path = dynamic_cast<const ExtrusionPath*>(&e);
         if (join && path != nullptr && path->role() == last_fill_role && !path->polyline.points.empty()) {
@@ -9316,7 +9325,7 @@ bool GCode::extrude_zoned(const Print &print, const std::vector<ObjectByExtruder
                 return;
             }
         }
-        gcode += this->extrude_entity(e, "infill");
+        emit(e, "infill");
         last_fill_role = path != nullptr ? path->role() : erNone;
     };
 
@@ -9324,7 +9333,7 @@ bool GCode::extrude_zoned(const Print &print, const std::vector<ObjectByExtruder
         const size_t ui = order[k];
         if (ui < n_walls) {
             for (size_t wi : groups[ui])
-                gcode += this->extrude_entity(*region->perimeters[wi], "perimeter", -1., region->perimeters);
+                emit(*region->perimeters[wi], "perimeter");
             last_fill_role = erNone;
             continue;
         }
