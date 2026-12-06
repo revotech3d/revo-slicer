@@ -39694,8 +39694,8 @@ msgid "[r]evo Slicer by Revotech is based on Orca Slicer and, like it, is licens
 msgstr "[r]evo Slicer od Revotech vychází z Orca Slicer a stejně jako on je licencován pod "
 
 # AI Translated
-msgid "Orca Slicer is based on PrusaSlicer and BambuStudio. Source code of [r]evo Slicer: github.com/revotech3d/revo-slicer"
-msgstr "Orca Slicer vychází z PrusaSlicer a BambuStudio. Zdrojový kód [r]evo Slicer: github.com/revotech3d/revo-slicer"
+msgid "Orca Slicer is based on PrusaSlicer and BambuStudio. Source code of [r]evo Slicer on request: biuro@revo3d.pl"
+msgstr "Orca Slicer vychází z PrusaSlicer a BambuStudio. Zdrojový kód [r]evo Slicer na vyžádání: biuro@revo3d.pl"
 
 # AI Translated
 msgid "[r]evo Slicer is the Revotech slicer for Revon 3D printers: ready Revon profiles, the new filament wizard and printing straight to Revo OS with one click."
@@ -39710,8 +39710,8 @@ msgid "Revotech Sp. z o.o. · Czeladź, Poland · biuro@revo3d.pl · +48 512 960
 msgstr "Revotech Sp. z o.o. · Czeladź, Polsko · biuro@revo3d.pl · +48 512 960 411 · revo3d.pl"
 
 # AI Translated
-msgid "[r]evo Slicer is free software under the GNU AGPL-3.0 licence. The source code is available at github.com/revotech3d/revo-slicer."
-msgstr "[r]evo Slicer je svobodný software pod licencí GNU AGPL-3.0. Zdrojový kód je dostupný na github.com/revotech3d/revo-slicer."
+msgid "[r]evo Slicer is free software under the GNU AGPL-3.0 licence. The source code is available on request at biuro@revo3d.pl."
+msgstr "[r]evo Slicer je svobodný software pod licencí GNU AGPL-3.0. Zdrojový kód poskytneme na vyžádání na biuro@revo3d.pl."
 
 # AI Translated
 msgid "Copyright (C) 2026 Revotech Sp. z o.o. · Portions Copyright (C) OrcaSlicer Pte Ltd and contributors"

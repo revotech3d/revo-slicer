@@ -171,7 +171,7 @@ wxString CopyrightsDialog::get_html_text()
         _L("[r]evo Slicer by Revotech is based on Orca Slicer and, like it, is licensed under "),
         "https://www.gnu.org/licenses/agpl-3.0.html",_L("GNU Affero General Public License, version 3"),
         // TRN [r]evo Slicer credits
-        _L("Orca Slicer is based on PrusaSlicer and BambuStudio. Source code of [r]evo Slicer: github.com/revotech3d/revo-slicer"),
+        _L("Orca Slicer is based on PrusaSlicer and BambuStudio. Source code of [r]evo Slicer on request: biuro@revo3d.pl"),
         _L("Libraries"),
         _L("This software uses open source components whose copyright and other proprietary rights belong to their respective owners"));
 
@@ -285,7 +285,7 @@ AboutDialog::AboutDialog()
     text_list.push_back(_L("This is a modified version of OrcaSlicer. Revotech develops and maintains it: we adapt it to Revon machines and Revo OS, add our own tools and the [r]evo interface, and test every release on our printers."));
     text_list.push_back(_L("Revotech Sp. z o.o. · Czeladź, Poland · biuro@revo3d.pl · +48 512 960 411 · revo3d.pl"));
     text_list.push_back(_L("It is built on OrcaSlicer, which grew from Slic3r, PrusaSlicer, Bambu Studio and SuperSlicer. We thank all their authors and communities."));
-    text_list.push_back(_L("[r]evo Slicer is free software under the GNU AGPL-3.0 licence. The source code is available at github.com/revotech3d/revo-slicer."));
+    text_list.push_back(_L("[r]evo Slicer is free software under the GNU AGPL-3.0 licence. The source code is available on request at biuro@revo3d.pl."));
 
     text_sizer->Add( 0, 0, 0, wxTOP, FromDIP(33));
     bool is_zh = wxGetApp().app_config->get("language") == "zh_CN";
@@ -347,7 +347,7 @@ AboutDialog::AboutDialog()
               (boost::format(
               "<html>"
               "<body bgcolor= \"" + bgr_clr_str + "\" >"
-              "<p style=\"text-align:left\"><a style=\"color:#5AA0FF\" href=\"https://revo3d.pl/oprogramowanie/\">revo3d.pl</a> · <a style=\"color:#5AA0FF\" href=\"https://github.com/revotech3d/revo-slicer\">source code</a> · <a style=\"color:#5AA0FF\" href=\"https://www.orcaslicer.com\">orcaslicer.com</a></p>"
+              "<p style=\"text-align:left\"><a style=\"color:#5AA0FF\" href=\"https://revo3d.pl/oprogramowanie/\">revo3d.pl</a> · <a style=\"color:#5AA0FF\" href=\"mailto:biuro@revo3d.pl\">source code</a> · <a style=\"color:#5AA0FF\" href=\"https://www.orcaslicer.com\">orcaslicer.com</a></p>"
               "</body>"
               "</html>")
             ).str());
