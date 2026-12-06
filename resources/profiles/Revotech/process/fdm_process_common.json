@@ -6,6 +6,7 @@
 	"hole_seam_shortest": "1",
 	"zone_print_order": "1",
 	"continuous_infill": "1",
+	"comb_max_travel": "30",
 	"z_hop_min_travel": "3",
 	"print_extruder_id": [
 		"1",

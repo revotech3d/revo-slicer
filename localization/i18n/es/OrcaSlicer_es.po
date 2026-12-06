@@ -40402,3 +40402,13 @@ msgid ""
 "When an infill line starts right next to where the previous one ended, join the two with a short extrusion instead of a travel. The nozzle keeps moving without retracting or lifting for a step to the side. Works with printing area by area."
 msgstr ""
 "Cuando una línea de relleno empieza justo al lado de donde terminó la anterior, las une con una extrusión corta en lugar de un desplazamiento. La boquilla sigue sin retraer ni elevarse por un paso lateral. Funciona con la impresión por zonas."
+
+# AI Translated
+msgid "No retraction inside the part up to"
+msgstr "Sin retracción dentro de la pieza hasta"
+
+# AI Translated
+msgid ""
+"Travels up to this length that stay inside the part, without crossing into the air, neither retract nor lift the nozzle: any ooze lands where the next extrusions cover it. Works best with avoid crossing walls, which keeps travels inside the part. 0 disables it."
+msgstr ""
+"Los desplazamientos de hasta esta longitud que se quedan dentro de la pieza, sin pasar al aire, no retraen ni elevan la boquilla: el material que gotee cae donde lo cubren las siguientes extrusiones. Funciona mejor con evitar cruzar paredes, que mantiene los desplazamientos dentro de la pieza. 0 lo desactiva."
