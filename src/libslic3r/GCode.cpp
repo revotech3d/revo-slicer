@@ -7524,6 +7524,33 @@ LayerResult GCode::process_layer(
             if (!island_level_ordering) {
                 // One visit per instance, printing all of its islands.
                 filament_plan.first = sort_print_object_instances(objects_by_extruder_it->second, layers, ordering, single_object_instance_idx);
+                if (m_config.zone_print_order.value && !m_config.belt_printer.value && filament_plan.first.size() > 1 &&
+                    this->last_pos_defined()) {
+                    // [r]evo: the parts of a plate in the order of their neighbourhood, from where the nozzle is.
+                    auto       &plan = filament_plan.first;
+                    Point       pos  = this->last_pos() + Point::new_scale(m_origin.x(), m_origin.y());
+                    std::vector<bool>            used(plan.size(), false);
+                    std::vector<InstanceToPrint> next;
+                    next.reserve(plan.size());
+                    for (size_t step = 0; step < plan.size(); ++step) {
+                        size_t best = 0;
+                        double best_d = std::numeric_limits<double>::max();
+                        for (size_t i = 0; i < plan.size(); ++i)
+                            if (!used[i]) {
+                                const double d = (this->object_origin(plan[i].print_object, plan[i].instance_id) - pos).cast<double>().norm();
+                                if (d < best_d) {
+                                    best_d = d;
+                                    best   = i;
+                                }
+                            }
+                        used[best] = true;
+                        next.push_back(plan[best]);
+                        pos = this->object_origin(plan[best].print_object, plan[best].instance_id);
+                    }
+                    plan.clear();
+                    for (const InstanceToPrint &itp : next)
+                        plan.push_back(itp);
+                }
                 filament_plan.second.reserve(filament_plan.first.size());
                 for (size_t i = 0; i < filament_plan.first.size(); ++i)
                     filament_plan.second.push_back({i, {}, true});
@@ -7960,7 +7987,25 @@ LayerResult GCode::process_layer(
                         for (size_t i = 0; i + 1 < islands.size(); ++i)
                             if (!islands[i].by_region.empty())
                                 island_order.emplace_back(i);
-                        if (island_order.size() > 1) {
+                        if (island_order.size() > 1 && m_config.zone_print_order.value && this->last_pos_defined()) {
+                            // [r]evo: islands chained by their nearest contour point, so the next one starts beside
+                            // where the nozzle is, and a layer starts where the previous one ended.
+                            std::vector<WallOrder::Unit> units;
+                            units.reserve(island_order.size());
+                            for (size_t i : island_order) {
+                                const Points &c    = layer_to_print.object_layer->lslices[i].contour.points;
+                                const size_t  step = std::max<size_t>(1, c.size() / 64);
+                                WallOrder::Unit u{c.front(), c.front(), {}};
+                                for (size_t k = 0; k < c.size(); k += step)
+                                    u.ring.push_back(c[k]);
+                                units.push_back(std::move(u));
+                            }
+                            std::vector<size_t> ordered;
+                            ordered.reserve(island_order.size());
+                            for (size_t k : WallOrder::order_units(units, this->last_pos()))
+                                ordered.emplace_back(island_order[k]);
+                            island_order = std::move(ordered);
+                        } else if (island_order.size() > 1) {
                             Points island_centroids;
                             island_centroids.reserve(island_order.size());
                             for (size_t i : island_order)
@@ -9445,8 +9490,20 @@ std::string GCode::extrude_infill(const Print &print, const std::vector<ObjectBy
                         ExtrusionEntityCollection chained = own_copy ? std::move(static_cast<ExtrusionEntityCollection&>(*own_copy)) : ExtrusionEntityCollection(*eec);
                         if (!chained.no_sort)
                             chain_and_reorder_extrusion_entities(chained.entities, m_last_pos.to_point());
-                        for (ExtrusionEntity *ee : chained.entities)
+                        ExtrusionRole last_role = erNone;
+                        for (ExtrusionEntity *ee : chained.entities) {
+                            auto *path = dynamic_cast<ExtrusionPath*>(ee);
+                            if (!ironing && m_config.continuous_infill.value && path != nullptr && path->role() == last_role &&
+                                !path->polyline.points.empty() &&
+                                (path->first_point() - this->last_pos()).cast<double>().norm() <= 3. * scale_(path->width)) {
+                                // [r]evo: joined to the previous line instead of a travel to the side.
+                                const Point from = this->last_pos();
+                                path->polyline.points.insert(path->polyline.points.begin(),
+                                                             Point3(from.x(), from.y(), path->polyline.points.front().z()));
+                            }
                             gcode += this->extrude_entity(*ee, extrusion_name);
+                            last_role = path != nullptr ? path->role() : erNone;
+                        }
                     } else
                         gcode += this->extrude_entity(*fill, extrusion_name);
                 }
