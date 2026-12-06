@@ -41131,3 +41131,23 @@ msgid ""
 "Start the walls of every hole at the point nearest to the nozzle instead of the seam position chosen for the part. The outer contour keeps its seam, so the outside of the part looks the same, while the seams inside holes are spread around them. Cuts the travel between neighbouring holes on grids and honeycombs."
 msgstr ""
 "Le pareti di ogni foro iniziano nel punto più vicino all’ugello invece che nella posizione della cucitura scelta per il pezzo. Il contorno esterno mantiene la sua cucitura, quindi il pezzo appare uguale all’esterno, mentre le cuciture nei fori si distribuiscono lungo il loro perimetro. Accorcia gli spostamenti tra fori vicini in griglie e nidi d’ape."
+
+# AI Translated
+msgid "Print area by area"
+msgstr "Stampa per zone"
+
+# AI Translated
+msgid ""
+"Print the walls and the infill of a part area by area instead of all walls first and then all infill, so the nozzle finishes one area before it moves to the next. Saves travel on large and detailed parts. The walls around a hole or contour keep their order."
+msgstr ""
+"Stampa pareti e riempimento di un pezzo zona per zona invece di tutte le pareti e poi tutto il riempimento, così l’ugello finisce una zona prima di passare alla successiva. Riduce gli spostamenti su pezzi grandi e dettagliati. Le pareti attorno a un foro o a un contorno mantengono il loro ordine."
+
+# AI Translated
+msgid "Continuous infill"
+msgstr "Riempimento continuo"
+
+# AI Translated
+msgid ""
+"When an infill line starts right next to where the previous one ended, join the two with a short extrusion instead of a travel. The nozzle keeps moving without retracting or lifting for a step to the side. Works with printing area by area."
+msgstr ""
+"Quando una linea di riempimento inizia subito accanto alla fine della precedente, le unisce con una breve estrusione invece di uno spostamento. L’ugello prosegue senza retrazione né sollevamento per un passo laterale. Funziona con la stampa per zone."

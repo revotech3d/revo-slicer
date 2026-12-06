@@ -28,10 +28,24 @@ struct Unit
     // A hole whose seam is free: the nozzle enters it at the ring point nearest to where it is and, after all the
     // concentric walls, leaves it near that point. Empty for a unit with a fixed seam.
     Points ring;
+    // A path that may be printed either way round: entered at whichever end is nearer.
+    bool reversible{false};
 };
 
-// Where the nozzle enters `unit` coming from `from`.
+// What a travel between two points costs, in millimetres of travel. Longer travels also retract and lift the
+// nozzle, which takes about as long as some millimetres of travel each.
+struct Cost
+{
+    double retract_min{0.};     // travels longer than this retract (scaled)
+    double retract_penalty{0.}; // scaled travel worth one retraction
+    double lift_min{1e30};      // travels longer than this lift the nozzle (scaled)
+    double lift_penalty{0.};    // scaled travel worth one lift
+    double operator()(const Point &a, const Point &b) const;
+};
+
+// Where the nozzle enters `unit` coming from `from`, and where it leaves the unit entered at `entry`.
 Point entry_from(const Unit &unit, const Point &from);
+Point exit_from(const Unit &unit, const Point &entry);
 
 // Splits walls listed in generation order into groups of concentric walls: two walls share a group when one
 // bounding box holds the other and no side of the two is further apart than `max_gap`. Inside a group the walls
@@ -39,10 +53,13 @@ Point entry_from(const Unit &unit, const Point &from);
 std::vector<std::vector<size_t>> group_concentric(const std::vector<BoundingBox> &boxes, coord_t max_gap);
 
 // Travel from `start` through the units in `order`.
-double travel_length(const std::vector<Unit> &units, const std::vector<size_t> &order, const Point &start);
+double travel_length(const std::vector<Unit> &units, const std::vector<size_t> &order, const Point &start,
+                     const Cost &cost = {});
 
 // The order of the units with the shortest travel found, starting from `start`.
-std::vector<size_t> order_units(const std::vector<Unit> &units, const Point &start);
+// `entries`, when given, receives the point each unit of the order is entered at.
+std::vector<size_t> order_units(const std::vector<Unit> &units, const Point &start, const Cost &cost = {},
+                                std::vector<Point> *entries = nullptr);
 
 } // namespace WallOrder
 } // namespace Slic3r

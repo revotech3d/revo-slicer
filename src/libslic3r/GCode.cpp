@@ -8001,7 +8001,10 @@ LayerResult GCode::process_layer(
                         }
                         return false;
                     };
-                    {
+                    if (std::string zoned; !(need_insert_timelapse_gcode_for_traditional && !has_insert_timelapse_gcode) &&
+                            this->extrude_zoned(print, by_region_specific, first_layer, zoned)) {
+                        gcode += zoned;
+                    } else {
                         // Print perimeters of regions that has is_infill_first == false
                         gcode += this->extrude_perimeters(print, by_region_specific, first_layer, false);
                         if (!has_wipe_tower && need_insert_timelapse_gcode_for_traditional && printer_structure == PrinterStructure::psI3
@@ -8304,6 +8307,10 @@ LayerResult GCode::process_layer(
                         // Orca resolves infill-first per region inside extrude_perimeters()
                         // (unlike BBS, which branches on a single global flag), so mirror the
                         // main instance loop's ordering exactly.
+                        if (std::string zoned; !(need_insert_timelapse_gcode_for_traditional && !has_insert_timelapse_gcode) &&
+                            this->extrude_zoned(print, by_region_specific, first_layer, zoned)) {
+                            gcode += zoned;
+                        } else {
                         gcode += this->extrude_perimeters(print, by_region_specific, first_layer, false);
                         if (!has_wipe_tower && need_insert_timelapse_gcode_for_traditional
                             && printer_structure == PrinterStructure::psI3
@@ -8315,6 +8322,7 @@ LayerResult GCode::process_layer(
                         gcode += this->extrude_infill(print, by_region_specific, false);
                         gcode += this->extrude_perimeters(print, by_region_specific, first_layer, false, true);
                         gcode += this->extrude_perimeters(print, by_region_specific, first_layer, true);
+                        }
                         // ironing
                         gcode += this->extrude_infill(print, by_region_specific, true);
                     }
@@ -9153,13 +9161,10 @@ std::string GCode::extrude_path(const ExtrusionPath& path, const std::string& de
 // Extrude perimeters: Decide where to put seams (hide or align seams).
 // [r]evo: see WallOrder.hpp. The seam of a closed wall is where the nozzle enters it; the seam placer is asked for
 // it from the current nozzle position, so a "nearest" seam is measured from there too.
-std::vector<const ExtrusionEntity*> GCode::order_walls_for_travel(const std::vector<const ExtrusionEntity*> &walls) const
+std::vector<WallOrder::Unit> GCode::wall_units(const std::vector<const ExtrusionEntity*> &walls,
+                                                std::vector<std::vector<size_t>>     &groups) const
 {
-    if (!m_config.wall_travel_order.value || walls.size() < 3 || m_layer == nullptr || m_config.spiral_mode ||
-        dynamic_cast<const SupportLayer*>(m_layer) != nullptr)
-        return walls;
-
-    const Point start = this->last_pos();
+    const Point              start = this->last_pos();
     std::vector<BoundingBox> boxes;
     std::vector<Point>       entries, exits;
     std::vector<Points>      rings(walls.size());
@@ -9171,9 +9176,14 @@ std::vector<const ExtrusionEntity*> GCode::order_walls_for_travel(const std::vec
         boxes.push_back(pts.empty() ? BoundingBox() : BoundingBox(pts));
         if (ee->is_loop()) {
             ExtrusionLoop loop = *static_cast<const ExtrusionLoop*>(ee);
-            if (free_hole_seams && (loop.loop_role() & elrHole) == elrHole)
-                rings[boxes.size() - 1] = pts;
-            float         overhang = 0.f;
+            if (free_hole_seams && (loop.loop_role() & elrHole) == elrHole && !pts.empty()) {
+                // Enough points to find the nearest entry within a fraction of the loop.
+                const size_t step = std::max<size_t>(1, pts.size() / 48);
+                Points &ring = rings[boxes.size() - 1];
+                for (size_t k = 0; k < pts.size(); k += step)
+                    ring.push_back(pts[k]);
+            }
+            float overhang = 0.f;
             m_seam_placer.place_seam(m_layer, loop, start, overhang);
             entries.push_back(loop.first_point());
             exits.push_back(loop.first_point());
@@ -9182,18 +9192,49 @@ std::vector<const ExtrusionEntity*> GCode::order_walls_for_travel(const std::vec
             exits.push_back(ee->last_point());
         }
     }
-
-    const std::vector<std::vector<size_t>> groups = WallOrder::group_concentric(boxes, scale_(2.5));
+    groups = WallOrder::group_concentric(boxes, scale_(2.5));
     std::vector<WallOrder::Unit> units;
     units.reserve(groups.size());
     for (const std::vector<size_t> &g : groups)
         units.push_back({entries[g.front()], exits[g.back()], rings[g.front()]});
+    return units;
+}
+
+// [r]evo: retractions and lifts take time, so a travel that needs them counts as a longer one.
+WallOrder::Cost GCode::travel_cost() const
+{
+    WallOrder::Cost cost;
+    const Extruder *f = m_writer.filament();
+    if (f == nullptr)
+        return cost;
+    const double v  = std::max(1., m_config.travel_speed.get_at(f->extruder_id()));
+    cost.retract_min = scale_(FILAMENT_CONFIG(retraction_minimum_travel));
+    if (f->retract_speed() > 0 && f->retraction_length() > 0.)
+        cost.retract_penalty = scale_(2. * f->retraction_length() / f->retract_speed() * v);
+    if (f->retract_lift() > 0.) {
+        const double vz = m_config.travel_speed_z.get_at(f->extruder_id()) > 0. ? m_config.travel_speed_z.get_at(f->extruder_id()) : 10.;
+        cost.lift_min     = std::max(cost.retract_min, scale_(m_config.z_hop_min_travel.value));
+        cost.lift_penalty = scale_(2. * f->retract_lift() / vz * v);
+    }
+    return cost;
+}
+
+std::vector<const ExtrusionEntity*> GCode::order_walls_for_travel(const std::vector<const ExtrusionEntity*> &walls) const
+{
+    if (!m_config.wall_travel_order.value || walls.size() < 3 || m_layer == nullptr || m_config.spiral_mode ||
+        dynamic_cast<const SupportLayer*>(m_layer) != nullptr)
+        return walls;
+
+    const Point                       start = this->last_pos();
+    std::vector<std::vector<size_t>>  groups;
+    const std::vector<WallOrder::Unit> units = this->wall_units(walls, groups);
+    const WallOrder::Cost              cost  = this->travel_cost();
 
     std::vector<size_t> plain(groups.size());
     for (size_t i = 0; i < plain.size(); ++i)
         plain[i] = i;
-    const std::vector<size_t> order = WallOrder::order_units(units, start);
-    if (WallOrder::travel_length(units, order, start) >= WallOrder::travel_length(units, plain, start))
+    const std::vector<size_t> order = WallOrder::order_units(units, start, cost);
+    if (WallOrder::travel_length(units, order, start, cost) >= WallOrder::travel_length(units, plain, start, cost))
         return walls;
 
     std::vector<const ExtrusionEntity*> out;
@@ -9202,6 +9243,98 @@ std::vector<const ExtrusionEntity*> GCode::order_walls_for_travel(const std::vec
         for (size_t wi : groups[gi])
             out.push_back(walls[wi]);
     return out;
+}
+
+// [r]evo: walls and infill of one region printed area by area. The concentric walls of a hole or contour stay
+// together and in their order, every infill path may be printed either way round, and all of them are put in the
+// order with the least travel cost, so the nozzle finishes one neighbourhood before it moves on. Returns false,
+// printing nothing, where the plain walls-then-infill order must stay: several regions, walls held back for the
+// infill, inward wipes, zone temperatures or a first layer.
+bool GCode::extrude_zoned(const Print &print, const std::vector<ObjectByExtruder::Island::Region> &by_region,
+                          bool is_first_layer, std::string &gcode)
+{
+    if (!m_config.zone_print_order.value || is_first_layer || m_layer == nullptr || m_config.spiral_mode ||
+        dynamic_cast<const SupportLayer*>(m_layer) != nullptr)
+        return false;
+    const ObjectByExtruder::Island::Region *region = nullptr;
+    for (const ObjectByExtruder::Island::Region &r : by_region)
+        if (!r.perimeters.empty() || !r.infills.empty()) {
+            if (region != nullptr)
+                return false;
+            region = &r;
+        }
+    if (region == nullptr || region->perimeters.empty() || region->infills.empty())
+        return false;
+    m_config.apply(print.get_print_region(region - &by_region.front()).config());
+    if (m_config.is_infill_first || m_config.zone_nozzle_temperature_offset.value != 0 ||
+        (m_wipe.enable && m_config.wipe_inward))
+        return false;
+    for (const ExtrusionEntity *ee : region->perimeters)
+        if (ee->is_loop() && static_cast<const ExtrusionLoop*>(ee)->print_after_infill)
+            return false;
+
+    // Infill paths, one by one; a collection that must keep its own order stays one unit.
+    std::vector<const ExtrusionEntity*> fills;
+    for (const ExtrusionEntity *ee : region->infills) {
+        if (ee->role() == erIroning)
+            continue;
+        const auto *eec = dynamic_cast<const ExtrusionEntityCollection*>(ee);
+        if (eec != nullptr && !eec->no_sort)
+            for (const ExtrusionEntity *e : eec->entities)
+                fills.push_back(e);
+        else
+            fills.push_back(ee);
+    }
+
+    const Point                      start = this->last_pos();
+    std::vector<std::vector<size_t>> groups;
+    std::vector<WallOrder::Unit>     units = this->wall_units(region->perimeters, groups);
+    const size_t                     n_walls = units.size();
+    for (const ExtrusionEntity *f : fills) {
+        WallOrder::Unit u{f->first_point(), f->last_point(), {}};
+        u.reversible = f->can_reverse() && !f->is_loop();
+        units.push_back(u);
+    }
+    std::vector<Point>        entries;
+    const std::vector<size_t> order = WallOrder::order_units(units, start, this->travel_cost(), &entries);
+
+    // An infill path that starts right next to where the previous one ended is joined to it by a short extrusion,
+    // so the nozzle keeps moving instead of retracting and lifting for a step to the side.
+    const bool    join = m_config.continuous_infill.value;
+    ExtrusionRole last_fill_role = erNone;
+    auto          emit_fill = [&](const ExtrusionEntity &e) {
+        const auto *path = dynamic_cast<const ExtrusionPath*>(&e);
+        if (join && path != nullptr && path->role() == last_fill_role && !path->polyline.points.empty()) {
+            const Point from = this->last_pos();
+            if ((path->first_point() - from).cast<double>().norm() <= 2. * scale_(path->width)) {
+                ExtrusionPath joined(*path);
+                joined.polyline.points.insert(joined.polyline.points.begin(),
+                                              Point3(from.x(), from.y(), joined.polyline.points.front().z()));
+                gcode += this->extrude_entity(joined, "infill");
+                return;
+            }
+        }
+        gcode += this->extrude_entity(e, "infill");
+        last_fill_role = path != nullptr ? path->role() : erNone;
+    };
+
+    for (size_t k = 0; k < order.size(); ++k) {
+        const size_t ui = order[k];
+        if (ui < n_walls) {
+            for (size_t wi : groups[ui])
+                gcode += this->extrude_entity(*region->perimeters[wi], "perimeter", -1., region->perimeters);
+            last_fill_role = erNone;
+            continue;
+        }
+        const ExtrusionEntity *f = fills[ui - n_walls];
+        if (units[ui].reversible && entries[k] != f->first_point()) {
+            std::unique_ptr<ExtrusionEntity> rev(f->clone());
+            rev->reverse();
+            emit_fill(*rev);
+        } else
+            emit_fill(*f);
+    }
+    return true;
 }
 
 std::string GCode::extrude_perimeters(const Print &print, const std::vector<ObjectByExtruder::Island::Region> &by_region, bool is_first_layer, bool is_infill_first, bool unsupported_loops_only)

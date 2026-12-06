@@ -41727,3 +41727,23 @@ msgid ""
 "Start the walls of every hole at the point nearest to the nozzle instead of the seam position chosen for the part. The outer contour keeps its seam, so the outside of the part looks the same, while the seams inside holes are spread around them. Cuts the travel between neighbouring holes on grids and honeycombs."
 msgstr ""
 "Ściany każdego otworu zaczynają się w punkcie najbliższym dyszy zamiast w pozycji szwu wybranej dla części. Zewnętrzny obrys zachowuje swój szew, więc część z zewnątrz wygląda tak samo, a szwy w otworach rozkładają się po ich obwodzie. Skraca przejazdy między sąsiednimi otworami w kratkach i plastrach miodu."
+
+# AI Translated
+msgid "Print area by area"
+msgstr "Druk obszarami"
+
+# AI Translated
+msgid ""
+"Print the walls and the infill of a part area by area instead of all walls first and then all infill, so the nozzle finishes one area before it moves to the next. Saves travel on large and detailed parts. The walls around a hole or contour keep their order."
+msgstr ""
+"Drukuje ściany i wypełnienie części obszar po obszarze zamiast najpierw wszystkich ścian, a potem całego wypełnienia, więc dysza kończy jeden obszar, zanim przejdzie do następnego. Oszczędza przejazdy na dużych i szczegółowych częściach. Ściany wokół otworu lub konturu zachowują swoją kolejność."
+
+# AI Translated
+msgid "Continuous infill"
+msgstr "Ciągłe wypełnienie"
+
+# AI Translated
+msgid ""
+"When an infill line starts right next to where the previous one ended, join the two with a short extrusion instead of a travel. The nozzle keeps moving without retracting or lifting for a step to the side. Works with printing area by area."
+msgstr ""
+"Gdy linia wypełnienia zaczyna się tuż obok miejsca, w którym skończyła się poprzednia, łączy je krótką ekstruzją zamiast przejazdu. Dysza jedzie dalej bez retrakcji i podnoszenia dla kroku w bok. Działa z drukiem obszarami."

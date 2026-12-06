@@ -2083,6 +2083,8 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionBool,               reduce_crossing_wall))
     ((ConfigOptionBool,               wall_travel_order))
     ((ConfigOptionBool,               hole_seam_shortest))
+    ((ConfigOptionBool,               zone_print_order))
+    ((ConfigOptionBool,               continuous_infill))
     ((ConfigOptionFloat,              z_hop_min_travel))
     ((ConfigOptionFloatOrPercent,     max_travel_detour_distance))
     ((ConfigOptionPoints,             printable_area))

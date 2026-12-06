@@ -41566,3 +41566,23 @@ msgid ""
 "Start the walls of every hole at the point nearest to the nozzle instead of the seam position chosen for the part. The outer contour keeps its seam, so the outside of the part looks the same, while the seams inside holes are spread around them. Cuts the travel between neighbouring holes on grids and honeycombs."
 msgstr ""
 "Stěny každého otvoru začínají v bodě nejbližším trysce místo v poloze švu zvolené pro díl. Vnější obrys si švy ponechává, takže díl zvenku vypadá stejně, zatímco švy v otvorech se rozloží po jejich obvodu. Zkracuje přejezdy mezi sousedními otvory u mřížek a voštin."
+
+# AI Translated
+msgid "Print area by area"
+msgstr "Tisk po oblastech"
+
+# AI Translated
+msgid ""
+"Print the walls and the infill of a part area by area instead of all walls first and then all infill, so the nozzle finishes one area before it moves to the next. Saves travel on large and detailed parts. The walls around a hole or contour keep their order."
+msgstr ""
+"Tiskne stěny a výplň dílu oblast po oblasti místo všech stěn a pak celé výplně, takže tryska dokončí jednu oblast, než přejede k další. Šetří přejezdy u velkých a detailních dílů. Stěny kolem otvoru nebo obrysu si zachovají své pořadí."
+
+# AI Translated
+msgid "Continuous infill"
+msgstr "Souvislá výplň"
+
+# AI Translated
+msgid ""
+"When an infill line starts right next to where the previous one ended, join the two with a short extrusion instead of a travel. The nozzle keeps moving without retracting or lifting for a step to the side. Works with printing area by area."
+msgstr ""
+"Když linie výplně začíná těsně vedle konce předchozí, spojí je krátkou extruzí místo přejezdu. Tryska jede dál bez retrakce a zvedání kvůli kroku stranou. Funguje s tiskem po oblastech."

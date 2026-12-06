@@ -3184,6 +3184,8 @@ void TabPrint::build()
         optgroup->append_single_option_line("max_travel_detour_distance", "quality_settings_wall_and_surfaces#max-detour-length");
         optgroup->append_single_option_line("wall_travel_order");
         optgroup->append_single_option_line("hole_seam_shortest");
+        optgroup->append_single_option_line("zone_print_order");
+        optgroup->append_single_option_line("continuous_infill");
         optgroup->append_single_option_line("z_hop_min_travel");
 
         optgroup->append_single_option_line("small_area_infill_flow_compensation", "quality_settings_wall_and_surfaces#small-area-flow-compensation");

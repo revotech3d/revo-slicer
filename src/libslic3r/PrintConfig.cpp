@@ -1372,6 +1372,24 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionBool(true));
 
+    def = this->add("zone_print_order", coBool);
+    def->label = L("Print area by area");
+    def->category = L("Quality");
+    def->tooltip = L("Print the walls and the infill of a part area by area instead of all walls first and then all "
+                     "infill, so the nozzle finishes one area before it moves to the next. Saves travel on large and "
+                     "detailed parts. The walls around a hole or contour keep their order.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("continuous_infill", coBool);
+    def->label = L("Continuous infill");
+    def->tooltip = L("When an infill line starts right next to where the previous one ended, join the two with a short "
+                     "extrusion instead of a travel. The nozzle keeps moving without retracting or lifting for a step "
+                     "to the side. Works with printing area by area.");
+    def->category = L("Quality");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("hole_seam_shortest", coBool);
     def->label = L("Hole seams on the shortest travel");
     def->category = L("Quality");

@@ -1,3 +1,4 @@
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
@@ -77,4 +78,23 @@ TEST_CASE("Holes with free seams are entered at the point nearest to the nozzle"
     const double fixed_len = WallOrder::travel_length(fixed, WallOrder::order_units(fixed, start), start);
     const double free_len  = WallOrder::travel_length(free, WallOrder::order_units(free, start), start);
     CHECK(free_len < fixed_len);
+}
+
+TEST_CASE("A reversible path is entered at its nearer end", "[WallOrder]")
+{
+    WallOrder::Unit u{Point::new_scale(10., 0.), Point::new_scale(0., 0.), {}};
+    u.reversible = true;
+    const Point from = Point::new_scale(-1., 0.);
+    CHECK(WallOrder::entry_from(u, from) == Point::new_scale(0., 0.));
+    CHECK(WallOrder::exit_from(u, WallOrder::entry_from(u, from)) == Point::new_scale(10., 0.));
+}
+
+TEST_CASE("Travels that retract or lift cost more than their length", "[WallOrder]")
+{
+    WallOrder::Cost cost;
+    cost.retract_min     = scale_(1.);
+    cost.retract_penalty = scale_(5.);
+    const Point a = Point::new_scale(0., 0.);
+    CHECK(cost(a, Point::new_scale(0.5, 0.)) == Catch::Approx(scale_(0.5)));
+    CHECK(cost(a, Point::new_scale(2., 0.)) == Catch::Approx(scale_(7.)));
 }
