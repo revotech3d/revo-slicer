@@ -298,6 +298,8 @@ void BackgroundSlicingProcess::process_fff()
         // the preview re-reads its moves and line offsets from the edited file. The rest of m_gcode_result,
         // including nozzle_group_result (consumed by the H2C print-dispatch nozzle mapping), is kept.
         // [r]evo: the [r]evo engine changes the paths, so its result is what the preview shows.
+        if (revo_engine_required(m_fff_print->full_print_config()) && revo_engine_command(m_fff_print->full_print_config()).empty())
+            throw Slic3r::SlicingError(_u8L("Belt printing of long parts, endless cloth and plates needs RevoEngine, which is not installed."));
         if (m_fff_print->is_BBL_printer() || !revo_engine_command(m_fff_print->full_print_config()).empty()) {
             try {
                 if (run_post_process_scripts(m_temp_output_path, false, "File", m_temp_output_path, m_fff_print->full_print_config())) {

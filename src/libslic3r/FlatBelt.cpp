@@ -15,6 +15,7 @@
 #include <cmath>
 #include <cstdio>
 #include <limits>
+#include <iomanip>
 #include <sstream>
 #include <vector>
 
@@ -220,55 +221,6 @@ double object_cell_y(const PrintObject &object, double *line_width)
 
 namespace {
 
-struct Move
-{
-    double x0, y0, x1, y1; // XY before and after
-    double e;              // relative E
-    double f;              // feed rate in effect, mm/min
-    bool   xy;             // moves in XY
-};
-
-struct Item
-{
-    bool        is_move = false;
-    Move        move{};
-    std::string raw;
-};
-
-struct Layer
-{
-    double            z = 0.;
-    std::vector<Item> items;
-    double            y_min = std::numeric_limits<double>::max(); // of the extrusions
-    double            y_max = std::numeric_limits<double>::lowest();
-};
-
-bool read_param(const std::string &line, char key, double &out)
-{
-    for (size_t i = 0; i < line.size(); ++i) {
-        if (line[i] == ';') break;
-        if (line[i] == key && (i == 0 || line[i - 1] == ' ')) {
-            out = std::atof(line.c_str() + i + 1);
-            return true;
-        }
-    }
-    return false;
-}
-
-// Part of the segment a-b with y in [lo, hi], as parameters t0 < t1 along it.
-bool clip_y(double ya, double yb, double lo, double hi, double &t0, double &t1)
-{
-    t0 = 0.; t1 = 1.;
-    const double dy = yb - ya;
-    if (std::abs(dy) < 1e-9)
-        return ya >= lo && ya <= hi;
-    double ta = (lo - ya) / dy, tb = (hi - ya) / dy;
-    if (ta > tb) std::swap(ta, tb);
-    t0 = std::max(0., ta);
-    t1 = std::min(1., tb);
-    return t1 - t0 > 1e-9;
-}
-
 // V-steps: how far the boundary reaches back (towards -Y) at x on a layer, 0 at the tooth tips and the
 // tooth depth in the valleys; a triangle wave along X, shifted by tooth_shift of a tooth per layer.
 double tooth_offset(const LongPartsPlan &plan, double x, size_t layer_idx)
@@ -276,52 +228,6 @@ double tooth_offset(const LongPartsPlan &plan, double x, size_t layer_idx)
     double phase = (x - plan.x_origin) / plan.tooth_width + double(layer_idx) * plan.tooth_shift;
     phase -= std::floor(phase);
     return plan.tooth_depth * (1. - std::abs(2. * phase - 1.));
-}
-
-// Parts of the move a-b inside the band lo - offset(x) <= y <= hi - offset(x), as parameter
-// intervals along it. The offset is linear between the tooth tips and valleys, so the move is cut
-// there and each piece clipped against two straight lines.
-std::vector<std::pair<double, double>> clip_teeth(const LongPartsPlan &plan, size_t layer_idx, double xa, double ya,
-                                                  double xb, double yb, bool has_lo, double lo, bool has_hi, double hi)
-{
-    std::vector<double> cuts{0., 1.};
-    const double dx = xb - xa;
-    if (std::abs(dx) > 1e-9) {
-        // phase(x) = x / W + s crosses a multiple of 1/2 at x = (n / 2 - s) * W
-        const double s  = double(layer_idx) * plan.tooth_shift;
-        const double x0 = plan.x_origin;
-        const double p0 = 2. * ((std::min(xa, xb) - x0) / plan.tooth_width + s), p1 = 2. * ((std::max(xa, xb) - x0) / plan.tooth_width + s);
-        for (double n = std::ceil(p0); n <= p1; n += 1.) {
-            const double t = (x0 + (n / 2. - s) * plan.tooth_width - xa) / dx;
-            if (t > 0. && t < 1.) cuts.push_back(t);
-        }
-        std::sort(cuts.begin(), cuts.end());
-    }
-    std::vector<std::pair<double, double>> out;
-    for (size_t i = 0; i + 1 < cuts.size(); ++i) {
-        const double a = cuts[i], b = cuts[i + 1];
-        if (b - a < 1e-12) continue;
-        // g(t) = y(t) + offset(x(t)) is linear on [a, b]; keep lo <= g <= hi
-        auto g = [&](double t) { return ya + t * (yb - ya) + tooth_offset(plan, xa + t * dx, layer_idx); };
-        const double ga = g(a), gb = g(b);
-        double t0 = a, t1 = b;
-        auto limit = [&](double bound, bool keep_above) {
-            if (std::abs(gb - ga) < 1e-12) {
-                if (keep_above ? ga < bound : ga > bound) t1 = t0 - 1.; // nothing on this piece
-                return;
-            }
-            const double t = a + (bound - ga) / (gb - ga) * (b - a);
-            if ((gb > ga) == keep_above) t0 = std::max(t0, t); // g rises: the kept part starts at t
-            else                         t1 = std::min(t1, t);
-        };
-        if (has_lo) limit(lo, true);
-        if (has_hi) limit(hi, false);
-        if (t1 - t0 > 1e-9) {
-            if (!out.empty() && std::abs(out.back().second - t0) < 1e-9) out.back().second = t1;
-            else out.emplace_back(t0, t1);
-        }
-    }
-    return out;
 }
 
 } // namespace
@@ -380,336 +286,44 @@ void cut_long_parts_layers(const LongPartsPlan &plan, const BoundingBoxf &part, 
     }
 }
 
-namespace {
-
-class Emitter
+// The whole part (or plate) once, for RevoEngine to replay: the plan it was cut by, the advance G-code and the
+// layers between markers. Without RevoEngine the file is not printable on the belt; the slicer refuses to use it.
+static std::string escape(const std::string &s)
 {
-public:
-    Emitter(std::ostringstream &out, double retract, double retract_f, double travel_f)
-        : m_out(out), m_retract(retract), m_retract_f(retract_f), m_travel_f(travel_f) {}
-
-    void set_shift(double dy) { m_dy = dy; }
-    void set_layer_z(double z) { m_z = z; }
-    void approach_from_above(double z) { m_high = true; m_cur_z = z; m_has_pos = false; }
-    // The extruder is already retracted (a repeated block that starts where the previous one ended).
-    void assume_retracted() { m_retracted = true; }
-    // Travels on the same layer up to this long go straight, without a retract or a hop (Endless cloth: the
-    // lines of the mesh are cut into short pieces, and a retract with a hop between each two stalled the print).
-    void set_free_travel(double d) { m_free_travel = d; }
-
-    void extrude(double xa, double ya, double xb, double yb, double e, double f)
-    {
-        if (!m_has_pos || std::hypot(xa - m_x, ya - m_y) > 1e-3 || std::abs(m_cur_z - m_z) > 1e-6)
-            travel(xa, ya);
-        if (m_retracted) {
-            m_out << "G1 E" << fmt(m_retract) << " F" << fmt(m_retract_f) << "\n";
-            m_retracted = false;
-        }
-        m_out << "G1 X" << fmt(xb) << " Y" << fmt(yb + m_dy) << " E" << fmt5(e) << " F" << fmt(f) << "\n";
-        m_x = xb; m_y = yb;
+    std::string o;
+    for (char c : s) {
+        if (c == '\\') o += "\\\\";
+        else if (c == '\n') o += "\\n";
+        else o += c;
     }
-
-    void retract()
-    {
-        if (!m_retracted) {
-            m_out << "G1 E-" << fmt(m_retract) << " F" << fmt(m_retract_f) << "\n";
-            m_retracted = true;
-        }
-    }
-
-    void lift_to(double z)
-    {
-        retract();
-        m_out << "G1 Z" << fmt(z) << " F600\n";
-        m_cur_z = z;
-    }
-
-private:
-    void travel(double x, double y)
-    {
-        if (!m_high && m_has_pos && std::abs(m_cur_z - m_z) < 1e-6 && std::hypot(x - m_x, y - m_y) <= m_free_travel) {
-            m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
-            m_x = x; m_y = y;
-            return;
-        }
-        retract();
-        if (m_high) {
-            // After a belt advance: over the new start point first, only then down.
-            m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
-            m_out << "G1 Z" << fmt(m_z) << " F600\n";
-            m_high = false;
-        } else {
-            m_out << "G1 Z" << fmt(m_z + TRAVEL_HOP) << " F600\n";
-            m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
-            m_out << "G1 Z" << fmt(m_z) << " F600\n";
-        }
-        m_cur_z = m_z;
-        m_x = x; m_y = y; m_has_pos = true;
-    }
-
-    static std::string fmt(double v) { char b[32]; std::snprintf(b, sizeof(b), "%.3f", v); return b; }
-    static std::string fmt5(double v) { char b[32]; std::snprintf(b, sizeof(b), "%.5f", v); return b; }
-
-    std::ostringstream &m_out;
-    double m_retract, m_retract_f, m_travel_f;
-    double m_dy = 0., m_z = 0., m_cur_z = 0., m_x = 0., m_y = 0., m_free_travel = 0.;
-    bool   m_has_pos = false, m_retracted = false, m_high = false;
-};
-
-} // namespace
-
-// Parses the layers' G-code into layers of extrusion moves (with their start and end points) and raw
-// lines; the travels, retracts, wipes and Z hops are left out, the emitter makes its own. Returns the
-// extent of the extrusions along Y; false when there are none.
-static bool parse_layers(const std::string &layers_gcode, std::vector<Layer> &layers, double &y_front, double &y_back)
-{
-    layers.assign(1, Layer{}); // layers[0]: whatever comes before the first layer change
-    double x = 0., y = 0., f = 1800.;
-    {
-        std::istringstream in(layers_gcode);
-        std::string line;
-        while (std::getline(in, line)) {
-            if (line.rfind(";LAYER_CHANGE", 0) == 0)
-                layers.emplace_back();
-            Layer &layer = layers.back();
-            const bool g0 = line.rfind("G0 ", 0) == 0, g1 = line.rfind("G1 ", 0) == 0;
-            if (line.rfind("G2 ", 0) == 0 || line.rfind("G3 ", 0) == 0)
-                throw SlicingError(_u8L("Long parts Belt mode needs Arc fitting disabled."));
-            if (line.rfind(";Z:", 0) == 0 && layers.size() > 1)
-                layer.z = std::atof(line.c_str() + 3);
-            if (!g0 && !g1) {
-                Item it; it.raw = line;
-                layer.items.push_back(std::move(it));
-                continue;
-            }
-            Move m{x, y, x, y, 0., f, false};
-            double v;
-            if (read_param(line, 'F', v)) f = m.f = v;
-            if (read_param(line, 'X', v)) m.x1 = v;
-            if (read_param(line, 'Y', v)) m.y1 = v;
-            if (read_param(line, 'E', v)) m.e = v;
-            if (read_param(line, 'Z', v) && layer.z == 0. && layers.size() > 1) layer.z = v;
-            m.xy = std::hypot(m.x1 - m.x0, m.y1 - m.y0) > 1e-9;
-            x = m.x1; y = m.y1;
-            if (m.xy && m.e > 0.) {
-                layer.y_min = std::min({layer.y_min, m.y0, m.y1});
-                layer.y_max = std::max({layer.y_max, m.y0, m.y1});
-                Item it; it.is_move = true; it.move = m;
-                layer.items.push_back(std::move(it));
-            }
-            // Travels, retracts, wipes and Z hops are left out: the emitter makes its own.
-        }
-    }
-    // A layer's height: the Z the layer change moved to (the first Z found in it).
-    y_front = std::numeric_limits<double>::max();
-    y_back  = std::numeric_limits<double>::lowest();
-    for (size_t i = 1; i < layers.size(); ++i) {
-        y_front = std::min(y_front, layers[i].y_min);
-        y_back  = std::max(y_back, layers[i].y_max);
-        if (layers[i].z == 0.)
-            layers[i].z = layers[i - 1].z;
-    }
-    return layers.size() >= 2 && y_front <= y_back;
+    return o;
 }
 
-std::string segment_long_parts(const std::string   &layers_gcode,
-                               const LongPartsPlan &plan,
-                               const PrintConfig   &config,
-                               double               part_height,
-                               const BoundingBoxf  &part,
-                               const std::string   &advance_gcode)
+std::string engine_block(const std::string &layers_gcode, const LongPartsPlan *plan, double height, const BoundingBoxf &part,
+                         const std::string &advance_gcode)
 {
-    // 1) Parse into layers, with every move's start and end point.
-    std::vector<Layer> layers;
-    double y_front, y_back;
-    if (!parse_layers(layers_gcode, layers, y_front, y_back))
-        return layers_gcode;
-
-    // 2) Segment boundaries along the part: Ys_j = j * advance + seam, receding with each layer. They are
-    //    measured from the part's outline, the same as the cuts in its layers (cut_long_parts_layers), so
-    //    every path lies inside one segment.
-    if (part.defined) {
-        y_front = part.min.y();
-        y_back  = part.max.y();
-    }
-    const double length = y_back - y_front;
-    const size_t n_seg  = long_parts_segments(plan, length);
-    auto boundary = [&](size_t j, size_t layer_idx /* 0 based */) {
-        return long_parts_boundary(plan, y_front, j, layer_idx, layers[layer_idx + 1].z);
-    };
-
-    const double retract   = config.retraction_length.get_at(0);
-    const double retract_f = 60. * config.retraction_speed.get_at(0);
-    const double travel_v  = config.travel_speed.get_at(0);
-    const double travel_f  = 60. * (std::isfinite(travel_v) && travel_v > 0. ? travel_v : 150.);
-
-    const bool endless = config.flat_belt_endless.value || plan.cloth;
-    if (endless && n_seg < 3)
-        throw SlicingError(format(_u8L("Endless printing repeats a middle segment of the part, so the model must be at least %1% mm long."),
-                                  std::lround(2. * plan.advance + plan.seam + 1.)));
-
     std::ostringstream out;
-    Emitter em(out, retract, retract_f, travel_f);
-    // Endless cloth: hops between the pieces of the mesh lines stay over the cloth, up to two infill cells
-    if (plan.cloth)
-        em.set_free_travel(2. * std::max(plan.cell, 5.));
-    for (const Item &it : layers.front().items)
-        if (!it.is_move)
-            out << it.raw << "\n";
-    // Revo OS (FLAT_BELT_INFO in revo.cfg): the screen counts segments instead of a file percentage, and
-    // shows the belt length printed for Endless (START: the part's length on the belt after the first segment).
-    {
-        const int target = endless ? (config.flat_belt_endless_count.value > 0 ? 1 + config.flat_belt_endless_count.value : 0) : int(n_seg);
-        char info[256];
-        std::snprintf(info, sizeof(info),
-                      "FLAT_BELT_INFO MODE=%s TARGET=%d LOOP=%d FILE_UNITS=%d ADVANCE=%.3f START=%.1f UNIT=segment ENDLESS=%d SEGMENTS=%d%s\n",
-                      endless ? "endless" : "long", target, endless ? 1 : 0, endless ? 2 : int(n_seg), plan.advance,
-                      plan.advance + plan.seam, endless ? 1 : 0, endless ? 0 : int(n_seg),
-                      // Endless cloth counts like Endless; CLOTH=1 only names it on the printer
-                      plan.cloth ? " CLOTH=1" : "");
-        out << info;
+    out << std::setprecision(10);
+    out << ENGINE_BLOCK_START << "\n";
+    out << "; revo_belt_mode = " << (plan != nullptr ? "long" : "plates") << "\n";
+    out << "; revo_belt_height = " << height << "\n";
+    if (plan != nullptr) {
+        out << "; revo_belt_steps = " << int(plan->steps) << "\n; revo_belt_vsteps = " << int(plan->vsteps) << "\n"
+            << "; revo_belt_tooth_width = " << plan->tooth_width << "\n; revo_belt_tooth_depth = " << plan->tooth_depth << "\n"
+            << "; revo_belt_tooth_shift = " << plan->tooth_shift << "\n; revo_belt_tan_alpha = " << plan->tan_alpha << "\n"
+            << "; revo_belt_step = " << plan->step << "\n; revo_belt_seam = " << plan->seam << "\n"
+            << "; revo_belt_advance = " << plan->advance << "\n; revo_belt_bed_y_min = " << plan->bed_y_min << "\n"
+            << "; revo_belt_x_origin = " << plan->x_origin << "\n; revo_belt_cloth = " << int(plan->cloth) << "\n"
+            << "; revo_belt_overlap = " << plan->overlap << "\n; revo_belt_cell = " << plan->cell << "\n";
+        out << "; revo_belt_part_defined = " << int(part.defined) << "\n";
+        if (part.defined)
+            out << "; revo_belt_part_y_min = " << part.min.y() << "\n; revo_belt_part_y_max = " << part.max.y() << "\n";
     }
-
-    // paths the replay had to cut at a boundary; the layers are cut along the seam while slicing, so none should
-    size_t clipped = 0;
-    auto emit_segment = [&](size_t k) {
-        // Segment k sits on the bed after k advances, in the print zone at the back of the bed.
-        em.set_shift(plan.bed_y_min - y_front - double(k) * plan.advance);
-        for (size_t li = 1; li < layers.size(); ++li) {
-            const Layer &layer = layers[li];
-            const bool   has_lo = k > 0, has_hi = k + 1 < n_seg;
-            // Endless cloth: the layers are not cut, so this segment's lines run on into the previous one to weld the seam
-            const double lo = has_lo ? boundary(k, li - 1) - (plan.cloth ? plan.overlap : 0.) : std::numeric_limits<double>::lowest();
-            const double hi = has_hi ? boundary(k + 1, li - 1) : std::numeric_limits<double>::max();
-            // V-steps: the boundary reaches back by up to one tooth depth from these
-            const double reach = plan.vsteps ? plan.tooth_depth : 0.;
-            if (layer.y_max < lo - reach || layer.y_min > hi)
-                continue;
-            em.set_layer_z(layer.z);
-            for (const Item &it : layer.items) {
-                if (!it.is_move) {
-                    out << it.raw << "\n";
-                    continue;
-                }
-                const Move &m = it.move;
-                if (plan.vsteps) {
-                    for (const auto &[t0, t1] : clip_teeth(plan, li - 1, m.x0, m.y0, m.x1, m.y1, has_lo, lo, has_hi, hi)) {
-                        if (t1 - t0 < 1. - 1e-6) ++clipped;
-                        em.extrude(m.x0 + t0 * (m.x1 - m.x0), m.y0 + t0 * (m.y1 - m.y0),
-                                   m.x0 + t1 * (m.x1 - m.x0), m.y0 + t1 * (m.y1 - m.y0), m.e * (t1 - t0), m.f);
-                    }
-                    continue;
-                }
-                double t0, t1;
-                if (!clip_y(m.y0, m.y1, lo, hi, t0, t1))
-                    continue;
-                if (t1 - t0 < 1. - 1e-6) ++clipped;
-                em.extrude(m.x0 + t0 * (m.x1 - m.x0), m.y0 + t0 * (m.y1 - m.y0),
-                           m.x0 + t1 * (m.x1 - m.x0), m.y0 + t1 * (m.y1 - m.y0), m.e * (t1 - t0), m.f);
-            }
-        }
-    };
-    auto emit_advance = [&]() {
-        const double safe_z = part_height + config.flat_belt_lift.value;
-        out << "; FLAT_BELT_ADVANCE\n";
-        em.lift_to(safe_z);
-        out << advance_gcode << (advance_gcode.empty() || advance_gcode.back() == '\n' ? "" : "\n");
-        em.approach_from_above(safe_z);
-    };
-
-    if (endless) {
-        // The first segment has the part's front end. Every later one is the same middle
-        // segment at the same place on the bed (the belt has carried the rest forward), so it is
-        // written once and repeated by Klipper's [sdcard_loop] until the print is stopped, or
-        // flat_belt_endless_count times. SDCARD_LOOP_DESIST ends it after the current segment.
-        // The loop runs until stopped: FLAT_BELT_UNIT_DONE ends it at the target, which the printer can change.
-        out << "; FLAT_BELT_SEGMENT 1\n";
-        emit_segment(0);
-        em.retract(); // the loop body starts and ends retracted, so every pass sees the same state
-        out << "FLAT_BELT_UNIT_DONE\n";
-        out << "SDCARD_LOOP_BEGIN COUNT=0\n";
-        emit_advance();
-        out << "; FLAT_BELT_SEGMENT REPEAT\n";
-        emit_segment(1);
-        em.retract();
-        out << "FLAT_BELT_UNIT_DONE\n";
-        out << "SDCARD_LOOP_END\n";
-    } else {
-        for (size_t k = 0; k < n_seg; ++k) {
-            out << "; FLAT_BELT_SEGMENT " << (k + 1) << "/" << n_seg << "\n";
-            emit_segment(k);
-            out << "FLAT_BELT_UNIT_DONE\n";
-            if (k + 1 < n_seg)
-                emit_advance();
-        }
-    }
-    em.retract();
-    out << "; FLAT_BELT_CLIPPED_PATHS " << clipped << "\n";
-    return out.str();
-}
-
-std::string repeat_plates(const std::string                         &layers_gcode,
-                          const PrintConfig                         &config,
-                          double                                     plate_height,
-                          const std::function<std::string(double)>  &advance_gcode)
-{
-    std::vector<Layer> layers;
-    double y_front, y_back;
-    if (!parse_layers(layers_gcode, layers, y_front, y_back))
-        return layers_gcode;
-    // The printed plate moves forward by its depth plus the gap, so the next one prints on a clear bed.
-    const double advance = y_back - y_front + config.flat_belt_object_gap.value;
-    const int    copies  = std::max(0, config.flat_belt_copies.value);
-
-    const double retract   = config.retraction_length.get_at(0);
-    const double retract_f = 60. * config.retraction_speed.get_at(0);
-    const double travel_v  = config.travel_speed.get_at(0);
-    const double travel_f  = 60. * (std::isfinite(travel_v) && travel_v > 0. ? travel_v : 150.);
-    const double safe_z    = plate_height + config.flat_belt_lift.value;
-
-    std::ostringstream out;
-    for (const Item &it : layers.front().items)
-        if (!it.is_move)
-            out << it.raw << "\n";
-    // Revo OS (FLAT_BELT_INFO in revo.cfg): the screen counts plates, and the printer can change how many.
-    {
-        char info[256];
-        std::snprintf(info, sizeof(info),
-                      "FLAT_BELT_INFO MODE=plates TARGET=%d LOOP=1 FILE_UNITS=1 ADVANCE=%.3f UNIT=plate ENDLESS=%d SEGMENTS=%d\n",
-                      copies, advance, copies == 0 ? 1 : 0, copies);
-        out << info;
-    }
-    // Every plate is the same text: it starts and ends retracted, lifted to safe_z.
-    {
-        Emitter em(out, retract, retract_f, travel_f);
-        em.retract();
-    }
-    std::ostringstream plate_out;
-    {
-        Emitter em(plate_out, retract, retract_f, travel_f);
-        em.assume_retracted();
-        em.lift_to(safe_z);
-        em.approach_from_above(safe_z);
-        for (size_t li = 1; li < layers.size(); ++li) {
-            em.set_layer_z(layers[li].z);
-            for (const Item &it : layers[li].items) {
-                if (!it.is_move)
-                    plate_out << it.raw << "\n";
-                else
-                    em.extrude(it.move.x0, it.move.y0, it.move.x1, it.move.y1, it.move.e, it.move.f);
-            }
-        }
-        em.lift_to(safe_z);
-    }
-    std::string advance_block = "; FLAT_BELT_ADVANCE\n" + advance_gcode(advance);
-    if (!advance_block.empty() && advance_block.back() != '\n')
-        advance_block += '\n';
-
-    // One plate repeated by Klipper's [sdcard_loop] until stopped; FLAT_BELT_UNIT_DONE ends the loop when
-    // the printer's target (flat_belt_copies, 0 = until stopped, changeable while printing) is reached. The
-    // belt carries every plate forward when it is done, the last one included.
-    out << "SDCARD_LOOP_BEGIN COUNT=0\n; FLAT_BELT_PLATE REPEAT\n" << plate_out.str() << "FLAT_BELT_UNIT_DONE\n"
-        << advance_block << "SDCARD_LOOP_END\n";
+    out << "; revo_belt_advance_gcode = " << escape(advance_gcode) << "\n";
+    out << "; REVO_BELT_HEADER_END\n" << layers_gcode;
+    if (!layers_gcode.empty() && layers_gcode.back() != '\n')
+        out << "\n";
+    out << "; REVO_BELT_END\n";
     return out.str();
 }
 

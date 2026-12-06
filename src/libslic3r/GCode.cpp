@@ -4935,7 +4935,7 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                 belt_config.set_key_value("belt_advance_speed", new ConfigOptionFloat(print.config().flat_belt_advance_speed.value));
                 const std::string advance_gcode = this->placeholder_parser_process("flat_belt_advance_gcode",
                     print.config().flat_belt_advance_gcode.value, initial_extruder_id, &belt_config);
-                file.write(FlatBelt::segment_long_parts(layers_gcode, plan, print.config(), height, part, advance_gcode));
+                file.write(FlatBelt::engine_block(layers_gcode, &plan, height, part, advance_gcode));
             } else if (print.flat_belt_mode() == FlatBeltMode::Plates) {
                 // Generate the plate once, then replay it flat_belt_copies times with a belt advance between.
                 double height = 0.;
@@ -4946,13 +4946,13 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                 file.capture = &layers_gcode;
                 this->process_layers(print, tool_ordering, print_object_instances_ordering, layers_to_print, file);
                 file.capture = nullptr;
-                file.write(FlatBelt::repeat_plates(layers_gcode, print.config(), height, [&](double advance) {
-                    DynamicConfig belt_config;
-                    belt_config.set_key_value("belt_advance", new ConfigOptionFloat(advance));
-                    belt_config.set_key_value("belt_advance_speed", new ConfigOptionFloat(print.config().flat_belt_advance_speed.value));
-                    return this->placeholder_parser_process("flat_belt_advance_gcode", print.config().flat_belt_advance_gcode.value,
-                                                            initial_extruder_id, &belt_config);
-                }));
+                DynamicConfig belt_config;
+                belt_config.set_key_value("belt_advance", new ConfigOptionFloat(FlatBelt::ENGINE_ADVANCE_STANDIN));
+                belt_config.set_key_value("belt_advance_speed", new ConfigOptionFloat(print.config().flat_belt_advance_speed.value));
+                file.write(FlatBelt::engine_block(layers_gcode, nullptr, height, BoundingBoxf(),
+                                                  this->placeholder_parser_process("flat_belt_advance_gcode",
+                                                                                   print.config().flat_belt_advance_gcode.value,
+                                                                                   initial_extruder_id, &belt_config)));
             } else
             this->process_layers(print, tool_ordering, print_object_instances_ordering, layers_to_print, file);
             {

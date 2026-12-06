@@ -8,6 +8,7 @@
 // Post-processing plugins are executed through the embedded-Python plugin system, which is why this
 // file lives in the GUI layer (libslic3r must not depend on pybind11 / PluginManager).
 #include "libslic3r/Config.hpp"
+#include "libslic3r/PrintConfig.hpp"
 #include "slic3r/plugin/PluginManager.hpp"
 #include "slic3r/plugin/pluginTypes/slicingPipeline/SlicingPipelinePluginCapability.hpp"
 #include "slic3r/plugin/PythonInterpreter.hpp"
@@ -345,13 +346,23 @@ static void run_post_process_plugins(const ConfigOptionStrings& capabilities,
 // output_name is the final name of the G-code on SD card or when uploaded to PrusaLink or OctoPrint.
 // If uploading to PrusaLink or OctoPrint, then the file will be renamed to output_name first on the target host.
 // The post-processing script may change the output_name.
+// [r]evo: Belt Long parts, Endless cloth and Plates are replayed by RevoEngine (FlatBelt::engine_block), so it runs
+// for them whether or not the print enables it.
+bool revo_engine_required(const DynamicPrintConfig& config)
+{
+    const auto* belt = config.opt<ConfigOptionBool>("flat_belt");
+    const auto* mode = config.option<ConfigOptionEnum<FlatBeltMode>>("flat_belt_mode");
+    return belt != nullptr && belt->value && mode != nullptr &&
+           (mode->value == FlatBeltMode::LongParts || mode->value == FlatBeltMode::Cloth || mode->value == FlatBeltMode::Plates);
+}
+
 // [r]evo: the [r]evo engine is a separate program installed next to the slicer's data, not part of the slicer. When a
 // print enables it, it runs first among the post-processing scripts on the exported G-code, which it changes in
 // place. REVO_ENGINE overrides where it is looked for.
 std::string revo_engine_command(const DynamicPrintConfig& config)
 {
     const auto* on = config.opt<ConfigOptionBool>("revo_engine");
-    if (on == nullptr || !on->value)
+    if ((on == nullptr || !on->value) && !revo_engine_required(config))
         return {};
     boost::filesystem::path exe;
     if (const char* env = std::getenv("REVO_ENGINE"); env != nullptr && *env != 0)

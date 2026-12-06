@@ -107,25 +107,14 @@ bool fit_for_cloth(DynamicPrintConfig &config);
 // middle layer) and the sparse infill line width, mm.
 double object_cell_y(const PrintObject &object, double *line_width = nullptr);
 
-// Turns the layers' G-code (relative E, no arcs) into the segmented print.
-// advance_gcode is the processed belt advance G-code. part: the part's extent in G-code coordinates, the same
-// outline cut_long_parts_layers() used, so the replay's boundaries fall in the cuts.
-std::string segment_long_parts(const std::string   &layers_gcode,
-                               const LongPartsPlan &plan,
-                               const PrintConfig   &config,
-                               double               part_height,
-                               const BoundingBoxf  &part,
-                               const std::string   &advance_gcode);
-
-// Plates mode: the whole plate (relative E, no arcs) written once and repeated by Klipper's [sdcard_loop],
-// the belt moving each printed plate forward by its depth plus flat_belt_object_gap. FLAT_BELT_INFO passes
-// flat_belt_copies (0 = until stopped) to the printer as the target, which can be changed while printing;
-// FLAT_BELT_UNIT_DONE after each plate ends the loop when the target is reached.
-// advance_gcode returns the processed belt advance G-code for a distance in mm.
-std::string repeat_plates(const std::string                         &layers_gcode,
-                          const PrintConfig                         &config,
-                          double                                     plate_height,
-                          const std::function<std::string(double)>  &advance_gcode);
+// Long parts, Endless and Plates are replayed by RevoEngine, a separate program: the layers' G-code (relative E, no
+// arcs) is written once between ENGINE_BLOCK_START and "; REVO_BELT_END" with what the replay needs. plan is null
+// for Plates, whose advance_gcode holds the stand-in distance ENGINE_ADVANCE_STANDIN. part: the part's extent in
+// G-code coordinates, the same outline cut_long_parts_layers() used.
+constexpr const char *ENGINE_BLOCK_START     = "; REVO_BELT_START";
+constexpr double      ENGINE_ADVANCE_STANDIN = 987654.;
+std::string engine_block(const std::string &layers_gcode, const LongPartsPlan *plan, double height, const BoundingBoxf &part,
+                         const std::string &advance_gcode);
 
 } // namespace FlatBelt
 } // namespace Slic3r

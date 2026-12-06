@@ -61,28 +61,6 @@ DynamicPrintConfig belt_config(const char *mode, bool endless)
     return config;
 }
 
-// The part lies along Y with its back end on the bed and the rest in front of it, as the
-// plater places a Long parts part: Y from 345 - LENGTH to 345.
-std::string slice_long_bar(const DynamicPrintConfig &config)
-{
-    Model model;
-    ModelObject *object = model.add_object();
-    object->name = "bar.stl";
-    object->add_volume(make_cube(20., LENGTH, HEIGHT));
-    object->add_instance();
-    object->center_around_origin();
-    object->instances.front()->set_offset(Vec3d(BED / 2., BED - MARGIN - LENGTH / 2., HEIGHT / 2.));
-    object->ensure_on_bed();
-
-    Print print;
-    print.auto_assign_extruders(object);
-    print.apply(model, config);
-    const StringObjectException err = print.validate();
-    INFO("validate: " << err.string);
-    REQUIRE(err.string.empty());
-    return Test::gcode(print);
-}
-
 // Cubes of 20 x 20 x HEIGHT mm in a row across the bed (X), at the bed centre in Y.
 std::string slice_cubes(const DynamicPrintConfig &config, int count)
 {
@@ -121,179 +99,20 @@ double param(const std::string &line, char key)
     return i == std::string::npos ? std::numeric_limits<double>::quiet_NaN() : std::atof(line.c_str() + i + 2);
 }
 
-struct Extrusions
-{
-    double y_min = std::numeric_limits<double>::max();
-    double y_max = std::numeric_limits<double>::lowest();
-    double e     = 0.;
-};
-
-// Extruding XY moves from the first line starting with `from` on (the whole file when empty).
-Extrusions extrusions(const std::string &gcode, const std::string &from)
-{
-    Extrusions r;
-    bool on = from.empty();
-    std::istringstream in(gcode);
-    for (std::string line; std::getline(in, line);) {
-        if (!on) {
-            on = line.rfind(from, 0) == 0;
-            continue;
-        }
-        if (line.rfind("G1 ", 0) != 0)
-            continue;
-        const std::string cmd = line.substr(0, line.find(';'));
-        const double e = param(cmd, 'E'), y = param(cmd, 'Y');
-        if (!(e > 0.) || (cmd.find(" X") == std::string::npos && cmd.find(" Y") == std::string::npos))
-            continue;
-        r.e += e;
-        if (y == y) {
-            r.y_min = std::min(r.y_min, y);
-            r.y_max = std::max(r.y_max, y);
-        }
-    }
-    return r;
-}
-
-// Breaks in the extruded path from the first line starting with `from` on: extruding moves that do not
-// start where the previous one ended (a travel in between).
-int path_breaks(const std::string &gcode, const std::string &from)
-{
-    int    n = 0;
-    bool   on = from.empty();
-    double x = 0., y = 0., ex = std::numeric_limits<double>::quiet_NaN(), ey = ex;
-    std::istringstream in(gcode);
-    for (std::string line; std::getline(in, line);) {
-        on = on || line.rfind(from, 0) == 0;
-        if (line.rfind("G1 ", 0) != 0 && line.rfind("G0 ", 0) != 0)
-            continue;
-        const std::string cmd = line.substr(0, line.find(';'));
-        const double px = x, py = y, e = param(cmd, 'E'), nx = param(cmd, 'X'), ny = param(cmd, 'Y');
-        if (nx == nx) x = nx;
-        if (ny == ny) y = ny;
-        const bool xy = std::hypot(x - px, y - py) > 1e-6;
-        if (!on || !xy || !(e > 0.))
-            continue;
-        if (!(std::hypot(px - ex, py - ey) < 1e-3))
-            ++n;
-        ex = x;
-        ey = y;
-    }
-    return n;
-}
-
 } // namespace
 
-TEST_CASE("Long parts prints a part longer than the bed in segments on the bed", "[FlatBelt]")
+TEST_CASE("Plates writes the plate once for RevoEngine to replay", "[FlatBelt]")
 {
-    const std::string gcode = slice_long_bar(belt_config("long_parts", false));
+    // The replay (copies, belt advance, sdcard loop) is RevoEngine's; the slicer writes the plate once, marked, with
+    // the advance G-code filled with the stand-in distance.
+    DynamicPrintConfig config = belt_config("plates", false);
+    config.set_deserialize_strict({ { "flat_belt_copies", 3 }, { "flat_belt_object_gap", 50 } });
+    const std::string gcode = slice_cubes(config, 3);
 
-    // Print zone 350 - 2 * 5 = 340 mm; Steps seam 10 layers * 20 mm = 200 mm; belt advance
-    // 340 - 200 = 140 mm. Segments n with n * 140 + 200 >= 600: three.
-    const double window  = BED - 2. * MARGIN;
-    const double advance = window - LAYERS * STEP;
-    REQUIRE(count_lines_starting(gcode, "FLAT_BELT_INFO MODE=long TARGET=3 LOOP=0") == 1);
-    CHECK(count_lines_starting(gcode, "; FLAT_BELT_SEGMENT ") == 3);
-    CHECK(count_lines_starting(gcode, "FLAT_BELT_UNIT_DONE") == 3);
-
-    const int advances = count_lines_starting(gcode, "BELT_ADVANCE DIST=");
-    CHECK(advances == 2);
-    std::istringstream in(gcode);
-    for (std::string line; std::getline(in, line);)
-        if (line.rfind("BELT_ADVANCE DIST=", 0) == 0)
-            CHECK_THAT(std::atof(line.c_str() + 18), WithinAbs(advance, 0.01));
-
-    // Every extrusion lands on the bed's print zone.
-    const Extrusions seg = extrusions(gcode, "FLAT_BELT_INFO");
-    CHECK(seg.y_min >= MARGIN - 0.01);
-    CHECK(seg.y_max <= BED - MARGIN + 0.01);
-}
-
-TEST_CASE("Long parts extrudes the whole part plus walls along the seams", "[FlatBelt]")
-{
-    const Extrusions whole = extrusions(slice_long_bar(belt_config("fixed_bed", false)), "");
-    const Extrusions seg   = extrusions(slice_long_bar(belt_config("long_parts", false)), "FLAT_BELT_INFO");
-    REQUIRE(whole.e > 0.);
-    // nothing is lost; the cut at each seam adds the walls that close every segment's piece of a layer
-    CHECK(seg.e >= 0.99 * whole.e);
-    CHECK(seg.e <= 1.15 * whole.e);
-}
-
-TEST_CASE("V-steps prints each segment's piece of a layer with closed walls along the teeth", "[FlatBelt]")
-{
-    DynamicPrintConfig config = belt_config("long_parts", false);
-    config.set_deserialize_strict({ { "flat_belt_seam", "vsteps" }, { "flat_belt_tooth_width", 8 }, { "flat_belt_tooth_depth", 8 } });
-    const std::string gcode = slice_long_bar(config);
-    // The layers are cut along the teeth before the walls are made, so no path is cut at the seam: each piece
-    // of a layer adds a few breaks in the path (its walls and infill), not one per line crossing the teeth.
-    // 10 layers, 3 segments: 2 seams, a piece on each side of each.
-    const int whole = path_breaks(slice_long_bar(belt_config("fixed_bed", false)), "");
-    const int seg   = path_breaks(gcode, "FLAT_BELT_INFO");
-    WARN("path breaks: whole part " << whole << ", in segments " << seg);
-    CHECK(seg <= 2 * whole);
-    // and the replay found every path inside one segment: it cut none at a boundary
-    const size_t at = gcode.find("; FLAT_BELT_CLIPPED_PATHS ");
-    REQUIRE(at != std::string::npos);
-    CHECK(std::atoi(gcode.c_str() + at + 26) == 0);
-}
-
-TEST_CASE("V-steps joins the segments with teeth", "[FlatBelt]")
-{
-    DynamicPrintConfig config = belt_config("long_parts", false);
-    config.set_deserialize_strict({
-        { "flat_belt_seam", "vsteps" },
-        { "flat_belt_tooth_width", 10 },
-        { "flat_belt_tooth_depth", 8 },
-        { "flat_belt_tooth_shift", 0.5 },
-    });
-    const std::string gcode = slice_long_bar(config);
-
-    // Seam: 10 layers * 20 mm steps plus the 8 mm teeth = 208 mm; belt advance 340 - 208 = 132 mm.
-    // Segments n with n * 132 + 208 >= 600: three.
-    const double advance = BED - 2. * MARGIN - (LAYERS * STEP + 8.);
-    REQUIRE(count_lines_starting(gcode, "FLAT_BELT_INFO MODE=long TARGET=3 LOOP=0") == 1);
-    std::istringstream in(gcode);
-    for (std::string line; std::getline(in, line);)
-        if (line.rfind("BELT_ADVANCE DIST=", 0) == 0)
-            CHECK_THAT(std::atof(line.c_str() + 18), WithinAbs(advance, 0.01));
-
-    const Extrusions seg = extrusions(gcode, "FLAT_BELT_INFO");
-    CHECK(seg.y_min >= MARGIN - 0.01);
-    CHECK(seg.y_max <= BED - MARGIN + 0.01);
-    // every bit of the part is printed, the teeth only move where one segment ends (plus their walls)
-    const Extrusions whole = extrusions(slice_long_bar(belt_config("fixed_bed", false)), "");
-    CHECK(seg.e >= 0.99 * whole.e);
-    CHECK(seg.e <= 1.15 * whole.e);
-}
-
-TEST_CASE("Long parts: short segments advance slowly", "[FlatBelt]")
-{
-    DynamicPrintConfig config = belt_config("long_parts", false);
-    config.set_deserialize_strict({
-        { "flat_belt_seam", "steps" },
-        { "flat_belt_segment_length", 100 },
-        { "flat_belt_advance_speed", 8 },
-        { "flat_belt_advance_gcode", "BELT_ADVANCE DIST={belt_advance} SPEED={belt_advance_speed}" },
-    });
-    const std::string gcode = slice_long_bar(config);
-
-    // 100 mm per segment instead of the 140 mm the seam leaves, every advance at 8 mm/s
-    int advances = 0;
-    std::istringstream in(gcode);
-    for (std::string line; std::getline(in, line);)
-        if (line.rfind("BELT_ADVANCE DIST=", 0) == 0) {
-            ++advances;
-            CHECK_THAT(std::atof(line.c_str() + 18), WithinAbs(100., 0.01));
-            CHECK(line.find(" SPEED=8") != std::string::npos);
-        }
-    CHECK(advances >= 3); // 600 mm bar, 200 mm seam: four segments
-    // printed at the back of the bed: 100 + 200 mm zone ending at the back margin
-    const Extrusions seg = extrusions(gcode, "FLAT_BELT_INFO");
-    CHECK(seg.y_max <= BED - MARGIN + 0.01);
-    CHECK(seg.y_max >= BED - MARGIN - 2.);
-    CHECK(seg.y_min >= BED - MARGIN - 300. - 0.01);
-    const Extrusions whole = extrusions(slice_long_bar(belt_config("fixed_bed", false)), "");
-    CHECK(seg.e >= 0.99 * whole.e);
-    CHECK(seg.e <= 1.15 * whole.e);
+    CHECK(count_lines_starting(gcode, FlatBelt::ENGINE_BLOCK_START) == 1);
+    CHECK(count_lines_starting(gcode, "; revo_belt_mode = plates") == 1);
+    CHECK(count_lines_starting(gcode, "; REVO_BELT_END") == 1);
+    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_BEGIN") == 0);
 }
 
 TEST_CASE("V-steps refuses teeth too deep for the toolhead", "[FlatBelt]")
@@ -304,64 +123,6 @@ TEST_CASE("V-steps refuses teeth too deep for the toolhead", "[FlatBelt]")
     PrintConfig pc;
     pc.apply(config, true);
     CHECK_THROWS_AS(FlatBelt::plan_long_parts(pc, HEIGHT, LAYERS), SlicingError);
-}
-
-TEST_CASE("Endless repeats one middle segment in an sdcard loop", "[FlatBelt]")
-{
-    const std::string gcode = slice_long_bar(belt_config("long_parts", true));
-    // Until stopped (flat_belt_endless_count 0): the printer ends the loop at the target length.
-    CHECK(count_lines_starting(gcode, "FLAT_BELT_INFO MODE=endless TARGET=0 LOOP=1 FILE_UNITS=2") == 1);
-    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_BEGIN COUNT=0") == 1);
-    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_END") == 1);
-    CHECK(count_lines_starting(gcode, "BELT_ADVANCE DIST=") == 1);
-    // the first segment and the repeated one each report when they are done
-    CHECK(count_lines_starting(gcode, "FLAT_BELT_UNIT_DONE") == 2);
-}
-
-TEST_CASE("Endless passes the number of repeats to the printer as the target", "[FlatBelt]")
-{
-    // 4 repeats after the first segment: 5 segments, still one loop the printer can extend or cut short.
-    DynamicPrintConfig config = belt_config("long_parts", true);
-    config.set_deserialize_strict({ { "flat_belt_endless_count", 4 } });
-    const std::string gcode = slice_long_bar(config);
-    CHECK(count_lines_starting(gcode, "FLAT_BELT_INFO MODE=endless TARGET=5 LOOP=1") == 1);
-    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_BEGIN COUNT=0") == 1);
-}
-
-TEST_CASE("Plates repeats the plate in a loop with the copies as the printer's target", "[FlatBelt]")
-{
-    // Three cubes in a row, 3 copies: one plate in the loop, the printer stops after three. Each pass
-    // ends with a belt advance of the plate depth (20 mm of cubes) plus the gap (50 mm).
-    DynamicPrintConfig config = belt_config("plates", false);
-    config.set_deserialize_strict({ { "flat_belt_copies", 3 }, { "flat_belt_object_gap", 50 } });
-    const std::string gcode = slice_cubes(config, 3);
-
-    CHECK(count_lines_starting(gcode, "FLAT_BELT_INFO MODE=plates TARGET=3 LOOP=1 FILE_UNITS=1") == 1);
-    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_BEGIN COUNT=0") == 1);
-    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_END") == 1);
-    CHECK(count_lines_starting(gcode, "FLAT_BELT_UNIT_DONE") == 1);
-    CHECK(count_lines_starting(gcode, "BELT_ADVANCE DIST=") == 1);
-    std::istringstream in(gcode);
-    for (std::string line; std::getline(in, line);)
-        if (line.rfind("BELT_ADVANCE DIST=", 0) == 0)
-            CHECK_THAT(std::atof(line.c_str() + 18), WithinAbs(20. + 50., 1.));
-
-    // The loop body is one plate.
-    const Extrusions one    = extrusions(slice_cubes(belt_config("fixed_bed", false), 3), "");
-    const Extrusions plates = extrusions(gcode, "FLAT_BELT_INFO");
-    REQUIRE(one.e > 0.);
-    CHECK_THAT(plates.e, WithinRel(one.e, 0.01));
-}
-
-TEST_CASE("Plates until stopped repeats one plate in an sdcard loop", "[FlatBelt]")
-{
-    DynamicPrintConfig config = belt_config("plates", false);
-    config.set_deserialize_strict({ { "flat_belt_copies", 0 } });
-    const std::string gcode = slice_cubes(config, 3);
-    CHECK(count_lines_starting(gcode, "FLAT_BELT_INFO MODE=plates TARGET=0 LOOP=1") == 1);
-    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_BEGIN COUNT=0") == 1);
-    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_END") == 1);
-    CHECK(count_lines_starting(gcode, "BELT_ADVANCE DIST=") == 1);
 }
 
 TEST_CASE("Sequential repeats one object in a loop with the copies as the printer's target", "[FlatBelt]")
@@ -538,63 +299,6 @@ TEST_CASE("Endless cloth refuses a part higher than the toolhead clears", "[Flat
     CHECK_THROWS_AS(FlatBelt::plan_cloth(pc, 3., 15, 5., 0.45), SlicingError);
 }
 
-TEST_CASE("Endless cloth advances the belt by whole infill cells and loops like Endless", "[FlatBelt]")
-{
-    DynamicPrintConfig config = belt_config("cloth", false);
-    config.set_deserialize_strict({
-        { "flat_belt_head_clearance_z", 2.5 }, // the 2 mm part passes under the toolhead
-        { "sparse_infill_pattern", "grid" },
-        { "sparse_infill_density", "20%" },
-        { "infill_direction", 0 },
-        { "top_shell_layers", 0 },
-        { "bottom_shell_layers", 0 },
-        { "wall_loops", 1 },
-    });
-    Model model;
-    ModelObject *object = model.add_object();
-    object->name = "mat.stl";
-    object->add_volume(make_cube(60., LENGTH, HEIGHT));
-    object->add_instance();
-    object->center_around_origin();
-    object->instances.front()->set_offset(Vec3d(BED / 2., BED - MARGIN - LENGTH / 2., HEIGHT / 2.));
-    object->ensure_on_bed();
-    Print print;
-    print.auto_assign_extruders(object);
-    print.apply(model, config);
-    const StringObjectException err = print.validate();
-    INFO("validate: " << err.string);
-    REQUIRE(err.string.empty());
-    const std::string gcode = Test::gcode(print);
-
-    const double cell = FlatBelt::object_cell_y(*print.objects().front());
-    REQUIRE(cell > 0.);
-    std::string info;
-    std::istringstream in(gcode);
-    for (std::string line; std::getline(in, line);)
-        if (line.rfind("FLAT_BELT_INFO", 0) == 0)
-            info = line;
-    REQUIRE(info.find("MODE=endless") != std::string::npos);
-    CHECK(info.find("CLOTH=1") != std::string::npos);
-    const size_t at = info.find("ADVANCE=");
-    REQUIRE(at != std::string::npos);
-    const double advance = std::atof(info.c_str() + at + 8);
-    const double cells   = advance / cell;
-    CHECK_THAT(cells, WithinAbs(std::round(cells), 1e-3));
-    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_BEGIN COUNT=0") == 1);
-    CHECK(count_lines_starting(gcode, "FLAT_BELT_UNIT_DONE") == 2);
-}
-
-TEST_CASE("Endless cloth cuts the paths at the seam instead of closing it with walls", "[FlatBelt]")
-{
-    // Long parts cuts the layers along the seam, so every path ends inside a segment and none is clipped.
-    // Endless cloth leaves the layers whole: its lines cross the seam and the replay clips them there.
-    DynamicPrintConfig cloth = belt_config("cloth", false);
-    cloth.set_deserialize_strict({ { "flat_belt_head_clearance_z", 2.5 }, { "sparse_infill_pattern", "grid" },
-                                   { "sparse_infill_density", "20%" }, { "infill_direction", 0 } });
-    const std::string gcode = slice_long_bar(cloth);
-    CHECK(count_lines_starting(gcode, "; FLAT_BELT_CLIPPED_PATHS 0") == 0); // the replay cuts the paths at the seam
-}
-
 TEST_CASE("Endless cloth switches an infill it cannot repeat seamlessly to one it can", "[FlatBelt]")
 {
     DynamicPrintConfig config = belt_config("cloth", false);
@@ -626,37 +330,6 @@ TEST_CASE("Endless cloth refuses an infill it cannot repeat seamlessly", "[FlatB
     print.apply(model, config);
     const StringObjectException err = print.validate();
     CHECK(err.opt_key == "sparse_infill_pattern");
-}
-
-TEST_CASE("Endless cloth repeats a mat shorter than the bed", "[FlatBelt]")
-{
-    // a 120 mm piece of mat: the segment shrinks so the piece holds the first segment and the one to repeat
-    DynamicPrintConfig config = belt_config("cloth", false);
-    config.set_deserialize_strict({ { "flat_belt_head_clearance_z", 2.5 }, { "sparse_infill_pattern", "grid" },
-                                    { "sparse_infill_density", "20%" }, { "infill_direction", 0 } });
-    constexpr double SHORT = 120.;
-    Model model;
-    ModelObject *object = model.add_object();
-    object->name = "mat.stl";
-    object->add_volume(make_cube(60., SHORT, HEIGHT));
-    object->add_instance();
-    object->center_around_origin();
-    object->instances.front()->set_offset(Vec3d(BED / 2., BED / 2., HEIGHT / 2.));
-    object->ensure_on_bed();
-    Print print;
-    print.auto_assign_extruders(object);
-    print.apply(model, config);
-    REQUIRE(print.validate().string.empty());
-    const std::string gcode = Test::gcode(print);
-    CHECK(count_lines_starting(gcode, "SDCARD_LOOP_BEGIN COUNT=0") == 1);
-    std::string info;
-    std::istringstream in(gcode);
-    for (std::string line; std::getline(in, line);)
-        if (line.rfind("FLAT_BELT_INFO", 0) == 0)
-            info = line;
-    const size_t at = info.find("ADVANCE=");
-    REQUIRE(at != std::string::npos);
-    CHECK(std::atof(info.c_str() + at + 8) < SHORT / 2.);
 }
 
 TEST_CASE("Endless cloth steps one infill cell per layer, at least 5 mm, unless set", "[FlatBelt]")
