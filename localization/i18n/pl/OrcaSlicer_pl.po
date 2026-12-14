@@ -42381,3 +42381,17 @@ msgstr "Wysokość Z"
 # AI Translated
 msgid "Z height (mm)"
 msgstr "Wysokość Z (mm)"
+
+# AI Translated
+#. TRN Preview view: colours each line by its real thickness over the layer below.
+msgid "Local thickness"
+msgstr "Grubość lokalna"
+
+# AI Translated
+msgid "Local thickness (mm)"
+msgstr "Grubość lokalna (mm)"
+
+# AI Translated
+#. TRN Printer settings section: a flat conveyor belt under a gantry (Revon Belt).
+msgid "Flat belt"
+msgstr "Płaski pas (Revon Belt)"

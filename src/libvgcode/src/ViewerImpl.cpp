@@ -10,6 +10,8 @@
 #include "Utils.hpp"
 
 #include <cstdint>
+#include <cmath>
+#include <unordered_map>
 #include "../include/Types.hpp"
 #include <array>
 #include "../include/PathVertex.hpp"
@@ -1470,6 +1472,7 @@ void ViewerImpl::update_colors()
         }
     }
 
+    update_local_thickness();
     update_color_ranges();
     
     // Recalculate "normal" colors of all the vertices for current view settings.
@@ -1731,6 +1734,35 @@ float ViewerImpl::get_estimated_time_at(size_t id) const
     return time;
 }
 
+// [r]evo: the thickness a line really has is its Z over what lies under it, not the nominal layer height:
+// curved (non-planar) layers are thicker under a high top and thinner under a low one. The layer below is
+// sampled on a 1 mm grid (highest extrusion in each cell); where nothing lies below, the nominal height is used.
+void ViewerImpl::update_local_thickness()
+{
+    m_local_thickness.assign(m_vertices.size(), 0.0f);
+    auto key = [](float x, float y) {
+        return (int64_t(std::floor(x)) << 32) ^ (int64_t(std::floor(y)) & 0xffffffff);
+    };
+    std::unordered_map<int64_t, float> below, current;
+    uint32_t layer = UINT32_MAX;
+    for (size_t i = 0; i < m_vertices.size(); ++i) {
+        const PathVertex& v = m_vertices[i];
+        if (!v.is_extrusion())
+            continue;
+        if (v.layer_id != layer) {
+            if (layer != UINT32_MAX)
+                below.swap(current);
+            current.clear();
+            layer = v.layer_id;
+        }
+        const int64_t k = key(v.position[0], v.position[1]);
+        const auto it = below.find(k);
+        m_local_thickness[i] = layer == 0 ? v.position[2] : it != below.end() ? v.position[2] - it->second : v.height;
+        float& top = current.try_emplace(k, v.position[2]).first->second;
+        top = std::max(top, v.position[2]);
+    }
+}
+
 Color ViewerImpl::get_vertex_color(const PathVertex& v) const
 {
     if (v.type == EMoveType::Noop)
@@ -1783,6 +1815,13 @@ Color ViewerImpl::get_vertex_color(const PathVertex& v) const
     case EViewType::Jerk:
     {
         return m_jerk_range.get_color_at(v.jerk);
+    }
+    case EViewType::LocalThickness:
+    {
+        const size_t id = size_t(&v - m_vertices.data());
+        if (v.is_travel() || id >= m_local_thickness.size() || m_local_thickness[id] <= 0.0f)
+            return v.is_travel() ? get_option_color(move_type_to_option(v.type)) : DUMMY_COLOR;
+        return m_thickness_range.get_color_at(m_local_thickness[id]);
     }
     case EViewType::ZHeight:
     {
@@ -1912,6 +1951,7 @@ const ColorRange& ViewerImpl::get_color_range(EViewType type) const
     case EViewType::Jerk:                     { return m_jerk_range; }
     case EViewType::LayerBond:                { return m_bond_range; }
     case EViewType::ZHeight:                  { return m_z_range; }
+    case EViewType::LocalThickness:           { return m_thickness_range; }
     case EViewType::VolumetricFlowRate:       { return m_volumetric_rate_range; }
     case EViewType::ActualVolumetricFlowRate: { return m_actual_volumetric_rate_range; }
     case EViewType::LayerTimeLinear:          { return m_layer_time_range[0]; }
@@ -1938,6 +1978,7 @@ void ViewerImpl::set_color_range_palette(EViewType type, const Palette& palette)
     case EViewType::Jerk:                     { m_jerk_range.set_palette(palette);             break; }
     case EViewType::LayerBond:                { m_bond_range.set_palette(palette);             break; }
     case EViewType::ZHeight:                  { m_z_range.set_palette(palette);                break; }
+    case EViewType::LocalThickness:           { m_thickness_range.set_palette(palette);        break; }
     case EViewType::VolumetricFlowRate:       { m_volumetric_rate_range.set_palette(palette); break; }
     case EViewType::ActualVolumetricFlowRate: { m_actual_volumetric_rate_range.set_palette(palette); break; }
     case EViewType::LayerTimeLinear:          { m_layer_time_range[0].set_palette(palette);   break; }
@@ -1987,6 +2028,8 @@ size_t ViewerImpl::get_used_cpu_memory() const
     ret += m_jerk_range.size_in_bytes_cpu();
     ret += m_bond_range.size_in_bytes_cpu();
     ret += m_z_range.size_in_bytes_cpu();
+    ret += m_thickness_range.size_in_bytes_cpu();
+    ret += m_local_thickness.capacity() * sizeof(float);
     ret += m_volumetric_rate_range.size_in_bytes_cpu();
     ret += m_actual_volumetric_rate_range.size_in_bytes_cpu();
     for (size_t i = 0; i < COLOR_RANGE_TYPES_COUNT; ++i) {
@@ -2157,6 +2200,7 @@ void ViewerImpl::update_color_ranges()
     m_jerk_range.reset();
     m_bond_range.reset();
     m_z_range.reset();
+    m_thickness_range.reset();
     m_volumetric_rate_range.reset();
     m_actual_volumetric_rate_range.reset();
     m_layer_time_range[0].reset(); // ColorRange::EType::Linear
@@ -2190,8 +2234,11 @@ void ViewerImpl::update_color_ranges()
             // ORCA: Add Jerk visualization support
             m_jerk_range.update(v.jerk);
         }
-        if (v.is_extrusion() && !v.is_custom_gcode())
+        if (v.is_extrusion() && !v.is_custom_gcode()) {
             m_z_range.update(round_to_bin(v.position[2]));
+            if (i < m_local_thickness.size() && m_local_thickness[i] > 0.0f && v.layer_id > 0)
+                m_thickness_range.update(round_to_bin(m_local_thickness[i]));
+        }
         if (v.is_extrusion() && v.bond_temp > 0.0f)
             m_bond_range.update(v.bond_temp);
     }
