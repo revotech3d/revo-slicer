@@ -19,7 +19,7 @@ Locally, follow the OrcaSlicer build steps: `build_release_vs.bat` (Windows), `b
 
 ## RevoEngine
 
-Non-planar layers, the flat-belt toolpaths and some [r]evo PathFinder features run in RevoEngine, a separate program that is not part of this repository. Without it the slicer works as a regular slicer and says so where a feature needs the engine. The installers on Releases include it.
+Non-planar layers, the flat-belt toolpaths and some [r]evo PathFinder features run in RevoEngine, a separate program that is not part of this repository. Without it the slicer works as a regular slicer and says so where a feature needs the engine. Revon printers get the engine from Revotech.
 
 ## Other printers
 
