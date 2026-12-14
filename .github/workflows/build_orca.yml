@@ -228,7 +228,7 @@ jobs:
         shell: bash
         # The bundle was already packed from resources/, so the caches have to be
         # installed into it here; the source tree keeps its JSONs for later jobs.
-        run: ./scripts/build_preset_cache.sh -b build/${{ inputs.arch }} build/${{ inputs.arch }}/OrcaSlicer/OrcaSlicer.app/Contents/Resources/profiles
+        run: ./scripts/build_preset_cache.sh -b build/${{ inputs.arch }} build/${{ inputs.arch }}/RevoSlicer/RevoSlicer.app/Contents/Resources/profiles
 
       - name: Pack macOS app bundle ${{ inputs.arch }}
         if: runner.os == 'macOS' && !inputs.macos-combine-only
@@ -250,7 +250,7 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           mkdir -p revo_pkg
-          ditto build/${{ inputs.arch }}/OrcaSlicer/OrcaSlicer.app "revo_pkg/[r]evo Slicer.app"
+          ditto build/${{ inputs.arch }}/RevoSlicer/RevoSlicer.app "revo_pkg/[r]evo Slicer.app"
           # Own executable name, so the process shows as RevoSlicer (Activity Monitor, Dock), not OrcaSlicer.
           mv "revo_pkg/[r]evo Slicer.app/Contents/MacOS/OrcaSlicer" "revo_pkg/[r]evo Slicer.app/Contents/MacOS/RevoSlicer"
           /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable RevoSlicer" "revo_pkg/[r]evo Slicer.app/Contents/Info.plist"
