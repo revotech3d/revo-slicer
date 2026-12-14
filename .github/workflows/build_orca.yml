@@ -234,7 +234,7 @@ jobs:
         if: runner.os == 'macOS' && !inputs.macos-combine-only
         working-directory: ${{ github.workspace }}
         run: |
-          tar -czvf OrcaSlicer_Mac_bundle_${{ inputs.arch }}_${{ github.sha }}.tar.gz -C build/${{ inputs.arch }} OrcaSlicer
+          tar -czvf OrcaSlicer_Mac_bundle_${{ inputs.arch }}_${{ github.sha }}.tar.gz -C build/${{ inputs.arch }} RevoSlicer
 
       - name: Upload macOS app bundle ${{ inputs.arch }}
         if: runner.os == 'macOS' && !inputs.macos-combine-only
@@ -252,7 +252,7 @@ jobs:
           mkdir -p revo_pkg
           ditto build/${{ inputs.arch }}/RevoSlicer/RevoSlicer.app "revo_pkg/[r]evo Slicer.app"
           # Own executable name, so the process shows as RevoSlicer (Activity Monitor, Dock), not OrcaSlicer.
-          mv "revo_pkg/[r]evo Slicer.app/Contents/MacOS/OrcaSlicer" "revo_pkg/[r]evo Slicer.app/Contents/MacOS/RevoSlicer"
+          if [ -f "revo_pkg/[r]evo Slicer.app/Contents/MacOS/OrcaSlicer" ]; then mv "revo_pkg/[r]evo Slicer.app/Contents/MacOS/OrcaSlicer" "revo_pkg/[r]evo Slicer.app/Contents/MacOS/RevoSlicer"; fi
           /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable RevoSlicer" "revo_pkg/[r]evo Slicer.app/Contents/Info.plist"
           # Bez certyfikatu Apple: podpis ad-hoc całej paczki po wszystkich zmianach w bundlu (python, narzędzia, Info.plist).
           # Bez tego macOS 15+ zgłasza „aplikacja jest uszkodzona” po pobraniu z internetu.
