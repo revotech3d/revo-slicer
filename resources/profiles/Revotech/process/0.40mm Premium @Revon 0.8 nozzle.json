@@ -1,0 +1,29 @@
+{
+	"type": "process",
+	"name": "0.40mm Premium @Revon 0.8 nozzle",
+	"inherits": "0.20mm NonPlanar Current @Revon",
+	"from": "system",
+	"setting_id": "dUcTiLaGpkg5TaPZ",
+	"instantiation": "true",
+	"wall_loops": "3",
+	"sparse_infill_density": "60%",
+	"sparse_infill_pattern": "gyroid",
+	"top_shell_layers": "5",
+	"bottom_shell_layers": "4",
+	"interlocking_perimeters": "1",
+	"stress_aligned_infill": "1",
+	"enable_support": "1",
+	"support_type": "tree(auto)",
+	"support_style": "organic",
+	"nonplanar_layers": "1",
+	"nonplanar_top_along_slope": "1",
+	"nonplanar_top_around_holes": "1",
+	"continuous_paths": "1",
+	"layer_change_ramp": "1",
+	"pathfinder": "1",
+	"compatible_printers": [
+		"Revon 600x600x600 0.8 nozzle",
+		"Revon 600x600x400 0.8 nozzle",
+		"Revon 1200x600x500 0.8 nozzle"
+	]
+}

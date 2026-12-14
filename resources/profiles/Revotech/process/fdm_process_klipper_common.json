@@ -1,0 +1,84 @@
+{
+	"type": "process",
+	"name": "fdm_process_klipper_common",
+	"inherits": "fdm_process_common",
+	"from": "system",
+	"instantiation": "false",
+	"print_extruder_id": [
+		"1",
+		"1"
+	],
+	"print_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"default_acceleration": [
+		"5000",
+		"5000"
+	],
+	"top_surface_acceleration": [
+		"3000",
+		"3000"
+	],
+	"travel_acceleration": [
+		"7000",
+		"7000"
+	],
+	"inner_wall_acceleration": [
+		"5000",
+		"5000"
+	],
+	"outer_wall_acceleration": [
+		"3000",
+		"3000"
+	],
+	"initial_layer_acceleration": [
+		"500",
+		"500"
+	],
+	"initial_layer_speed": [
+		"50",
+		"50"
+	],
+	"initial_layer_infill_speed": [
+		"105",
+		"105"
+	],
+	"outer_wall_speed": [
+		"120",
+		"120"
+	],
+	"inner_wall_speed": [
+		"200",
+		"200"
+	],
+	"internal_solid_infill_speed": [
+		"200",
+		"200"
+	],
+	"top_surface_speed": [
+		"100",
+		"100"
+	],
+	"gap_infill_speed": [
+		"100",
+		"100"
+	],
+	"sparse_infill_speed": [
+		"200",
+		"200"
+	],
+	"travel_speed": [
+		"350",
+		"350"
+	],
+	"exclude_object": "1",
+	"revo_engine": "1",
+	"revo_live_control": "1",
+	"arc_moves": "1",
+	"smooth_motion": "1",
+	"glide_travel": "1",
+	"order_turn_mm": "10",
+	"smart_zhop": "1",
+	"smart_zhop_gain": "1.5"
+}

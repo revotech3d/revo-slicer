@@ -42,9 +42,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          repository: revotech3d/revo-slicer-dev
-          ref: ${{ vars.REVO_SRC_REF || 'revo' }}
-          ssh-key: ${{ secrets.REVO_SRC_KEY }}
           lfs: 'false'
 
       - name: '[r]evo – tylko profile Revotech'

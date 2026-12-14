@@ -1,0 +1,17 @@
+{
+	"type": "process",
+	"name": "0.36mm Fine Detail @Revon 1.2 nozzle",
+	"renamed_from": "0.36mm Example Fine Detail @Revon 1.2 nozzle",
+	"inherits": "0.12mm Fine Detail @Revon",
+	"from": "system",
+	"setting_id": "1pEhOo6XkjMCjkjf",
+	"instantiation": "true",
+	"layer_height": "0.36",
+	"initial_layer_print_height": "0.6",
+	"compatible_printers": [
+		"Revon 600x600x600 1.2 nozzle",
+		"Revon 600x600x400 1.2 nozzle",
+		"Revon 1200x600x500 1.2 nozzle",
+		"Revon Belt 350x350x300 1.2 nozzle"
+	]
+}

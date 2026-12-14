@@ -1,0 +1,27 @@
+{
+	"type": "process",
+	"name": "0.20mm Standard @Revon Belt 0.4 nozzle",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "QZh6Z9FFB1WHWn8t",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Revon Belt 350x350x300 0.4 nozzle"
+	],
+	"default_acceleration": [
+		"6000",
+		"6000"
+	],
+	"inner_wall_acceleration": [
+		"6000",
+		"6000"
+	],
+	"travel_acceleration": [
+		"6000",
+		"6000"
+	],
+	"outer_wall_acceleration": [
+		"4500",
+		"4500"
+	]
+}

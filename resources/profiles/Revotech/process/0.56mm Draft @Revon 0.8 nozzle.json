@@ -1,0 +1,14 @@
+{
+	"type": "process",
+	"name": "0.56mm Draft @Revon 0.8 nozzle",
+	"inherits": "0.40mm Standard @Revon 0.8 nozzle",
+	"from": "system",
+	"setting_id": "rK3dURuHEnXlcciL",
+	"instantiation": "true",
+	"layer_height": "0.56",
+	"compatible_printers": [
+		"Revon 1200x600x500 0.8 nozzle",
+		"Revon 600x600x400 0.8 nozzle",
+		"Revon 600x600x600 0.8 nozzle"
+	]
+}

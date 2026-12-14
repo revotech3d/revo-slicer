@@ -1,0 +1,29 @@
+{
+	"type": "process",
+	"name": "0.20mm Strong Mechanical @Revon",
+	"renamed_from": "0.20mm Example Strong Mechanical @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "dJhjdnAdJIcKAmsC",
+	"instantiation": "true",
+	"wall_loops": "6",
+	"top_shell_layers": "6",
+	"bottom_shell_layers": "6",
+	"sparse_infill_density": "50%",
+	"sparse_infill_pattern": "gyroid",
+	"xy_hole_compensation": "0.1",
+	"outer_wall_speed": [
+		"60",
+		"60"
+	],
+	"inner_wall_speed": [
+		"80",
+		"80"
+	],
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}

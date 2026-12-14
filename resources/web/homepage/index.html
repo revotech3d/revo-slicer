@@ -1,0 +1,356 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="max-age=7200" />
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" name="viewport" />	
+<title>homepage</title>
+<link rel="stylesheet" type="text/css" href="../include/global.css" />	<!-- ORCA One for all-->
+<link rel="stylesheet" type="text/css" href="./css/home.css" />
+<link rel="stylesheet" type="text/css" href="./css/printers.css" />
+<!-- <link rel="stylesheet" type="text/css" href="./css/dark.css" />	 -->
+
+<script type="text/javascript" src="../include/jquery-3.6.0.min.js"></script>
+<script type="text/javascript" src="../include/json2.js"></script>	
+<script type="text/javascript" src="../include/globalapi.js"></script>	
+
+<link rel="stylesheet" type="text/css" href="../include/swiper/swiper-bundle.min.css" />
+<script type="text/javascript" src="../include/swiper/swiper-bundle.min.js"></script>
+<script type="text/javascript" src="../include/i18n.js"></script>
+<script type="text/javascript" src="../include/revo_i18n.js"></script>		
+	
+<script type="text/javascript" src="js/home.js"></script>
+<!-- [r]evo Slicer: bez kont Orca Cloud i Bambu Cloud -->
+<style>#LoginArea{display:none!important}</style>
+</head>
+<body class="thin-scroll" onLoad="OnInit()">
+<div id="LeftBoard">
+	<div id="LoginArea">
+
+		<!-- Orca Cloud account -->
+		<div id="OrcaAccount" class="AccountRow" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false"
+			 onClick="OnAccountRowClick('orca')">
+			<span class="AccountAvatar">
+				<img id="UserAvatarIcon" class="AccountAvatarImg" alt="" onerror="OnAvatarLoadError(this)" />
+			</span>
+			<span class="AccountText">
+				<span id="UserName" class="AccountName"></span>
+				<span class="AccountSecondary">Orca Cloud</span>
+			</span>
+			<span class="AccountSignIn" data-i18n="login">Login</span>
+			<svg class="AccountChevron" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+				<path d="M3 4.75L6 7.75L9 4.75" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+			</svg>
+		</div>
+
+		<!-- Bambu Cloud, a secondary provider folded away under the main account -->
+		<div id="BambuCloudSection">
+			<div id="BambuCloudHeader" tabindex="0" role="button" aria-expanded="false" aria-controls="BambuCloudBody"
+				 onClick="ToggleBambuSection()">
+				<svg class="SectionChevron" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+					<path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+				<span class="SectionLabel">Bambu Cloud</span>
+				<span id="BambuStatusDot"></span>
+			</div>
+
+			<div id="BambuCloudBody">
+				<div id="BambuAccount" class="AccountRow AccountRowCompact" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false"
+					 onClick="OnAccountRowClick('bambu')">
+					<span class="AccountAvatar">
+						<img id="BambuAvatarIcon" class="AccountAvatarImg" alt="" onerror="OnAvatarLoadError(this)" />
+					</span>
+					<span class="AccountText">
+						<span id="BambuUserName" class="AccountName"></span>
+						<span class="AccountSecondary" data-i18n="not_signed_in">Not signed in</span>
+					</span>
+					<span class="AccountSignIn" data-i18n="login">Login</span>
+					<svg class="AccountChevron" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+						<path d="M3 4.75L6 7.75L9 4.75" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+					</svg>
+				</div>
+
+				<div id="NoPluginTip">
+					<div id="NoPluginText" class="RedFont"><a class="LinkBtn" onClick="BeginDownloadNetworkPlugin()"></a></div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Shared account menu, anchored under the row it was opened from.
+		     The row already carries the avatar, name and provider, so the menu only
+		     adds the account handle. -->
+		<div id="AccountMenu" role="menu">
+			<div id="AccountMenuHandle" role="presentation"></div>
+			<div id="AccountMenuLogout" role="menuitem" tabindex="0" onClick="OnAccountMenuLogout()">
+				<span id="AccountMenuLogoutIcon"></span>
+				<span data-i18n="log_out">Log Out</span>
+			</div>
+		</div>
+
+	</div>
+
+	<div id="BtnArea">
+		<div class="RevoLogo"><img src="img/revo_logo.svg" alt="[r]evo"></div>
+		<div menu="printers" class="BtnItem BtnItemSelected" onClick="GotoMenu('printers')">
+			<div class="NavLabel"><svg class="NavIcon" viewBox="0 0 48 48"><path d="M24 6c6 4 9 11 9 19l-4 6h-10l-4-6c0-8 3-15 9-19z"/><circle cx="24" cy="19" r="3"/><path d="M19 31l-4 7 6-3M29 31l4 7-6-3M24 35v7"/></svg><div>Main Launch Control</div></div>
+			<div class="NavArrow icon16"></div>
+		</div>
+		<div menu="calib" class="BtnItem" onClick="GotoMenu('calib')">
+			<div class="NavLabel"><svg class="NavIcon" viewBox="0 0 48 48"><path d="M24 40a16 16 0 1 1 0-32 16 16 0 0 1 0 32z"/><path d="M24 24l9-7"/><circle cx="24" cy="24" r="2"/><path d="M24 11v3M37 24h-3M11 24h3"/></svg><div>Calibration</div></div>
+			<div class="NavArrow icon16"></div>
+		</div>
+		<div menu="guides" class="BtnItem" onClick="GotoMenu('guides')">
+			<div class="NavLabel"><svg class="NavIcon" viewBox="0 0 48 48"><path d="M8 10h12a4 4 0 0 1 4 4v26a3 3 0 0 0-3-3H8zM40 10H28a4 4 0 0 0-4 4v26a3 3 0 0 1 3-3h13z"/></svg><div>Guides</div></div>
+			<div class="NavArrow icon16"></div>
+		</div>
+		<div class="RevoContact">
+			<div class="RcTitle">Contact</div>
+			<div class="RcName">Revotech Sp. z o.o.</div>
+			<div class="RcRow" onClick="OpenUrlInLocalBrowser('tel:+48512960411')"><svg viewBox="0 0 48 48"><path d="M14 6l6 9-4 4c2 5 6 9 11 11l4-4 9 6-3 7C23 39 9 25 7 9z"/></svg>+48 512 960 411</div>
+			<div class="RcRow" onClick="OpenUrlInLocalBrowser('mailto:biuro@revo3d.pl')"><svg viewBox="0 0 48 48"><rect x="6" y="11" width="36" height="26" rx="2"/><path d="M6 13l18 13 18-13"/></svg>biuro@revo3d.pl</div>
+			<div class="RcRow" onClick="OpenUrlInLocalBrowser('https://revo3d.pl')"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c6 6 6 28 0 34M24 7c-6 6-6 28 0 34"/></svg>revo3d.pl</div>
+		</div>
+	</div>
+</div>
+
+<div id="RightBoard">
+<div id="MissionBoard" class="thin-scroll PbBoard" board="mission" style="display:none">
+	<div class="PbCap">[R]EVO SLICER · MISSION CONTROL</div>
+	<div class="PbHead">
+		<div class="PbTitle">NEW MISSION</div>
+		<div class="PbActs"><div class="PbBtn PbBtnDim" onClick="GotoMenu('printers')">‹ BACK</div></div>
+	</div>
+	<div class="PbSub" id="MsVehicle"></div>
+	<div class="PbCap">MISSION TYPE</div>
+	<div class="PbGrid">
+		<div class="PbTile PbGuide PbMode" data-mode="0"><svg viewBox="0 0 48 48"><path d="M8 34h32M12 34V22h24v12"/><path d="M18 22v-6h12v6"/></svg><b>FIXED BED</b><span>Belt stands still. Classic print inside the build volume</span></div>
+		<div class="PbTile PbGuide PbMode" data-mode="1"><svg viewBox="0 0 48 48"><path d="M4 36h40"/><rect x="30" y="26" width="8" height="10"/><rect x="16" y="26" width="8" height="10"/><path d="M26 16H10M14 12l-4 4 4 4"/></svg><b>SEQUENTIAL</b><span>One piece at a time at the bed centre, N copies</span></div>
+		<div class="PbTile PbGuide PbMode" data-mode="3"><svg viewBox="0 0 48 48"><path d="M4 36h40"/><rect x="28" y="30" width="5" height="6"/><rect x="35" y="30" width="5" height="6"/><rect x="21" y="30" width="5" height="6"/><path d="M26 18H10M14 14l-4 4 4 4"/></svg><b>PLATES</b><span>The whole plate prints, the belt moves it out, repeat</span></div>
+		<div class="PbTile PbGuide PbMode" data-mode="2"><svg viewBox="0 0 48 48"><path d="M4 36h40"/><path d="M4 30h18l6-4h16"/><path d="M26 16H10M14 12l-4 4 4 4"/></svg><b>LONG PARTS</b><span>Longer than the bed. Printed in segments joined by a seam</span></div>
+		<div class="PbTile PbGuide PbMode" data-mode="4"><svg viewBox="0 0 48 48"><path d="M4 36h40"/><circle cx="36" cy="23" r="8"/><circle cx="36" cy="23" r="2.5"/><path d="M6 31h30M6 33.5h28M10 31v5M14 31v5M18 31v5M22 31v5M26 31v5M30 31v5"/><path d="M22 12H8M12 8l-4 4 4 4"/></svg><b>ENDLESS CLOTH</b><span>A flat mat or mesh as one continuous strip, no seams to see</span></div>
+	</div>
+	<div class="MsOpts" id="MsGap"><div class="PbCap" id="MsGapCap">GAP BETWEEN OBJECTS</div><div class="MsChips" data-key="gap"></div>
+		<div class="PbCap" id="MsCopiesCap">COPIES</div><div class="MsChips" data-key="copies"></div></div>
+	<div class="MsOpts" id="MsEject"><div class="PbCap">EJECT AFTER THE PRINT · ONE BELT TURN</div><div class="MsChips" data-key="eject"></div></div>
+	<div class="MsOpts" id="MsSeam"><div class="MsCols">
+		<div>
+			<div class="PbCap">SEAM</div><div class="MsChips" data-key="seam"></div>
+			<div id="MsStep"><div class="PbCap">STEP LENGTH · PER LAYER</div><div class="MsChips" data-key="step"></div></div>
+			<div id="MsTeeth">
+				<div class="PbCap">TOOTH WIDTH · NARROWER IS SHARPER</div><div class="MsChips" data-key="tooth_width"></div>
+				<div class="PbCap">TOOTH DEPTH</div><div class="MsChips" data-key="tooth_depth"></div>
+				<div class="PbCap">TOOTH SHIFT PER LAYER</div><div class="MsChips" data-key="tooth_shift"></div>
+			</div>
+			<div id="MsSlope"><div class="PbCap">SLOPE ANGLE</div><div class="MsChips" data-key="slope_angle"></div></div>
+			<div class="MsWarn" id="MsWarn"></div>
+		</div>
+		<div>
+			<div class="PbCap">LENGTH</div><div class="MsChips" data-key="endless"></div>
+			<div class="PbCap">SEGMENT · HOW FAR THE BELT MOVES THE PART OUT</div><div class="MsChips" data-key="segment"></div>
+			<div class="PbCap">BELT ADVANCE SPEED · SLOW KEEPS A WARM PART ON THE BELT</div><div class="MsChips" data-key="adv_speed"></div>
+			<div id="MsRepeats"><div class="PbCap">REPEATS OF THE MIDDLE SEGMENT</div><div class="MsChips" data-key="endless_count"></div></div>
+			<div class="PbCap">LIFT BEFORE BELT ADVANCE · PRINTER</div><div class="MsChips" data-key="lift"></div>
+			<div class="PbCap">NOZZLE BELOW TOOLHEAD (P) · PRINTER</div><div class="MsChips" data-key="clear_z"></div>
+			<div class="PbCap">TOOLHEAD FRONT (W) · PRINTER</div><div class="MsChips" data-key="clear_y"></div>
+		</div>
+	</div></div>
+	<div class="MsFoot"><div class="PbBtn PbBtnMain" onClick="StartMission()">START MISSION ▸</div></div>
+</div>
+<div id="PrintersBoard" class="thin-scroll PbBoard" board="printers">
+	<div class="PbCap"><span id="MsnCap">[R]EVO SLICER</span><a id="MsnSwitch" class="MsnSwitch" style="display:none" onClick="MsnSend('switch')"></a></div>
+	<div class="PbHead">
+		<div class="PbTitle">MAIN LAUNCH CONTROL</div>
+		<div class="PbActs">
+			<div class="PbBtn PbBtnMain" onClick="OnClickNewProject()">+ NEW MISSION</div>
+			<div class="PbBtn" onClick="OnClickOpenProject()">OPEN PROJECT</div>
+		</div>
+	</div>
+	<!-- [r]evo Mission: przy starcie wybór ścieżki, w Mission Control pasek produkcji z maszyny -->
+	<div id="MsnPath" style="display:none">
+		<div class="PbCap" style="margin-top:6px">CHOOSE YOUR PATH</div>
+		<div class="MsnPath">
+			<div class="MsnCard" data-control="0" onClick="MsnPick(0)" onDblClick="MsnPick(0);MsnStart()"><i>JUST PRINT</i>
+				<svg viewBox="0 0 48 48"><path d="M8 34h32M12 34V22h24v12"/><path d="M18 22v-6h12v6"/><path d="M24 10v6"/></svg>
+				<b>SIMPLE MISSION</b><span>Prepare a model and print it. The slicer only, as simple as it gets.</span>
+				<ul><li>SLICE</li><li>SEND TO PRINTER</li><li>CALIBRATION</li></ul></div>
+			<div class="MsnCard" data-control="1" onClick="MsnPick(1)" onDblClick="MsnPick(1);MsnStart()"><i>PRODUCTION</i>
+				<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="24"/><path d="M16 40h16M24 32v8"/><path d="M11 26l7-8 6 5 7-9 6 6"/></svg>
+				<b>MISSION CONTROL</b><span>The slicer plus production: every print linked to an order, the queue shared across your machines, reports for your clients.</span>
+				<ul><li>ORDERS</li><li>QUEUE &amp; FARM</li><li>CLIENTS</li><li>SHOPS</li><li>PRINT REPORTS</li></ul></div>
+		</div>
+		<div class="MsnFoot"><label onClick="MsnRemember()"><span id="MsnBox" class="box on"></span>REMEMBER MY CHOICE · CHANGE IT ANY TIME FROM THE MISSION MENU</label>
+			<span class="MsnGo" onClick="MsnStart()">START ▸</span></div>
+	</div>
+	<div id="MsnProd" style="display:none"></div>
+	<div class="PbSec"><span>MY PRINTERS</span><a onClick="OnClickFindPrinters()">+ FIND PRINTERS</a></div>
+	<div id="PbList"></div>
+	<div id="PbEmpty">
+		<div class="PbSub">NO PRINTERS DOCKED YET</div>
+		<div class="PbBtn" onClick="OnClickFindPrinters()">FIND PRINTERS</div>
+	</div>	<div class="PbSec" style="margin-top:28px"><span>RECENT MISSIONS</span><a onClick="OnDeleteAllRecentFiles()">CLEAR ALL</a></div>
+	<div id="FileList" class="PbFiles"></div>
+
+</div>
+<div id="CalibBoard" class="thin-scroll PbBoard" board="calib" style="display:none">
+	<div class="PbCap">[R]EVO SLICER · PRE-FLIGHT</div>
+	<div class="PbTitle">CALIBRATION</div>
+	<div class="PbSub" id="CalibOn">NEW FILAMENT? START WITH THE GUIDED WIZARD</div>
+	<div class="PbGrid">
+		<div class="PbTile PbGuide PbWide" onClick="RevoCalib('wizard')"><svg viewBox="0 0 48 48"><path d="M10 38L32 16M28 12l2-5 2 5 5 2-5 2-2 5-2-5-5-2zM38 26l1-3 1 3 3 1-3 1-1 3-1-3-3-1z"/></svg><i class="PbRec">RECOMMENDED</i><b>NEW FILAMENT WIZARD</b><span>Temperature → flow → pressure advance → retraction, step by step, saved as a profile</span></div>
+		<div class="PbTile PbGuide" onClick="RevoCalib('temperature')"><svg viewBox="0 0 48 48"><path d="M20 30V10a4 4 0 0 1 8 0v20a8 8 0 1 1-8 0z"/><path d="M24 16v18M31 12h5M31 18h5M31 24h5"/></svg><b>TEMPERATURE</b><span>Temperature tower</span></div>
+		<div class="PbTile PbGuide" onClick="RevoCalib('flow')"><svg viewBox="0 0 48 48"><path d="M24 6s11 13 11 21a11 11 0 0 1-22 0C13 19 24 6 24 6z"/><path d="M19 29a5 5 0 0 0 5 5"/></svg><b>FLOW RATIO</b><span>Flow test plates</span></div>
+		<div class="PbTile PbGuide" onClick="RevoCalib('pa')"><svg viewBox="0 0 48 48"><path d="M6 34c6 0 8-20 14-20s8 20 14 20 6-8 8-8"/><path d="M6 40h36"/></svg><b>PRESSURE ADVANCE</b><span>PA lines / tower</span></div>
+		<div class="PbTile PbGuide" onClick="RevoCalib('retraction')"><svg viewBox="0 0 48 48"><path d="M24 40V12M16 20l8-8 8 8"/><path d="M14 40h20"/></svg><b>RETRACTION</b><span>Retraction tower</span></div>
+		<div class="PbTile PbGuide" onClick="RevoCalib('maxflow')"><svg viewBox="0 0 48 48"><path d="M10 34a14 14 0 1 1 28 0"/><path d="M24 34l8-10"/><circle cx="24" cy="34" r="2"/></svg><b>MAX FLOW</b><span>Max volumetric speed</span></div>
+		<div class="PbTile PbGuide" onClick="RevoCalib('cornering')"><svg viewBox="0 0 48 48"><path d="M10 38V12h28"/><path d="M16 32V18h16" stroke-dasharray="2 4"/></svg><b>CORNERING</b><span>Corner speed and jerk</span></div>
+	</div>
+	<div class="PbCap" style="margin-top:26px">GUIDES · REVO WIKI</div>
+	<div class="PbLink" onClick="OpenUrlInLocalBrowser('https://revo3d.pl/en/wiki/revo-slicer/')"><div><div class="PbN2">CALIBRATION STEP BY STEP</div></div><span>›</span></div>
+	<div class="PbLink" onClick="OpenUrlInLocalBrowser('https://revo3d.pl/en/wiki/filaments/')"><div><div class="PbN2">FILAMENTS AND SETTINGS</div></div><span>›</span></div>
+</div>
+<div id="GuidesBoard" class="thin-scroll PbBoard" board="guides" style="display:none">
+	<div class="PbCap">[R]EVO SLICER · MISSION MANUAL</div>
+	<div class="PbTitle">GUIDES</div>
+	<div class="PbSub">REVO WIKI · OPENS IN YOUR BROWSER</div>
+	<div class="PbGuides">
+		<div class="PbGuide" onClick="OpenUrlInLocalBrowser('https://revo3d.pl/en/wiki/first-steps/')"><svg viewBox="0 0 48 48"><path d="M24 6c6 4 9 11 9 19l-4 6h-10l-4-6c0-8 3-15 9-19z"/><circle cx="24" cy="19" r="3"/><path d="M19 31l-4 7 6-3M29 31l4 7-6-3M24 35v7"/></svg><b>FIRST STEPS</b><span>Unboxing, first start, first print</span></div>
+		<div class="PbGuide" onClick="OpenUrlInLocalBrowser('https://revo3d.pl/en/wiki/daily-work/')"><svg viewBox="0 0 48 48"><rect x="9" y="8" width="30" height="32" rx="2"/><path d="M15 34h18M24 14v12M18 20l6 6 6-6"/></svg><b>EVERYDAY WORK</b><span>Filament, starting and watching prints</span></div>
+		<div class="PbGuide" onClick="OpenUrlInLocalBrowser('https://revo3d.pl/en/wiki/revo-slicer/')"><svg viewBox="0 0 48 48"><path d="M10 34l14 8 14-8M10 26l14 8 14-8M24 10l14 8-14 8-14-8z"/></svg><b>[R]EVO SLICER</b><span>Profiles, sending prints, calibration</span></div>
+		<div class="PbGuide" onClick="OpenUrlInLocalBrowser('https://revo3d.pl/en/wiki/filaments/')"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="5"/><path d="M39 24h5"/></svg><b>FILAMENTS</b><span>Materials and recommended settings</span></div>
+		<div class="PbGuide" onClick="OpenUrlInLocalBrowser('https://revo3d.pl/en/wiki/maintenance/')"><svg viewBox="0 0 48 48"><path d="M30 8a8 8 0 0 0-9 11L8 32l4 4 13-13a8 8 0 0 0 11-9l-5 5-4-1-1-4z"/></svg><b>MAINTENANCE</b><span>Nozzle change, cleaning, lubrication</span></div>
+		<div class="PbGuide" onClick="OpenUrlInLocalBrowser('https://revo3d.pl/en/wiki/troubleshooting/')"><svg viewBox="0 0 48 48"><path d="M24 7L42 39H6z"/><path d="M24 19v9M24 33v1"/></svg><b>TROUBLESHOOTING</b><span>Error codes and print problems</span></div>
+		<div class="PbGuide" onClick="OpenUrlInLocalBrowser('https://revo3d.pl/en/wiki/revo-os/')"><svg viewBox="0 0 48 48"><rect x="7" y="10" width="34" height="24" rx="2"/><path d="M18 40h12M24 34v6M14 22h8M14 27h14"/></svg><b>REVO OS</b><span>Touch screen, updates, users</span></div>
+		<div class="PbGuide" onClick="OpenUrlInLocalBrowser('https://revo3d.pl/en/wiki/service/')"><svg viewBox="0 0 48 48"><path d="M10 26v-4a14 14 0 0 1 28 0v4"/><rect x="7" y="26" width="7" height="10" rx="2"/><rect x="34" y="26" width="7" height="10" rx="2"/><path d="M38 36c0 4-5 5-10 5"/></svg><b>SERVICE</b><span>Contact and warranty</span></div>
+		<div class="PbGuide" onClick="OpenUrlInLocalBrowser('https://revo3d.pl/en/error-codes/')"><svg viewBox="0 0 48 48"><path d="M10 9h20a6 6 0 0 1 6 6v24H16a6 6 0 0 1-6-6z"/><path d="M10 33a6 6 0 0 1 6-6h20M17 16h12M17 21h8"/></svg><b>ERROR CODES</b><span>REVO-xxxx codes from the printer screen</span></div>
+	</div>
+</div>
+<div id="ContentBoard" class="thin-scroll" board="recent" style="display:none">
+    <div style="height: 14px;"></div>	
+	<div id="MenuArea">
+<!--		<div class="MenuItem" onClick="OnClickModelDepot()">
+			<div class="MenuIcon"><img src="img/i6.png"></div>
+			<div>
+				<div class="trans TextS1" tid="t90">3D Model</div>
+				<div class="MenuDesc trans"  tid="t91">Download 3D Models</div>
+			</div>
+		</div>	-->	
+		<div class="MenuItem" onClick="OnClickNewProject()">
+			<div class="MenuIcon"><img src="img/i4.png"></div>
+			<div>
+				<div class="TextS1" data-i18n="new_project">New Project</div>
+				<div class="MenuDesc" data-i18n="create_new_project">Create new project</div>
+			</div>
+		</div>
+		<div class="MenuItem" onClick="OnClickFindPrinters()">
+			<div class="MenuIcon"><img src="img/radar.svg"></div>
+			<div>
+				<div class="TextS1">Find printers</div>
+				<div class="MenuDesc">Revon printers in your network</div>
+			</div>
+		</div>
+		<div class="MenuItem" onClick="OnClickOpenProject()">
+			<div class="MenuIcon"><img src="img/i5.png"></div>
+			<div>
+				<div class="TextS1" data-i18n="open_project">Open Project</div>
+				<div class="MenuDesc">3mf</div>
+			</div>
+		</div>		
+	</div>
+	
+	<div id="DebugText"></div>	
+	<div id="RecentFileArea">
+		<div id="RecentTitleBlock">
+		    <div id="RecentTitle" class="Content-Title TextS1" data-i18n="recently_opened">Recently opened</div>
+			<div id="RecentClearAllBtn" class="ButtonStyleRegular ButtonTypeWindow" onClick="OnDeleteAllRecentFiles()" data-i18n="clear_all">Clear all</div>
+		</div>
+		<div id="FileListOld" class="thin-scroll" style="display:none">
+			<!-- EXAMPLE GENERATED BLOCK
+			<div class="FileItem" fpath="sPath">
+				<a class="FileTip" title="sPath"></a>
+				<div class="FileImg" >
+					<img src="sImg" onerror="this.onerror=null;this.src=\'img/d.png\';" alt="No Image"/>
+					sLogoBadge
+				</div>
+				<div class="FileNamePack">
+					<div class="FileName TextS1">
+						orca-model.3mf
+					</div>
+				</div>
+				<div class="FileDate">
+					2026/05/27 09:22
+				</div>
+				<div class="FileActions">
+					<div class="FileActionsReveal ButtonStyleRegular ButtonTypeWindow" fpath="btnPath">Show in folder</div>
+					<div class="FileActionsRemove ButtonStyleAlert ButtonTypeWindow" fpath="sPath">
+					<div class="icon16"/></div>
+				</div>
+			</div>
+			-->	
+		</div>
+	</div>
+	
+    <div style="height: 14px;"></div>	
+	<!--
+	<div id="recnet_context_menu">
+		<div id="CT_Delete_Bar" class="CT_Item" onClick="OnDeleteRecentFile()">
+			<div class="CT_Icon CT_Delete"></div>
+			<div class="CT_Text" data-i18n="remove">Remove</div>
+		</div>
+		<div id="CT_Folder_Bar" class="CT_Item " onClick="OnExploreRecentFile()" >
+			<div class="CT_Icon CT_Explore"></div>
+			<div class="CT_Text" data-i18n="open_containing_folder">Open Containing Folder</div>
+		</div>				
+    </div>
+	-->	
+</div>
+
+</div>	
+</body>
+<script type="text/javascript">
+	//HandleStudio(TestData);
+    document.onkeydown = function (event) {
+		var e = event || window.event || arguments.callee.caller.arguments[0];
+		// [r]evo: let text fields (NEW MISSION custom values) receive their keys
+		var t = e.target;
+		if (t && (t.tagName == 'INPUT' || t.tagName == 'TEXTAREA' || t.isContentEditable))
+			return;
+
+		if (e.ctrlKey && e.metaKey)
+			OutputKey(e.keyCode, true, false, true);
+		else if (e.ctrlKey)
+			OutputKey(e.keyCode, true, false, false);
+		else if (e.metaKey)
+			OutputKey(e.keyCode, false, false, true);
+
+		if (e.shiftKey && e.ctrlKey)
+			OutputKey(e.keyCode, true, true, false);
+
+		if (e.shiftKey && e.metaKey)
+			OutputKey(e.keyCode, false, true, true);
+
+		if (window.event) {
+			try { e.keyCode = 0; } catch (e) { }
+			e.returnValue = false;
+		}
+	};
+
+	window.addEventListener('mousewheel', function (event) {
+		if (event.ctrlKey === true || event.metaKey) {
+			event.preventDefault();
+		}
+	}, { passive: false });
+
+</script>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

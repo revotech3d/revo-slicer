@@ -1,0 +1,66 @@
+{
+	"type": "machine",
+	"name": "Revon Belt 350x350x300 1.0 nozzle",
+	"inherits": "fdm_klipper_common",
+	"from": "system",
+	"setting_id": "jmiMO2aBOQBXpcuG",
+	"instantiation": "true",
+	"motor_resonance_speeds": "45-55, 90-110, 180-215",
+	"motor_resonance_corexy": "1",
+	"default_nozzle_volume_type": [
+		"Standard"
+	],
+	"extruder_type": [
+		"Direct Drive"
+	],
+	"extruder_variant_list": [
+		"Direct Drive Standard,Direct Drive High Flow"
+	],
+	"printer_extruder_id": [
+		"1",
+		"1"
+	],
+	"printer_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"printer_model": "Revon Belt 350x350x300",
+	"printer_variant": "1.0",
+	"nozzle_diameter": [
+		"1.0"
+	],
+	"printable_area": [
+		"0x0",
+		"350x0",
+		"350x350",
+		"0x350"
+	],
+	"printable_height": "300",
+	"default_print_profile": "0.50mm Standard @Revon Belt 1.0 nozzle",
+	"default_filament_profile": [
+		"Revo Generic PLA @Revon"
+	],
+	"machine_start_gcode": "REVO_CHECK_NOZZLE NOZZLE=[nozzle_diameter]\nPRINT_START BED=[bed_temperature_initial_layer_single] EXTRUDER=[nozzle_temperature_initial_layer] CHAMBER=[chamber_temperature] MATERIAL=[filament_type]\n",
+	"machine_end_gcode": "PRINT_END\n",
+	"thumbnails": [
+		"600x600/PNG"
+	],
+	"flat_belt": "1",
+	"hotend_model": "custom",
+	"nozzle_shape": [
+		"2x1.5",
+		"20x4.25",
+		"30x8"
+	],
+	"flat_belt_head_clearance_z": "2.5",
+	"flat_belt_head_clearance_y": "11",
+	"flat_belt_lift": "5",
+	"flat_belt_advance_gcode": "BELT_ADVANCE DIST={belt_advance} SPEED={belt_advance_speed}",
+	"host_type": "moonraker",
+	"max_layer_height": [
+		"0.75"
+	],
+	"min_layer_height": [
+		"0.20"
+	]
+}

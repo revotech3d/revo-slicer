@@ -1,0 +1,20 @@
+{
+	"type": "process",
+	"name": "0.20mm Wave Texture @Revon",
+	"renamed_from": "0.20mm Example Wave Texture @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "IUBND62hEMK6xEAN",
+	"instantiation": "true",
+	"wave_top_surface": "1",
+	"wave_solid_infill": "1",
+	"wave_infill": "1",
+	"top_shell_layers": "5",
+	"sparse_infill_density": "20%",
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}

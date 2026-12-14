@@ -1,0 +1,25 @@
+1 VERSIONINFO
+FILEVERSION @SLIC3R_VERSION@
+PRODUCTVERSION @SLIC3R_VERSION@
+{
+ BLOCK "StringFileInfo"
+ {
+  BLOCK "040904E4"
+  {
+   VALUE "CompanyName", "Revotech"
+   VALUE "FileDescription", "[r]evo Slicer"
+   VALUE "FileVersion", "@REVO_SLICER_VERSION@"
+   VALUE "ProductName", "[r]evo Slicer"
+   VALUE "ProductVersion", "@REVO_SLICER_VERSION@"
+   VALUE "InternalName", "RevoSlicer"
+   VALUE "LegalCopyright", ""
+   VALUE "OriginalFilename", "RevoSlicer.exe"
+  }
+ }
+ BLOCK "VarFileInfo"
+ {
+   VALUE "Translation", 0x409, 1252
+ }
+}
+2 ICON "@SLIC3R_RESOURCES_DIR@/images/OrcaSlicer.ico"
+1 24 "OrcaSlicer.manifest" 

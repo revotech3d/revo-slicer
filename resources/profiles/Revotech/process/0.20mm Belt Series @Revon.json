@@ -1,0 +1,16 @@
+{
+	"type": "process",
+	"name": "0.20mm Belt Series @Revon",
+	"renamed_from": "0.20mm Example Belt Series @Revon",
+	"inherits": "0.20mm Standard @Revon Belt 0.4 nozzle",
+	"from": "system",
+	"setting_id": "Mcy2gCt7JFeMHsdk",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Revon Belt 350x350x300 0.4 nozzle"
+	],
+	"flat_belt_mode": "sequential",
+	"flat_belt_copies": "10",
+	"flat_belt_object_gap": "20",
+	"print_sequence": "by object"
+}

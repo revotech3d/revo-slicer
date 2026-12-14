@@ -1,0 +1,24 @@
+{
+	"type": "process",
+	"name": "0.20mm Voron Parts @Revon",
+	"renamed_from": "0.20mm Example Voron Parts @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "Bffy6d7ym2dmPUci",
+	"instantiation": "true",
+	"layer_height": "0.2",
+	"line_width": "0.4",
+	"outer_wall_line_width": "0.4",
+	"inner_wall_line_width": "0.4",
+	"wall_loops": "4",
+	"top_shell_layers": "5",
+	"bottom_shell_layers": "5",
+	"sparse_infill_density": "40%",
+	"sparse_infill_pattern": "grid",
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}

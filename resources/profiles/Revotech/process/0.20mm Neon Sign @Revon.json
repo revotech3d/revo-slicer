@@ -1,0 +1,19 @@
+{
+	"type": "process",
+	"name": "0.20mm Neon Sign @Revon",
+	"renamed_from": "0.20mm Example Neon Sign @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "LhGbSMomEvGJOLwA",
+	"instantiation": "true",
+	"wall_loops": "3",
+	"top_shell_layers": "0",
+	"bottom_shell_layers": "1",
+	"sparse_infill_density": "0%",
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}

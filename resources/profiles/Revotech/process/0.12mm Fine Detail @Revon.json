@@ -1,0 +1,24 @@
+{
+	"type": "process",
+	"name": "0.12mm Fine Detail @Revon",
+	"renamed_from": "0.12mm Example Fine Detail @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "nUoUlyYZDtwIbQvC",
+	"instantiation": "true",
+	"layer_height": "0.12",
+	"outer_wall_speed": [
+		"40",
+		"40"
+	],
+	"seam_position": "back",
+	"wall_loops": "3",
+	"top_shell_layers": "7",
+	"bottom_shell_layers": "6",
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}

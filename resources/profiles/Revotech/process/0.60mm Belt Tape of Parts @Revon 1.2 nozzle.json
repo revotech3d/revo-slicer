@@ -1,0 +1,13 @@
+{
+	"type": "process",
+	"name": "0.60mm Belt Tape of Parts @Revon 1.2 nozzle",
+	"inherits": "0.20mm Belt Tape of Parts @Revon",
+	"from": "system",
+	"setting_id": "I3yiUPtImN9xbRJQ",
+	"instantiation": "true",
+	"layer_height": "0.6",
+	"initial_layer_print_height": "0.6",
+	"compatible_printers": [
+		"Revon Belt 350x350x300 1.2 nozzle"
+	]
+}

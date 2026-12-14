@@ -1,0 +1,19 @@
+{
+	"type": "process",
+	"name": "0.20mm Inward Bowl @Revon",
+	"renamed_from": "0.20mm Example Inward Bowl @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "5gKd1v6rtLFPrYbW",
+	"instantiation": "true",
+	"nonplanar_layers": "1",
+	"enable_arc_fitting": "0",
+	"nonplanar_conical_angle": "-12.8",
+	"wall_loops": "3",
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}
