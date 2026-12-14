@@ -1473,6 +1473,7 @@ void ViewerImpl::update_colors()
     }
 
     update_local_thickness();
+    update_slope();
     update_color_ranges();
     
     // Recalculate "normal" colors of all the vertices for current view settings.
@@ -1763,6 +1764,60 @@ void ViewerImpl::update_local_thickness()
     }
 }
 
+// [r]evo: the slope of the surface a line lies on. A line along a curved layer can run level while the surface under
+// it is steep, so the slope comes from the layer's own Z: highest extrusion Z per 1 mm cell, gradient over the cells
+// 2 mm either side. The steeper of that and the line's own climb is shown.
+void ViewerImpl::update_slope()
+{
+    m_slope.assign(m_vertices.size(), -1.0f);
+    auto key = [](int64_t x, int64_t y) { return (x << 32) ^ (y & 0xffffffff); };
+    std::unordered_map<int64_t, float> cells;
+    size_t first = 0;
+    auto finish = [&](size_t end) {
+        for (size_t j = first; j < end; ++j) {
+            const PathVertex& v = m_vertices[j];
+            if (!v.is_extrusion())
+                continue;
+            const int64_t cx = int64_t(std::floor(v.position[0])), cy = int64_t(std::floor(v.position[1]));
+            auto z_at = [&](int64_t x, int64_t y, float& z) {
+                const auto it = cells.find(key(x, y));
+                if (it == cells.end())
+                    return false;
+                z = it->second;
+                return true;
+            };
+            float gx = 0.0f, gy = 0.0f, a, b;
+            const int d = 2;
+            if (z_at(cx + d, cy, a) && z_at(cx - d, cy, b)) gx = (a - b) / (2.0f * d);
+            if (z_at(cx, cy + d, a) && z_at(cx, cy - d, b)) gy = (a - b) / (2.0f * d);
+            float deg = std::atan(std::sqrt(gx * gx + gy * gy)) * 57.29578f;
+            if (j > 0) {
+                const PathVertex& p = m_vertices[j - 1];
+                const float dxy = std::hypot(v.position[0] - p.position[0], v.position[1] - p.position[1]);
+                if (dxy > 0.05f)
+                    deg = std::max(deg, std::atan(std::abs(v.position[2] - p.position[2]) / dxy) * 57.29578f);
+            }
+            m_slope[j] = std::min(deg, 90.0f);
+        }
+        cells.clear();
+    };
+    uint32_t layer = UINT32_MAX;
+    for (size_t i = 0; i < m_vertices.size(); ++i) {
+        const PathVertex& v = m_vertices[i];
+        if (!v.is_extrusion())
+            continue;
+        if (v.layer_id != layer) {
+            if (layer != UINT32_MAX)
+                finish(i);
+            first = i;
+            layer = v.layer_id;
+        }
+        float& top = cells.try_emplace(key(int64_t(std::floor(v.position[0])), int64_t(std::floor(v.position[1]))), v.position[2]).first->second;
+        top = std::max(top, v.position[2]);
+    }
+    finish(m_vertices.size());
+}
+
 Color ViewerImpl::get_vertex_color(const PathVertex& v) const
 {
     if (v.type == EMoveType::Noop)
@@ -1822,6 +1877,13 @@ Color ViewerImpl::get_vertex_color(const PathVertex& v) const
         if (v.is_travel() || id >= m_local_thickness.size() || m_local_thickness[id] <= 0.0f)
             return v.is_travel() ? get_option_color(move_type_to_option(v.type)) : DUMMY_COLOR;
         return m_thickness_range.get_color_at(m_local_thickness[id]);
+    }
+    case EViewType::SlopeAngle:
+    {
+        const size_t id = size_t(&v - m_vertices.data());
+        if (v.is_travel() || id >= m_slope.size() || m_slope[id] < 0.0f)
+            return v.is_travel() ? get_option_color(move_type_to_option(v.type)) : DUMMY_COLOR;
+        return m_slope_range.get_color_at(m_slope[id]);
     }
     case EViewType::ZHeight:
     {
@@ -1951,6 +2013,7 @@ const ColorRange& ViewerImpl::get_color_range(EViewType type) const
     case EViewType::Jerk:                     { return m_jerk_range; }
     case EViewType::LayerBond:                { return m_bond_range; }
     case EViewType::ZHeight:                  { return m_z_range; }
+    case EViewType::SlopeAngle:               { return m_slope_range; }
     case EViewType::LocalThickness:           { return m_thickness_range; }
     case EViewType::VolumetricFlowRate:       { return m_volumetric_rate_range; }
     case EViewType::ActualVolumetricFlowRate: { return m_actual_volumetric_rate_range; }
@@ -1978,6 +2041,7 @@ void ViewerImpl::set_color_range_palette(EViewType type, const Palette& palette)
     case EViewType::Jerk:                     { m_jerk_range.set_palette(palette);             break; }
     case EViewType::LayerBond:                { m_bond_range.set_palette(palette);             break; }
     case EViewType::ZHeight:                  { m_z_range.set_palette(palette);                break; }
+    case EViewType::SlopeAngle:               { m_slope_range.set_palette(palette);            break; }
     case EViewType::LocalThickness:           { m_thickness_range.set_palette(palette);        break; }
     case EViewType::VolumetricFlowRate:       { m_volumetric_rate_range.set_palette(palette); break; }
     case EViewType::ActualVolumetricFlowRate: { m_actual_volumetric_rate_range.set_palette(palette); break; }
@@ -2028,6 +2092,8 @@ size_t ViewerImpl::get_used_cpu_memory() const
     ret += m_jerk_range.size_in_bytes_cpu();
     ret += m_bond_range.size_in_bytes_cpu();
     ret += m_z_range.size_in_bytes_cpu();
+    ret += m_slope_range.size_in_bytes_cpu();
+    ret += m_slope.capacity() * sizeof(float);
     ret += m_thickness_range.size_in_bytes_cpu();
     ret += m_local_thickness.capacity() * sizeof(float);
     ret += m_volumetric_rate_range.size_in_bytes_cpu();
@@ -2200,6 +2266,7 @@ void ViewerImpl::update_color_ranges()
     m_jerk_range.reset();
     m_bond_range.reset();
     m_z_range.reset();
+    m_slope_range.reset();
     m_thickness_range.reset();
     m_volumetric_rate_range.reset();
     m_actual_volumetric_rate_range.reset();
@@ -2236,6 +2303,8 @@ void ViewerImpl::update_color_ranges()
         }
         if (v.is_extrusion() && !v.is_custom_gcode()) {
             m_z_range.update(round_to_bin(v.position[2]));
+            if (i < m_slope.size() && m_slope[i] >= 0.0f)
+                m_slope_range.update(std::round(m_slope[i]));
             if (i < m_local_thickness.size() && m_local_thickness[i] > 0.0f && v.layer_id > 0)
                 m_thickness_range.update(round_to_bin(m_local_thickness[i]));
         }

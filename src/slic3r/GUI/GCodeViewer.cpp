@@ -159,6 +159,9 @@ static std::string get_view_type_string(libvgcode::EViewType view_type)
     else if (view_type == libvgcode::EViewType::LocalThickness)
         // TRN Preview view: colours each line by its real thickness over the layer below.
         return _u8L("Local thickness");
+    else if (view_type == libvgcode::EViewType::SlopeAngle)
+        // TRN Preview view: colours each line by how steep the surface under it is (non-planar layers).
+        return _u8L("Slope angle");
     else if (view_type == libvgcode::EViewType::ZHeight)
         // TRN Preview view: colours each line by its real height above the bed.
         return _u8L("Z height");
@@ -200,6 +203,7 @@ static const std::vector<std::pair<std::string, libvgcode::EViewType>>& view_typ
         { "jerk",                         libvgcode::EViewType::Jerk },
         { "layer_bond",                   libvgcode::EViewType::LayerBond },
         { "z_height",                     libvgcode::EViewType::ZHeight },
+        { "slope_angle",                  libvgcode::EViewType::SlopeAngle },
         { "local_thickness",              libvgcode::EViewType::LocalThickness },
         { "height",                       libvgcode::EViewType::Height },
         { "width",                        libvgcode::EViewType::Width },
@@ -1335,6 +1339,7 @@ void GCodeViewer::update_by_mode(ConfigOptionMode mode)
     view_type_items.push_back(libvgcode::EViewType::Height);
     view_type_items.push_back(libvgcode::EViewType::ZHeight);
     view_type_items.push_back(libvgcode::EViewType::LocalThickness);
+    view_type_items.push_back(libvgcode::EViewType::SlopeAngle);
     view_type_items.push_back(libvgcode::EViewType::Width);
     view_type_items.push_back(libvgcode::EViewType::VolumetricFlowRate);
     view_type_items.push_back(libvgcode::EViewType::ActualVolumetricFlowRate);
@@ -4656,6 +4661,8 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     // TRN Preview legend: the temperature of the layer below when the next one is laid on it.
     case libvgcode::EViewType::LocalThickness: { imgui.title(_u8L("Local thickness (mm)")); break; }
     case libvgcode::EViewType::ZHeight:        { imgui.title(_u8L("Z height (mm)")); break; }
+    // TRN Preview legend title; the values are degrees.
+    case libvgcode::EViewType::SlopeAngle:     { imgui.title(_u8L("Slope angle (°)")); break; }
     case libvgcode::EViewType::LayerBond:      { imgui.title(_u8L("Layer below when printed on (℃)")); break; }
 // ORCA: Add Pressure Advance visualization support
     case libvgcode::EViewType::PressureAdvance:{ imgui.title(_u8L("Pressure Advance")); break; }
@@ -4932,6 +4939,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     case libvgcode::EViewType::Temperature:              { append_range(m_viewer.get_color_range(libvgcode::EViewType::Temperature), 0); break; }
     case libvgcode::EViewType::LocalThickness:           { append_range(m_viewer.get_color_range(libvgcode::EViewType::LocalThickness), 2); break; }
     case libvgcode::EViewType::ZHeight:                  { append_range(m_viewer.get_color_range(libvgcode::EViewType::ZHeight), 2); break; }
+    case libvgcode::EViewType::SlopeAngle:               { append_range(m_viewer.get_color_range(libvgcode::EViewType::SlopeAngle), 0); break; }
     case libvgcode::EViewType::LayerBond:                { append_range(m_viewer.get_color_range(libvgcode::EViewType::LayerBond), 0); break; }
 // ORCA: Add Pressure Advance visualization support
     case libvgcode::EViewType::PressureAdvance:          { append_range(m_viewer.get_color_range(libvgcode::EViewType::PressureAdvance), 3); break; }

@@ -114,6 +114,8 @@ enum class EViewType : uint8_t
     ZHeight,
     // [r]evo: real thickness of each line over the layer below (curved layers stretch and squeeze)
     LocalThickness,
+    // [r]evo: slope of the surface each line lies on, in degrees (non-planar layers)
+    SlopeAngle,
     Tool,
     COUNT
 };
