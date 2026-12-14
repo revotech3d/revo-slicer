@@ -42395,3 +42395,8 @@ msgstr "Grubość lokalna (mm)"
 #. TRN Printer settings section: a flat conveyor belt under a gantry (Revon Belt).
 msgid "Flat belt"
 msgstr "Płaski pas (Revon Belt)"
+
+
+# AI Translated
+msgid "Slope angle (°)"
+msgstr "Kąt skosu (°)"
