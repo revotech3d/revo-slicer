@@ -13,6 +13,7 @@ add_executable(revo-engine
   src/gcode.cpp
   src/modules/adaptive_temperature.cpp
   src/modules/motor_resonance.cpp
+  src/modules/flow_limit.cpp
   src/modules/travel.cpp
   src/modules/order.cpp
   src/modules/strength.cpp
