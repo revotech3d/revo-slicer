@@ -1,5 +1,5 @@
 // [r]evo engine – licence. RevoEngine runs with a licence signed by Revotech (Ed25519), or in full without one.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 #include "licence.hpp"
 
 #include <chrono>

@@ -1,5 +1,5 @@
 // [r]evo engine – travel moves: no retraction and no lift where the nozzle stays over the part.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // A travel that starts and ends inside the layer's outer walls and does not leave them on the way oozes onto the part
 // it prints next anyway, so its retraction, wipe and Z lift only cost time. Such a travel up to `comb_max_travel`

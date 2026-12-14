@@ -1,5 +1,5 @@
 // [r]evo engine – travels that land on a path like a plane on a runway, and a Z-hop that fits the situation.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // A straight travel ends at the start of the next path at whatever angle the two make, so the head has to brake
 // almost to a stop and turn on the spot. Here the travel leaves a path along its last direction ("take-off") and

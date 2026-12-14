@@ -1,5 +1,5 @@
 // [r]evo engine – turns runs of short straight extrusions that follow a circle into G2/G3 arcs.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // Runs last, so every other module works on plain G1 moves. A run is consecutive G1 moves in XY that extrude, with no
 // Z, no comment and no speed change inside it. It becomes an arc when every vertex lies within `arc_tolerance` of the

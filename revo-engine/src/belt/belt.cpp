@@ -1,5 +1,5 @@
 // [r]evo engine – Belt printing: replays the G-code of a long part segment by segment, or of a plate copy after copy.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // The slicer cuts the part's layers along the segment boundaries and writes the whole part once between
 // ; REVO_BELT_START and ; REVO_BELT_END, with the plan it cut by. Here each segment's paths are taken from it, shifted

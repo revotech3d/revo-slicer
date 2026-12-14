@@ -1,5 +1,5 @@
 // [r]evo engine – non-planar layers: puts the G-code of the flattened object back on its curved layers.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // G0/G1 moves above the flat base are split into pieces of at most 1 mm; each piece gets the Z of the curved layer
 // (plus any lift) and its extrusion is scaled by the local layer thickness. The nozzle outline is checked against

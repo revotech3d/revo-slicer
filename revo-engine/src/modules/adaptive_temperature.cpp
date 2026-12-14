@@ -1,5 +1,5 @@
 // [r]evo engine – adaptive nozzle temperature.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // Raises the nozzle temperature ahead of high-flow extrusions and lowers it on layers that print too quickly to cool,
 // by inserting M104 lines into each layer. The temperature of each extrusion is

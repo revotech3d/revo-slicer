@@ -1,5 +1,5 @@
 // [r]evo engine – ramp into the next layer.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // The slicer goes up a layer with a straight Z move and starts the first loop of the layer at full height, which
 // leaves a seam and a pause at one point. Here the first loop of a layer starts at the height of the layer below and

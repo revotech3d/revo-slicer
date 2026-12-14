@@ -1,5 +1,5 @@
 // [r]evo engine – strength: bonding between layers from a thermal model of the print.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // The bed is a grid of 2 mm cells. Each cell remembers when it was last printed. When the nozzle lays a line over a
 // cell, the line below has cooled for the time since then:

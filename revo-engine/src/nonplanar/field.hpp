@@ -1,5 +1,5 @@
 // [r]evo engine – non-planar layers: the height field the layers are curved by.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 #pragma once
 
 #include <algorithm>

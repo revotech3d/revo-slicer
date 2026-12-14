@@ -1,5 +1,5 @@
 // [r]evo engine – print order inside a layer.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // A run is a stretch of extrusion between two travels. Consecutive runs of one object that are walls or inner fill
 // form a group, printed area by area: the walls around one hole or outline stay together and in their order, while
