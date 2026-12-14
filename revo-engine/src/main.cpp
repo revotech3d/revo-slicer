@@ -236,6 +236,7 @@ int main(int argc, char **argv)
     if (auto m = make_motor_resonance(settings); m->enabled())
         modules.push_back(std::move(m));
     add(paths(make_smooth(settings)));
+    add(make_flow_limit(settings)); // speed only: safe across belt advances
     add(paths(make_arc(settings)));
     add(make_live(settings)); // markers and equal pieces of straight moves: safe across belt advances
     if (modules.empty() && !belt)

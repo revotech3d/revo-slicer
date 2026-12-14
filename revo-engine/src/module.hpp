@@ -38,6 +38,8 @@ std::unique_ptr<Module> make_flow_move(const Settings &s);
 // G2/G3 arcs from straight runs that follow a circle; last in the pipeline.
 // Chamfered hidden corners and steady speeds on infill and inner walls.
 std::unique_ptr<Module> make_smooth(const Settings &s);
+// Extrusions held at the filament's maximum volumetric speed; after every module that changes speed or flow.
+std::unique_ptr<Module> make_flow_limit(const Settings &s);
 std::unique_ptr<Module> make_arc(const Settings &s);
 // _REVO_LAYER / _REVO_TYPE markers for live control in Revo OS, long moves split; last in the pipeline.
 std::unique_ptr<Module> make_live(const Settings &s);
