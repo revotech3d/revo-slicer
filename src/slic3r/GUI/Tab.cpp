@@ -5876,23 +5876,11 @@ void TabPrinter::build_fff()
         //optgroup->append_single_option_line(option);
         optgroup->append_single_option_line("disable_m73", "printer_basic_information_advanced#disable-set-remaining-print-time");
 
-        // Belt printer: dedicated section. Everything except the "Enable belt printing"
-        // checkbox is hidden when belt_printer is off (see TabPrinter::toggle_options).
-        auto belt_og = page->new_optgroup(L("Belt printer"), L"param_advanced");
-        belt_og->append_single_option_line("belt_printer", "printer_basic_information_belt_printer#enable-belt-printing");
-        belt_og->append_single_option_line("belt_printer_infinite_y", "printer_basic_information_belt_printer#infinite-y-axis");
-        // Belt tilt: the sole mesh-side transform and the single source of truth for
-        // the physical tilt (drives bed rendering and support gravity tilt too).
-        // Isometric rotation, no distortion; the back-transform inverts it before the
-        // machine-frame remap.  The angle is what a user checks against the machine;
-        // the axis is a profile-level kinematics choice, so it is Develop-only.  They
-        // are separate rows because a shared line is shown by its first option's mode.
-        belt_og->append_single_option_line("belt_slice_rotation_angle", "printer_basic_information_belt_printer#tilt-angle");
-        belt_og->append_single_option_line("belt_slice_rotation", "printer_basic_information_belt_printer#tilt-axis");
-        belt_og->append_single_option_line("belt_support_floor_offset", "printer_basic_information_belt_printer#support-floor-z-offset");
-
+        // [r]evo: OrcaSlicer's tilted (45°) belt printer and its machine-frame transforms are not shown – Revotech
+        // builds the flat-belt Revon Belt only. The options stay in the config so old projects and profiles still load.
         {
-            auto fb = page->new_optgroup(L("Belt (experimental)"), L"param_advanced");
+            // TRN Printer settings section: a flat conveyor belt under a gantry (Revon Belt).
+            auto fb = page->new_optgroup(L("Flat belt"), L"param_advanced");
             fb->append_single_option_line("flat_belt");
             fb->append_single_option_line("flat_belt_head_clearance_z");
             fb->append_single_option_line("flat_belt_head_clearance_y");
@@ -5903,19 +5891,6 @@ void TabPrinter::build_fff()
                 option.opt.height = 5;
                 fb->append_single_option_line(option);
             }
-        }
-
-        // Machine-frame transform: the shear (cot) + scale (1/sin) that map
-        // Cartesian G-code into the printer's physical machine frame are derived
-        // from the belt tilt angle.  Only the post-slice axis remap and the expert
-        // decouple override are exposed here, one option per row.
-        {
-            auto mf = page->new_optgroup(L("Machine frame transforms"), L"param_advanced");
-            mf->append_single_option_line("gcode_remap_x", "printer_basic_information_machine_frame_transforms#g-code-axis-remap");
-            mf->append_single_option_line("gcode_remap_y", "printer_basic_information_machine_frame_transforms#g-code-axis-remap");
-            mf->append_single_option_line("gcode_remap_z", "printer_basic_information_machine_frame_transforms#g-code-axis-remap");
-            mf->append_single_option_line("belt_frame_tilt_decouple", "printer_basic_information_machine_frame_transforms#machine-frame-tilt");
-            mf->append_single_option_line("belt_frame_tilt_angle", "printer_basic_information_machine_frame_transforms#machine-frame-tilt");
         }
 
         option = optgroup->get_option("thumbnails");

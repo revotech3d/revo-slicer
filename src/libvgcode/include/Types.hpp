@@ -112,6 +112,8 @@ enum class EViewType : uint8_t
     LayerBond,
     // [r]evo: real Z of each line (curved layers do not keep one height)
     ZHeight,
+    // [r]evo: real thickness of each line over the layer below (curved layers stretch and squeeze)
+    LocalThickness,
     Tool,
     COUNT
 };

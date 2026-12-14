@@ -358,6 +358,9 @@ private:
     ColorRange m_jerk_range;
     ColorRange m_bond_range; // [r]evo
     ColorRange m_z_range;    // [r]evo
+    ColorRange m_thickness_range;            // [r]evo
+    std::vector<float> m_local_thickness;   // [r]evo: per vertex, Z over the layer below
+    void update_local_thickness();
     ColorRange m_volumetric_rate_range;
     ColorRange m_actual_volumetric_rate_range;
     std::array<ColorRange, COLOR_RANGE_TYPES_COUNT> m_layer_time_range{

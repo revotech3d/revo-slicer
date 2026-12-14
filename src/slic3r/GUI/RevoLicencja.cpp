@@ -138,7 +138,8 @@ bool store_token(AppConfig& cfg, const nlohmann::json& tok)
 
 bool usable(const Token& t)
 {
-    // licencja blokuje tylko drukarkę; slicer wymaga jedynie zalogowania kontem Revotech
+    // The licence locks only the printer. The slicer runs for everyone without an account; signing in
+    // (Help → Revotech service sign-in) only unlocks service tools.
     return !t.login.empty() && t.wygasa > (long long) std::time(nullptr);
 }
 
