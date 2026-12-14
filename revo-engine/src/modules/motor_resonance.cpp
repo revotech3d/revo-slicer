@@ -1,5 +1,5 @@
 // [r]evo engine – keeps the XY motors out of the speed bands at which they resonate.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // A band, measured with an accelerometer on the toolhead, shows on the outer walls as vertical fine artifacts. The
 // bands are belt speeds of a single motor, so the toolhead speed at which a motor reaches them depends on the move's

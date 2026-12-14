@@ -1,5 +1,5 @@
 // [r]evo engine – smoother head motion on lines nobody sees: infill and inner walls.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // Two changes, both only inside sparse infill, internal solid infill and inner walls:
 // - Sharp corners (over 30°) between two extrusions get a small chamfer, so the head takes two gentle turns instead

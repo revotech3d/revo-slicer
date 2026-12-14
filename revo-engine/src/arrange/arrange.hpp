@@ -1,5 +1,5 @@
 // [r]evo engine – arranging parts on the bed, using the free space inside other parts.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 #pragma once
 
 namespace revo {

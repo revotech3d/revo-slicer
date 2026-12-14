@@ -25,4 +25,8 @@ Non-planar layers, the flat-belt toolpaths, the flow limit on curved layers and 
 
 Any Klipper printer works: add it with the printer setup wizard, or start from a Revon profile and change the bed size, nozzle and start G-code.
 
+## Licence
+
+[r]evo Slicer is based on OrcaSlicer and, like it, is licensed under the GNU AGPL-3.0 (`LICENSE.txt`). RevoEngine is licensed under the GNU AGPL-3.0 too (`revo-engine/LICENSE`).
+
 Sometimes evolution. Sometimes [r]evolution.

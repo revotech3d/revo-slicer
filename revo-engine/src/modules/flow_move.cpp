@@ -1,5 +1,5 @@
 // [r]evo engine – retraction on the move: the nozzle does not stop to pull or push the filament.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // The slicer retracts, travels and deretracts as three moves, the first and the last with the head standing still.
 // Here the retraction rides on the start of the travel and the deretraction on its last millimetre, so the filament

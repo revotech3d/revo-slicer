@@ -1,6 +1,6 @@
 // [r]evo engine – command line: revo-engine <file.gcode>
 // Changes the G-code in place, as a post-processing step of [r]evo Slicer. Exit code 0 on success.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>

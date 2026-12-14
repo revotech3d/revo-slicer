@@ -1,5 +1,5 @@
 // [r]evo engine – link: one continuous line where the next path starts right next to where the last one ended.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // From an inner wall to the outer wall around it, or between neighbouring paths, the slicer travels a fraction of a
 // millimetre: it stops extruding, often retracts, moves and starts again. Where the next path begins within

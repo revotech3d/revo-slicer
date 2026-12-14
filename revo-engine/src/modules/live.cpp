@@ -1,5 +1,5 @@
 // [r]evo engine – markers for live control in Revo OS, and no move longer than the machine should be stuck in.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // The slicer names the feature type and the layer only in comments, which the firmware never reads. Revo OS keeps
 // settings made in the panel per feature type until the end of the print, so it needs them as commands:

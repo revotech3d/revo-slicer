@@ -1,5 +1,5 @@
 // [r]evo engine – non-planar layers: the height field.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 #include "field.hpp"
 
 #include <algorithm>

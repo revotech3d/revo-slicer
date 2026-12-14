@@ -1,5 +1,5 @@
 // [r]evo engine – arranging parts on the bed, using the free space inside other parts.
-// Copyright (c) 2026 Revotech Sp. z o.o. All rights reserved.
+// Copyright (c) 2026 Revotech Sp. z o.o. Licensed under the GNU AGPL-3.0, see LICENSE.
 //
 // Every part is a silhouette: its outline seen from above with the holes that stay open through its whole height,
 // so a part put into a hole has room at every height. The bed and the parts are rasters. Parts go in from the
