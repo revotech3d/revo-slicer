@@ -44,6 +44,17 @@ jobs:
         with:
           lfs: 'false'
 
+      - name: '[r]evo – RevoEngine'
+        if: ${{ !(runner.os == 'macOS' && inputs.macos-combine-only) }}
+        shell: bash
+        run: |
+          cmake -S revo-engine -B build-engine -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-engine --config Release -j 4
+          mkdir -p resources/revo-engine
+          rm -f resources/revo-engine/revo-engine resources/revo-engine/revo-engine.exe
+          if [ "$RUNNER_OS" = "Windows" ]; then cp build-engine/Release/revo-engine.exe resources/revo-engine/; else cp build-engine/revo-engine resources/revo-engine/; fi
+          ls -l resources/revo-engine
+
       - name: load cached deps
         if: ${{ !(runner.os == 'macOS' && inputs.macos-combine-only) }}
         uses: actions/cache@v6
