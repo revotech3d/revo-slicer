@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Printer Connection Required</title>
+<link rel="stylesheet" type="text/css" href="css/home.css" />
+<link rel="stylesheet" type="text/css" href="css/dark.css" />
+<script type="text/javascript" src="../include/i18n.js"></script>	
+<script type="text/javascript" src="../include/jquery-3.6.0.min.js"></script>
+<script type="text/javascript" src="../homepage/js/json2.js"></script>
+<script type="text/javascript" src="../homepage/js/globalapi.js"></script>
+<script type="text/javascript" src="../homepage/js/home.js"></script>
+</head>
+<body onLoad="OnInit()">
+    <div class="container">
+        <h1 data-i18n="printer_connection">Printer Connection</h1>
+        <p data-i18n="printer_connection_setup">Please set up your printer connection to view the device.</p>
+        <!-- [r]evo Slicer: połączenie z maszyną Revon przez kreator (adres, login i PIN kierownika) -->
+        <p><button id="revo-connect" data-i18n="revo_connect" style="font-size:16px;padding:10px 22px;border-radius:8px;border:0;background:#7DB5FF;color:#0E0F11;font-weight:600;cursor:pointer"
+            onclick="try{window.wx.postMessage('revo_connect')}catch(e){}">Connect to printer</button></p>
+    </div>
+</body>
+</html>

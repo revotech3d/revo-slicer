@@ -1,0 +1,14 @@
+{
+	"type": "process",
+	"name": "0.30mm Belt Long Part @Revon 0.6 nozzle",
+	"renamed_from": "0.30mm Example Belt Long Part @Revon 0.6 nozzle",
+	"inherits": "0.20mm Belt Long Part @Revon",
+	"from": "system",
+	"setting_id": "yUgUXMj7lUAn92uA",
+	"instantiation": "true",
+	"layer_height": "0.3",
+	"initial_layer_print_height": "0.3",
+	"compatible_printers": [
+		"Revon Belt 350x350x300 0.6 nozzle"
+	]
+}

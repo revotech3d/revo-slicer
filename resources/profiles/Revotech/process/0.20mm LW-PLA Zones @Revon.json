@@ -1,0 +1,37 @@
+{
+	"type": "process",
+	"name": "0.20mm LW-PLA Zones @Revon",
+	"renamed_from": "0.20mm Example LW-PLA Zones @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "AgVRQa4POGsCkHmZ",
+	"instantiation": "true",
+	"zone_paint_temperatures": [
+		"5",
+		"20",
+		"10",
+		"15",
+		"25",
+		"30",
+		"-5",
+		"-10"
+	],
+	"zone_paint_flows": [
+		"100%",
+		"70%",
+		"100%",
+		"100%",
+		"100%",
+		"100%",
+		"100%",
+		"100%"
+	],
+	"zone_paint_gradient": "6",
+	"zone_paint_depth": "0",
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}

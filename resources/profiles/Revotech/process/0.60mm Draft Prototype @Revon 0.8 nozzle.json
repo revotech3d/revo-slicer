@@ -1,0 +1,17 @@
+{
+	"type": "process",
+	"name": "0.60mm Draft Prototype @Revon 0.8 nozzle",
+	"renamed_from": "0.60mm Example Draft Prototype @Revon 0.8 nozzle",
+	"inherits": "0.30mm Draft Prototype @Revon",
+	"from": "system",
+	"setting_id": "KWpr3eI5LILpeT6z",
+	"instantiation": "true",
+	"layer_height": "0.6",
+	"initial_layer_print_height": "0.6",
+	"compatible_printers": [
+		"Revon 600x600x600 0.8 nozzle",
+		"Revon 600x600x400 0.8 nozzle",
+		"Revon 1200x600x500 0.8 nozzle",
+		"Revon Belt 350x350x300 0.8 nozzle"
+	]
+}

@@ -1,0 +1,18 @@
+{
+	"type": "process",
+	"name": "0.20mm Half-Height Walls @Revon",
+	"renamed_from": "0.20mm Example Half-Height Walls @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "ZwqRgymcbIVnwQ4l",
+	"instantiation": "true",
+	"outer_wall_half_layers": "1",
+	"wall_loops": "3",
+	"seam_position": "back",
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}

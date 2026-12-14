@@ -1,0 +1,17 @@
+{
+	"type": "process",
+	"name": "0.30mm Torus @Revon 0.6 nozzle",
+	"renamed_from": "0.30mm Example Torus @Revon 0.6 nozzle",
+	"inherits": "0.20mm Torus @Revon",
+	"from": "system",
+	"setting_id": "84jangUdvp86sgtj",
+	"instantiation": "true",
+	"layer_height": "0.3",
+	"initial_layer_print_height": "0.3",
+	"compatible_printers": [
+		"Revon 600x600x600 0.6 nozzle",
+		"Revon 600x600x400 0.6 nozzle",
+		"Revon 1200x600x500 0.6 nozzle",
+		"Revon Belt 350x350x300 0.6 nozzle"
+	]
+}

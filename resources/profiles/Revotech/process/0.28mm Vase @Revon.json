@@ -1,0 +1,27 @@
+{
+	"type": "process",
+	"name": "0.28mm Vase @Revon",
+	"renamed_from": "0.28mm Example Vase @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "GfmTrdDGKXQvOfqJ",
+	"instantiation": "true",
+	"layer_height": "0.28",
+	"spiral_mode": "1",
+	"spiral_mode_smooth": "1",
+	"bottom_shell_layers": "4",
+	"wall_loops": "1",
+	"top_shell_layers": "0",
+	"sparse_infill_density": "0%",
+	"outer_wall_line_width": "0.6",
+	"outer_wall_speed": [
+		"60",
+		"60"
+	],
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}

@@ -1,0 +1,21 @@
+{
+	"type": "process",
+	"name": "0.20mm Watertight @Revon",
+	"renamed_from": "0.20mm Example Watertight @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "iHot33kRf0wsFzLa",
+	"instantiation": "true",
+	"wall_loops": "4",
+	"top_shell_layers": "5",
+	"bottom_shell_layers": "5",
+	"print_flow_ratio": "1.05",
+	"seam_position": "aligned",
+	"sparse_infill_density": "20%",
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}

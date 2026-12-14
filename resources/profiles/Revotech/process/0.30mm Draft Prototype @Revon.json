@@ -1,0 +1,21 @@
+{
+	"type": "process",
+	"name": "0.30mm Draft Prototype @Revon",
+	"renamed_from": "0.30mm Example Draft Prototype @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "bg11C5mecS8G1Zt6",
+	"instantiation": "true",
+	"layer_height": "0.3",
+	"wall_loops": "2",
+	"top_shell_layers": "3",
+	"bottom_shell_layers": "3",
+	"sparse_infill_density": "10%",
+	"sparse_infill_pattern": "grid",
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}

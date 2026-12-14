@@ -1,0 +1,14 @@
+{
+	"type": "process",
+	"name": "0.40mm Belt Endless Cloth @Revon 0.8 nozzle",
+	"renamed_from": "0.40mm Example Belt Endless Cloth @Revon 0.8 nozzle",
+	"inherits": "0.20mm Belt Endless Cloth @Revon",
+	"from": "system",
+	"setting_id": "s2NbSSpFC6w4fX0F",
+	"instantiation": "true",
+	"layer_height": "0.4",
+	"initial_layer_print_height": "0.4",
+	"compatible_printers": [
+		"Revon Belt 350x350x300 0.8 nozzle"
+	]
+}

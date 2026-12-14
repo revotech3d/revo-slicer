@@ -1,0 +1,16 @@
+{
+	"type": "process",
+	"name": "0.20mm Overhang Shelf @Revon",
+	"renamed_from": "0.20mm Example Overhang Shelf @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "EA3j3kzr8ciiub1I",
+	"instantiation": "true",
+	"arc_overhangs": "1",
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}

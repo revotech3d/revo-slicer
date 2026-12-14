@@ -43,9 +43,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          repository: revotech3d/revo-slicer-dev
-          ref: ${{ vars.REVO_SRC_REF || 'revo' }}
-          ssh-key: ${{ secrets.REVO_SRC_KEY }}
           lfs: 'false'
           # The wait check compares the merge commit with its first parent.
           fetch-depth: ${{ startsWith(inputs.os, 'macos-') && 2 || 1 }}
@@ -113,9 +110,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          repository: revotech3d/revo-slicer-dev
-          ref: ${{ vars.REVO_SRC_REF || 'revo' }}
-          ssh-key: ${{ secrets.REVO_SRC_KEY }}
           sparse-checkout: scripts/ci_deps_cache.sh
           sparse-checkout-cone-mode: false
 
@@ -157,9 +151,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          repository: revotech3d/revo-slicer-dev
-          ref: ${{ vars.REVO_SRC_REF || 'revo' }}
-          ssh-key: ${{ secrets.REVO_SRC_KEY }}
           sparse-checkout: scripts/ci_macos_admission.py
           sparse-checkout-cone-mode: false
 

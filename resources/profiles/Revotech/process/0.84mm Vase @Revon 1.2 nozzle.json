@@ -1,0 +1,17 @@
+{
+	"type": "process",
+	"name": "0.84mm Vase @Revon 1.2 nozzle",
+	"renamed_from": "0.84mm Example Vase @Revon 1.2 nozzle",
+	"inherits": "0.28mm Vase @Revon",
+	"from": "system",
+	"setting_id": "0IfpN4fCmcDmRDTg",
+	"instantiation": "true",
+	"layer_height": "0.84",
+	"initial_layer_print_height": "0.84",
+	"compatible_printers": [
+		"Revon 600x600x600 1.2 nozzle",
+		"Revon 600x600x400 1.2 nozzle",
+		"Revon 1200x600x500 1.2 nozzle",
+		"Revon Belt 350x350x300 1.2 nozzle"
+	]
+}

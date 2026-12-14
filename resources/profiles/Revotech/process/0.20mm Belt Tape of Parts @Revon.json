@@ -1,0 +1,18 @@
+{
+	"type": "process",
+	"name": "0.20mm Belt Tape of Parts @Revon",
+	"inherits": "0.20mm Standard @Revon Belt 0.4 nozzle",
+	"from": "system",
+	"setting_id": "NipfRwmiOZPhLknD",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Revon Belt 350x350x300 0.4 nozzle"
+	],
+	"flat_belt_mode": "sequential",
+	"flat_belt_copies": "20",
+	"flat_belt_object_gap": "8",
+	"print_sequence": "by object",
+	"flat_belt_perforation": "1",
+	"flat_belt_perforation_links": "2",
+	"flat_belt_perforation_width": "10"
+}

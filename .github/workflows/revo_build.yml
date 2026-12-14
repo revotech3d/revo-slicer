@@ -1,4 +1,4 @@
-# The source is private (revotech3d/revo-slicer-dev); this public repo only builds it and publishes the installers.
+# Builds [r]evo Slicer from this repository and publishes the installers.
 # [r]evo Slicer – builds for Windows (x64) and macOS (Apple Silicon only). Linux is not supported.
 name: Revo Slicer – build
 on:
@@ -27,10 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          repository: revotech3d/revo-slicer-dev
-          ref: ${{ vars.REVO_SRC_REF || 'revo' }}
-          ssh-key: ${{ secrets.REVO_SRC_KEY }}
       - name: REVO_SLICER_VERSION must equal the release version
         run: |
           v=$(grep 'set(REVO_SLICER_VERSION' version.inc | cut -d '"' -f2)

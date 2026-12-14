@@ -1,0 +1,19 @@
+{
+	"type": "process",
+	"name": "0.20mm Bracket @Revon",
+	"renamed_from": "0.20mm Example Bracket @Revon",
+	"inherits": "0.20mm Standard @Revon",
+	"from": "system",
+	"setting_id": "pqVGRN5MscVpwzJ6",
+	"instantiation": "true",
+	"stress_aligned_infill": "1",
+	"sparse_infill_pattern": "rectilinear",
+	"sparse_infill_density": "30%",
+	"wall_loops": "4",
+	"compatible_printers": [
+		"Revon 600x600x600 0.4 nozzle",
+		"Revon 600x600x400 0.4 nozzle",
+		"Revon 1200x600x500 0.4 nozzle",
+		"Revon Belt 350x350x300 0.4 nozzle"
+	]
+}
