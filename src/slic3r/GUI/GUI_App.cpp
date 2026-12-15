@@ -1166,7 +1166,7 @@ void GUI_App::post_init()
             if (!cw_showed)
                 this->check_legacy_user_filament_presets(false);
             const auto cloud_provider = get_printer_cloud_provider();
-            if (is_user_login(cloud_provider) && !app_config->get_stealth_mode()) {
+            if (is_user_login(cloud_provider) && !revo_cloud_blocked(cloud_provider)) {
               // this->check_privacy_version(0);
               request_user_handle(0, cloud_provider);
             }
@@ -2151,7 +2151,7 @@ bool GUI_App::hot_reload_network_plugin()
                             << ", m_agent = " << (m_agent ? "valid" : "null")
                             << ", version = " << loaded_version;
 
-    if (success && m_agent && m_device_manager && !app_config->get_stealth_mode()) {
+    if (success && m_agent && m_device_manager && !revo_cloud_blocked(BBL_CLOUD_PROVIDER)) {
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ": connecting to cloud server";
         m_agent->connect_server();
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ": re-subscribing to cloud printers";
@@ -6347,17 +6347,26 @@ void GUI_App::on_cloud_web_session_minted(const std::string& state, uint64_t gen
         home->load_cloud_url(from_u8(orca->build_web_session_complete_url(token_hash, state)));
 }
 
+// [r]evo: the slicer stays in stealth mode (no Orca cloud), except Bambu Cloud once the user
+// turned it on (Preferences > Online, or the "Log in to Bambu Lab" entry), so Bambu printers work.
+bool GUI_App::revo_cloud_blocked(const std::string& provider) const
+{
+    if (provider == BBL_CLOUD_PROVIDER && app_config->has_cloud_provider(BBL_CLOUD_PROVIDER))
+        return false;
+    return app_config->get_stealth_mode();
+}
+
 void GUI_App::on_user_login_handle(wxCommandEvent &evt)
 {
     if (!m_agent) { return; }
-    if (app_config->get_stealth_mode()) {
-        BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ": stealth mode enabled, skipping cloud connection";
-        return;
-    }
 
     int online_login = evt.GetInt();
     std::string provider = evt.GetString().ToStdString();
     if (provider.empty()) provider = ORCA_CLOUD_PROVIDER;
+    if (revo_cloud_blocked(provider)) {
+        BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ": stealth mode enabled, skipping cloud connection";
+        return;
+    }
 
     // Reset 401 grace period so transient token-propagation 401s
     // during login warmup don't trigger immediate logout.
@@ -7133,7 +7142,7 @@ void GUI_App::on_check_privacy_update(wxCommandEvent& evt)
 
 void GUI_App::check_privacy_version(int online_login, const std::string& provider)
 {
-    if (app_config->get_stealth_mode()) {
+    if (revo_cloud_blocked(provider)) {
         request_user_handle(online_login);
         return;
     }
