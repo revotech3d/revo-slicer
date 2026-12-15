@@ -356,17 +356,17 @@ FunctionEnd
   !insertmacro R_PX $2 400
   System::Call 'user32::SetWindowPos(p $R_DLG, p 0, i 0, i 0, i r1, i r2, i 0x0014)'
   SetCtlColors $R_DLG "" 0E0F11
-  !insertmacro R_LABEL $0 606 8 24 24 "✕" 6E747C transparent $R_FONTS
+  !insertmacro R_LABEL $0 606 8 24 24 "${U+2715}" 6E747C transparent $R_FONTS
   ${NSD_OnClick} $0 R_Close
   ${NSD_CreateTimer} R_Stretch 1
 !macroend
 
 Function R_StartShow
   !insertmacro R_COMMON
-  !insertmacro R_LABEL $0 38 276 300 18 "Instalując akceptujesz licencję AGPL-3.0" 9AA1A9 transparent $R_FONT
+  !insertmacro R_LABEL $0 38 276 300 18 "Instaluj${U+0105}c akceptujesz licencj${U+0119} AGPL-3.0" 9AA1A9 transparent $R_FONT
   ${NSD_OnClick} $0 R_License
   !insertmacro R_LABEL $R_PATH 36 348 380 20 "$INSTDIR" C9CED4 16181B $R_FONT
-  !insertmacro R_LABEL $0 418 346 50 22 "Zmień" 9AA1A9 16181B $R_FONT
+  !insertmacro R_LABEL $0 418 346 50 22 "Zmie${U+0144}" 9AA1A9 16181B $R_FONT
   ${NSD_OnClick} $0 R_Browse
   !insertmacro R_BITMAP $0 480 338 124 40 btn_install
   ${NSD_OnClick} $0 R_Next
@@ -400,6 +400,8 @@ Function R_InstShow
   ShowWindow $5 ${SW_HIDE}
   GetDlgItem $5 $0 1027
   ShowWindow $5 ${SW_HIDE}
+  ; MUI shows the stock Back button again on this page
+  !insertmacro R_HIDE 3
 FunctionEnd
 
 Function R_DoneShow
