@@ -20,6 +20,21 @@ jobs:
           [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size)
           $bmp.Save("$PWD\start.png")
           "Instalator zyje: $(-not $p.HasExited)"
+          Add-Type @"
+          using System; using System.Text; using System.Runtime.InteropServices;
+          public class W { public delegate bool CB(IntPtr h, IntPtr l);
+           [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr p, CB c, IntPtr l);
+           [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
+           [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
+           [DllImport("user32.dll")] public static extern int GetDlgCtrlID(IntPtr h);
+           [DllImport("user32.dll")] public static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+           [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+           public struct R { public int L,T,Rr,B; }
+           public static void Dump(IntPtr top){ R r; GetWindowRect(top,out r); Console.WriteLine("TOP "+r.L+","+r.T+" "+(r.Rr-r.L)+"x"+(r.B-r.T));
+            EnumChildWindows(top,(h,l)=>{ R q; GetWindowRect(h,out q); var c=new StringBuilder(64); GetClassName(h,c,64);
+             Console.WriteLine(h+" par="+GetParent(h)+" id="+GetDlgCtrlID(h)+" "+c+" vis="+IsWindowVisible(h)+" "+q.L+","+q.T+" "+(q.Rr-q.L)+"x"+(q.B-q.T)); return true;},IntPtr.Zero);}}
+          "@
+          $p.Refresh(); [W]::Dump($p.MainWindowHandle)
           Stop-Process $p -Force -ErrorAction SilentlyContinue
       - name: Instalacja cicha
         shell: pwsh
