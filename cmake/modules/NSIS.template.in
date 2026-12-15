@@ -266,6 +266,9 @@ Function R_GUIInit
   System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 33, p r6, i 4)'
   System::Free $6
   SetCtlColors $HWNDPARENT "" 0E0F11
+  ; pages are laid out in placeholder 1018; NSIS reads its rect right after this callback
+  GetDlgItem $1 $HWNDPARENT 1018
+  System::Call 'user32::SetWindowPos(p r1, p 0, i 0, i 0, i r2, i r3, i 0x0014)'
 
   !insertmacro R_HIDE 1
   !insertmacro R_HIDE 2
@@ -294,6 +297,17 @@ Function R_Fill
   !insertmacro R_PX $2 640
   !insertmacro R_PX $3 400
   System::Call 'user32::SetWindowPos(p r0, p 0, i 0, i 0, i r2, i r3, i 0x0014)'
+  ; nsDialogs sizes its page from placeholder 1018 (a child of the main window) – stretch it
+  GetDlgItem $1 $HWNDPARENT 1018
+  System::Call 'user32::SetWindowPos(p r1, p 0, i 0, i 0, i r2, i r3, i 0x0014)'
+FunctionEnd
+
+; NSIS puts the page back into the stock wizard rect when it shows it; stretch it once it is up
+Function R_Stretch
+  ${NSD_KillTimer} R_Stretch
+  !insertmacro R_PX $1 640
+  !insertmacro R_PX $2 400
+  System::Call 'user32::SetWindowPos(p $R_DLG, p 0, i 0, i 0, i r1, i r2, i 0x0014)'
 FunctionEnd
 
 Function R_Next
@@ -338,9 +352,13 @@ FunctionEnd
   Call R_Fill
   nsDialogs::Create 1018
   Pop $R_DLG
+  !insertmacro R_PX $1 640
+  !insertmacro R_PX $2 400
+  System::Call 'user32::SetWindowPos(p $R_DLG, p 0, i 0, i 0, i r1, i r2, i 0x0014)'
   SetCtlColors $R_DLG "" 0E0F11
   !insertmacro R_LABEL $0 606 8 24 24 "✕" 6E747C transparent $R_FONTS
   ${NSD_OnClick} $0 R_Close
+  ${NSD_CreateTimer} R_Stretch 1
 !macroend
 
 Function R_StartShow
@@ -971,6 +989,8 @@ Section -FinishComponents
 
   addremove_installed:
 !endif
+  ; [r]evo: go straight to our finish screen, no stock "Completed" page
+  SetAutoClose true
 SectionEnd
 ;--- End of Add/Remove callback functions ---
 
