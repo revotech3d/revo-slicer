@@ -5,6 +5,7 @@
 #include "libslic3r/Thread.hpp"
 
 #include "slic3r/Utils/WxFontUtils.hpp"
+#include "slic3r/Utils/CloudProvider.hpp"
 
 #include "GUI.hpp"
 #include "GUI_App.hpp"
@@ -379,8 +380,13 @@ SelectMachinePopup::SelectMachinePopup(wxWindow *parent)
 
     m_panel_ping_code = new PinCodePanel(m_scrolledWindow, 0, wxID_ANY, wxDefaultPosition, SELECT_MACHINE_ITEM_SIZE);
     m_panel_direct_connection = new PinCodePanel(m_scrolledWindow, 1, wxID_ANY, wxDefaultPosition, SELECT_MACHINE_ITEM_SIZE);
+    // [r]evo: our home page has no account login, so a printer bound to a Bambu Lab account could
+    // not stay connected. Offer the login here, only while nobody is logged in.
+    m_panel_login = new PinCodePanel(m_scrolledWindow, 2, wxID_ANY, wxDefaultPosition, SELECT_MACHINE_ITEM_SIZE);
+    m_panel_login->Show(false); // set in Popup()
 
     m_sizxer_scrolledWindow->Add(own_title, 0, wxEXPAND | wxLEFT, FromDIP(15));
+    m_sizxer_scrolledWindow->Add(m_panel_login, 0, wxEXPAND, 0);
     m_sizxer_scrolledWindow->Add(m_sizer_my_devices, 0, wxEXPAND, 0);
     m_sizxer_scrolledWindow->Add(m_panel_ping_code, 0, wxEXPAND, 0);
     m_sizxer_scrolledWindow->Add(m_panel_direct_connection, 0, wxEXPAND, 0);
@@ -416,6 +422,13 @@ void SelectMachinePopup::Popup(wxWindow *WXUNUSED(focus))
     }
 
     const std::string provider = wxGetApp().get_printer_cloud_provider();
+    if (m_panel_login) {
+        const bool want = provider == BBL_CLOUD_PROVIDER && !wxGetApp().is_user_login(provider);
+        if (m_panel_login->IsShown() != want) {
+            m_panel_login->Show(want);
+            m_scrolledWindow->Layout();
+        }
+    }
     if (wxGetApp().is_user_login(provider)) {
         if (!get_print_info_thread) {
             get_print_info_thread = new boost::thread(Slic3r::create_thread([this, token = std::weak_ptr<int>(m_token), provider] {
@@ -889,6 +902,14 @@ void SelectMachinePopup::OnLeftUp(wxMouseEvent &event)
             wxGetApp().popup_ping_bind_dialog();
         }
 
+        // [r]evo: Bambu Lab account login
+        if (m_panel_login->IsShown()) {
+            auto lg_rect = m_panel_login->ClientToScreen(wxPoint(0, 0));
+            if (mouse_pos.x > lg_rect.x && mouse_pos.y > lg_rect.y && mouse_pos.x < (lg_rect.x + m_panel_login->GetSize().x) && mouse_pos.y < (lg_rect.y + m_panel_login->GetSize().y)) {
+                wxGetApp().request_login(true, wxGetApp().get_printer_cloud_provider());
+            }
+        }
+
         //bind with access code
         auto dc_rect = m_panel_direct_connection->ClientToScreen(wxPoint(0, 0));
         if (mouse_pos.x > dc_rect.x && mouse_pos.y > dc_rect.y && mouse_pos.x < (dc_rect.x + m_panel_direct_connection->GetSize().x) && mouse_pos.y < (dc_rect.y + m_panel_direct_connection->GetSize().y)) {
@@ -1075,6 +1096,7 @@ PinCodePanel::PinCodePanel(wxWindow* parent, int type, wxWindowID winid /*= wxID
      wxString txt;
      if (m_type == 0) {txt = _L("Bind with Pin Code");}
      else if (m_type == 1) {txt = _L("Bind with Access Code");}
+     else if (m_type == 2) {txt = _L("Log in to Bambu Lab");}
 
      WxFontUtils::get_suitable_font_size(0.5 * size.GetHeight(), dc);
      auto txt_size = dc.GetTextExtent(txt);
@@ -1107,6 +1129,9 @@ PinCodePanel::PinCodePanel(wxWindow* parent, int type, wxWindowID winid /*= wxID
      else if (m_type == 1) {
          InputIpAddressDialog dlgo;
          dlgo.ShowModal();
+     }
+     else if (m_type == 2) {
+         wxGetApp().request_login(true, wxGetApp().get_printer_cloud_provider());
      }
  }
 
