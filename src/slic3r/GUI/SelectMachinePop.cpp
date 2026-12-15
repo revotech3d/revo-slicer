@@ -38,6 +38,7 @@
 #include "slic3r/GUI/Widgets/TextInput.hpp"
 #include "slic3r/GUI/Auxiliary.hpp"
 #include "libslic3r/Preset.hpp"
+#include "libslic3r/AppConfig.hpp"
 #include <cstddef>
 #include <cstring>
 #include <wx/progdlg.h>
@@ -60,6 +61,21 @@
 #include <wx/textctrl.h>
 
 namespace Slic3r { namespace GUI {
+
+// [r]evo: the Online preferences page (where Bambu Cloud is switched on) is hidden, so the
+// Bambu login entry enables the provider itself and rebuilds the network agent before logging in.
+static void revo_bambu_login()
+{
+    GUI_App&          app      = wxGetApp();
+    const std::string provider = app.get_printer_cloud_provider();
+    if (provider == BBL_CLOUD_PROVIDER && !app.app_config->has_cloud_provider(provider)) {
+        app.app_config->add_cloud_provider(provider);
+        app.app_config->save();
+        app.restart_networking();
+    }
+    app.request_login(true, provider);
+}
+
 
 wxDEFINE_EVENT(EVT_UPDATE_WINDOWS_POSITION, wxCommandEvent);
 wxDEFINE_EVENT(EVT_FINISHED_UPDATE_MACHINE_LIST, wxCommandEvent);
@@ -906,7 +922,7 @@ void SelectMachinePopup::OnLeftUp(wxMouseEvent &event)
         if (m_panel_login->IsShown()) {
             auto lg_rect = m_panel_login->ClientToScreen(wxPoint(0, 0));
             if (mouse_pos.x > lg_rect.x && mouse_pos.y > lg_rect.y && mouse_pos.x < (lg_rect.x + m_panel_login->GetSize().x) && mouse_pos.y < (lg_rect.y + m_panel_login->GetSize().y)) {
-                wxGetApp().request_login(true, wxGetApp().get_printer_cloud_provider());
+                revo_bambu_login();
             }
         }
 
@@ -1131,7 +1147,7 @@ PinCodePanel::PinCodePanel(wxWindow* parent, int type, wxWindowID winid /*= wxID
          dlgo.ShowModal();
      }
      else if (m_type == 2) {
-         wxGetApp().request_login(true, wxGetApp().get_printer_cloud_provider());
+         revo_bambu_login();
      }
  }
 
