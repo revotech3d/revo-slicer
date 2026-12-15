@@ -635,6 +635,13 @@ if (APPLE)
         )
 endif ()
 
+# [r]evo: newer macOS SDKs (Xcode 26) declare CGToneMapping (macOS 15+) inside a struct that the
+# CoreGraphics headers pulled in by ModelIO.mm use; with a macOS 12 deployment target that is an
+# -Werror=unguarded-availability-new error inside Apple's own header. Keep it a warning.
+if (APPLE)
+    set_source_files_properties(Format/ModelIO.mm MacUtils.mm PROPERTIES COMPILE_OPTIONS "-Wno-error=unguarded-availability-new")
+endif ()
+
 add_library(libslic3r STATIC ${lisbslic3r_sources}
     "${CMAKE_CURRENT_BINARY_DIR}/libslic3r_version.h"
     ${OpenVDBUtils_SOURCES})
