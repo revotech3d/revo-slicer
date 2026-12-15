@@ -314,7 +314,7 @@ Function R_Stretch
   !insertmacro R_PX $2 400
   System::Call 'user32::SetWindowPos(p $R_DLG, p 0, i 0, i 0, i r1, i r2, i 0x0014) i.r3 ?e'
   Pop $4
-  FileOpen $5 "$TEMP\revo.log" a
+  FileOpen $5 "$TEMP\revo2.log" w
   FileWrite $5 "stretch dlg=$R_DLG w=$1 h=$2 ret=$3 err=$4 dpi=$R_DPI$\r$\n"
   FileClose $5
 FunctionEnd
