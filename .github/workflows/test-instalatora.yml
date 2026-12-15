@@ -6,7 +6,7 @@ jobs:
     steps:
       - name: Pobierz instalator
         shell: pwsh
-        run: gh release download v1.0.20 -R revotech3d/revo-slicer -p "*.exe" -D inst
+        run: if (-not (Test-Path inst)) { gh release download v1.0.20 -R revotech3d/revo-slicer -p "*.exe" -D inst }
         env: { GH_TOKEN: "${{ github.token }}" }
       - name: Zrzut okna instalatora
         shell: pwsh
