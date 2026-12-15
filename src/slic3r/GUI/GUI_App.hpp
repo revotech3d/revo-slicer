@@ -869,6 +869,7 @@ public:
     bool            check_networking_version();
     void            cancel_networking_install();
     void            restart_networking();
+    bool            revo_cloud_blocked(const std::string& provider) const;
     void            check_config_updates_from_updater() { check_updates(false); }
 
     void            show_network_plugin_download_dialog(bool is_update = false);

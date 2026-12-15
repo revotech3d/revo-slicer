@@ -2209,31 +2209,36 @@ void PreferencesDialog::create_items()
     //////////////////////////
     //// ONLINE TAB
     /////////////////////////////////////
-    // [r]evo: zakładka Online (konta Bambu/Orca Cloud, regiony, wtyczka sieciowa) nas nie dotyczy –
-    // kontrolki powstają (inne miejsca z nich korzystają), ale strona jest ukryta i nie ma jej w zakładkach
-    wxFlexGridSizer* revo_hidden_online = new wxFlexGridSizer(1, 1, v_gap, 0);
-    g_sizer = revo_hidden_online;
+    // [r]evo: zakładka Online pokazuje tylko Bambu Cloud, aktualizacje i wtyczkę sieciową;
+    // kontrolki połączenia (region, Orca Cloud) powstają, ale są ukryte
+    m_tab_index[PreferencesTab::Online] = m_pref_tabs->AppendItem(_L("Online"));
+    f_sizers.push_back(new wxFlexGridSizer(1, 1, v_gap, 0));
+    g_sizer = f_sizers.back();
     g_sizer->AddGrowableCol(0, 1);
 
-    //// ONLINE > Connection
-    g_sizer->Add(create_item_title(_L("Connection")), 1, wxEXPAND);
+    //// ONLINE > Connection (hidden; other code reads these controls)
+    wxFlexGridSizer* revo_hidden_conn = new wxFlexGridSizer(1, 1, v_gap, 0);
+    auto item_connection_title = create_item_title(_L("Connection"));
+    revo_hidden_conn->Add(item_connection_title, 1, wxEXPAND);
 
     auto item_region           = create_item_region_combobox(_L("Login region"), "");
-    g_sizer->Add(item_region);
+    revo_hidden_conn->Add(item_region);
  
     auto item_stealth_mode     = create_item_checkbox(_L("Stealth mode"), _L("This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n\nNote: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."), "stealth_mode");
     // [r]evo Slicer: tryb prywatny zawsze włączony – bez przełącznika
-    g_sizer->Add(item_stealth_mode);
-    g_sizer->Hide(item_stealth_mode);
+    revo_hidden_conn->Add(item_stealth_mode);
 
     auto item_hide_login_side_panel = create_item_checkbox(_L("Hide login side panel"), _L("Hide the login side panel on the home page."), "hide_login_side_panel");
-    g_sizer->Add(item_hide_login_side_panel);
+    revo_hidden_conn->Add(item_hide_login_side_panel);
 
     auto item_network_test     = create_item_button(_L("Network test"), _L("Test") + " " + dots, "", _L("Open Network Test"), []() {
         NetworkTestDialog dlg(wxGetApp().mainframe);
         dlg.ShowModal();
     });
-    g_sizer->Add(item_network_test);
+    revo_hidden_conn->Add(item_network_test);
+
+    sizer_page->Add(revo_hidden_conn, 0, wxEXPAND);
+    revo_hidden_conn->Show(false);
 
     //// ONLINE > Cloud Providers
     g_sizer->Add(create_item_title(_L("Cloud Providers")), 1, wxEXPAND);
@@ -2251,7 +2256,7 @@ void PreferencesDialog::create_items()
     g_sizer->Add(item_user_sync);
 
     if (app_config->get_stealth_mode()) {
-        if (m_bambu_cloud_checkbox)      m_bambu_cloud_checkbox->Enable(false);
+        // [r]evo: Bambu Cloud stays switchable even though stealth mode is forced on
         if (m_sync_user_preset_checkbox) m_sync_user_preset_checkbox->Enable(false);
     }
 
@@ -2281,7 +2286,6 @@ void PreferencesDialog::create_items()
 
     g_sizer->AddSpacer(FromDIP(10));
     sizer_page->Add(g_sizer, 0, wxEXPAND);
-    revo_hidden_online->Show(false);
 
     //////////////////////////
     //// ASSOCIATE TAB 
