@@ -1,12 +1,18 @@
 name: Test instalatora Windows
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: 'ID przebiegu buildu (puste = wydanie v1.0.20)', required: false, default: '' }
 jobs:
   test:
     runs-on: windows-latest
     steps:
       - name: Pobierz instalator
         shell: pwsh
-        run: gh release download v1.0.20 -R revotech3d/revo-slicer -p "*.exe" -D inst
+        run: |
+          if ("${{ inputs.run }}") { gh run download ${{ inputs.run }} -R revotech3d/revo-slicer -p "*Windows*" -D art; New-Item -ItemType Directory inst | Out-Null; Get-ChildItem art -Recurse -Filter *.exe | Where-Object Name -match "RevoSlicer" | Select-Object -First 1 | Copy-Item -Destination inst }
+          else { gh release download v1.0.20 -R revotech3d/revo-slicer -p "*.exe" -D inst }
+          Get-ChildItem inst
         env: { GH_TOKEN: "${{ github.token }}" }
       - name: Zrzut okna instalatora
         shell: pwsh
