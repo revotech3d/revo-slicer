@@ -21,7 +21,7 @@ css=f'''@font-face{{font-family:B;src:url(data:font/woff2;base64,{b(F+'/barlow-s
 .chk{{width:16px;height:16px;border-radius:3px;background:#3d8bff;color:#fff;font:11px/16px sans-serif;text-align:center}}
 .chk.off{{background:#0E0F11;border:1px solid #4a525c;width:14px;height:14px}}'''
 top=f'<div class=glow></div><div class=logo>{logo}</div><div class=k>SLICER</div><img class=m src="data:image/png;base64,{b(IMG)}">'
-P={'start':top+'<div class=h>Czasem ewolucja.<br>Czasem <span style="color:#3d8bff">[r]</span>ewolucja.</div><div class=s>[r]evo Slicer to slicer Revotech na bazie Orca Slicer, zrobiony wyłącznie pod drukarki Revon.</div><div class=bar><div class=pl>Folder instalacji</div></div>',
+P={'start':top+'<div class=h>Czasem ewolucja.<br>Czasem <span style="color:#3d8bff">[r]</span>ewolucja.</div><div class=s>Darmowy slicer Revotech na bazie Orca Slicer. Działa z każdą drukarką z Klipperem, a z drukarkami Revon od razu.</div><div class=bar><div class=pl>Folder instalacji</div></div>',
 'install':top+'<div class=h>Instaluję…</div><div class=s>Kopiuję pliki i profile maszyn Revon. To potrwa około minuty.</div><div class=bar></div>',
 'done':top+'<div class=h>Gotowe</div><div class=s>[r]evo Slicer jest zainstalowany. Skrót znajdziesz na pulpicie i w menu Start.</div><div class=bar></div>'}
 for k,v in P.items(): open(f'{S}/img/{k}.html','w').write(f'<!doctype html><meta charset=utf-8><style>{css}</style><div class=w>{v}</div>')
