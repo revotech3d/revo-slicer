@@ -1382,17 +1382,16 @@ set (CPACK_NSIS_MUI_ICON "${CPACK_PACKAGE_ICON}")
 set (CPACK_NSIS_MUI_UNIICON "${CPACK_PACKAGE_ICON}")
 # Relative to the install dir: CPack's NSIS template prefixes $INSTDIR itself.
 set (CPACK_NSIS_INSTALLED_ICON_NAME "RevoSlicer.exe")
-# [r]evo look: dark welcome/finish panel and header logo (164x314 / 150x57 24-bit BMP), our name, links, run-after-install.
-set (CPACK_NSIS_MUI_WELCOMEFINISHPAGE_BITMAP "${CMAKE_SOURCE_DIR}/resources/images\\\\revo_installer_welcome.bmp")
-set (CPACK_NSIS_MUI_UNWELCOMEFINISHPAGE_BITMAP "${CMAKE_SOURCE_DIR}/resources/images\\\\revo_installer_welcome.bmp")
-set (CPACK_NSIS_MUI_HEADERIMAGE "${CMAKE_SOURCE_DIR}/resources/images\\\\revo_installer_header.bmp")
+# [r]evo installer UI: cmake/modules/NSIS.template.in (found through CMAKE_MODULE_PATH) draws one frameless
+# dark window from the bitmaps in cmake/modules/revo-installer (one set per DPI step, made by README-gen.py).
+set (CPACK_NSIS_DEFINES "!define REVO_IMG \\\"${CMAKE_SOURCE_DIR}/cmake/modules/revo-installer\\\"")
+set (CPACK_NSIS_MANIFEST_DPI_AWARE ON)
 set (CPACK_NSIS_DISPLAY_NAME "[r]evo Slicer")
 set (CPACK_NSIS_PACKAGE_NAME "[r]evo Slicer")
 set (CPACK_NSIS_BRANDING_TEXT "Revotech · revo3d.pl")
 set (CPACK_NSIS_URL_INFO_ABOUT "https://revo3d.pl/oprogramowanie/")
 set (CPACK_NSIS_HELP_LINK "https://revo3d.pl/kontakt/")
 set (CPACK_NSIS_CONTACT "biuro@revo3d.pl")
-set (CPACK_NSIS_MUI_FINISHPAGE_RUN "RevoSlicer.exe")
 set (CPACK_PACKAGE_CHECKSUM SHA256)
 set (CPACK_PACKAGE_INSTALL_REGISTRY_KEY "RevoSlicer")
 set (CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
