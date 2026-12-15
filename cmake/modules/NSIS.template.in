@@ -327,6 +327,11 @@ Function R_Browse
   nsDialogs::SelectFolderDialog "Folder instalacji" "$INSTDIR"
   Pop $0
   ${If} $0 != error
+    ; a drive root comes back as "D:\" – drop the slash so we don't get "D:\\RevoSlicer"
+    StrCpy $1 $0 1 -1
+    ${If} $1 == "\"
+      StrCpy $0 $0 -1
+    ${EndIf}
     StrCpy $1 $0 10 -10
     ${If} $1 != "RevoSlicer"
       StrCpy $0 "$0\RevoSlicer"
