@@ -102,6 +102,14 @@ public:
         s->Add(new wxStaticText(this, wxID_ANY, _L("Printer")), 0, wxLEFT | wxRIGHT, FromDIP(16));
         auto* prow = new wxBoxSizer(wxHORIZONTAL);
         m_printer = new wxChoice(this, wxID_ANY);
+        // Drukarka wybrana teraz (np. Bambu P1S albo inna z Klipperem) zostaje na liście i jest domyślna –
+        // okno nie może jej po cichu podmienić na Revona.
+        const std::string cur = pb->printers.get_selected_preset_name();
+        if (!boost::starts_with(cur, "Revon")) {
+            m_printers.push_back(cur);
+            m_printer->Append(from_u8(cur));
+            m_printer->SetSelection(0);
+        }
         for (const Preset& p : pb->printers)
             if (p.is_system && p.is_visible && boost::starts_with(p.name, "Revon")) {
                 m_printers.push_back(p.name);
@@ -180,6 +188,14 @@ private:
                 if (pla < 0 && p.name.find("PLA") != std::string::npos)
                     pla = int(m_names.size()) - 1;
             }
+        if (m_names.empty()) // inna drukarka niż Revon: wszystkie zgodne materiały
+            for (const Preset& p : pb->filaments)
+                if (p.is_visible && p.is_compatible) {
+                    m_names.push_back(p.name);
+                    m_material->Append(from_u8(p.alias.empty() ? p.name : p.alias));
+                    if (pla < 0 && p.name.find("PLA") != std::string::npos)
+                        pla = int(m_names.size()) - 1;
+                }
         if (!m_names.empty())
             m_material->SetSelection(pla >= 0 ? pla : 0);
     }
