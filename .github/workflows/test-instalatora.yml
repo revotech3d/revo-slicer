@@ -10,7 +10,7 @@ jobs:
       - name: Pobierz instalator
         shell: pwsh
         run: |
-          if ("${{ inputs.run }}") { gh run download ${{ inputs.run }} -R revotech3d/revo-slicer -p "*Windows*" -D art; New-Item -ItemType Directory inst | Out-Null; Get-ChildItem art -Recurse -Filter *.exe | Where-Object Name -match "RevoSlicer" | Select-Object -First 1 | Copy-Item -Destination inst }
+          if ("${{ inputs.run }}") { gh run download ${{ inputs.run }} -R revotech3d/revo-slicer -D art; New-Item -ItemType Directory inst | Out-Null; Get-ChildItem art -Recurse -Filter *.exe | Where-Object Name -match "RevoSlicer" | Select-Object -First 1 | Copy-Item -Destination inst }
           else { gh release download v1.0.20 -R revotech3d/revo-slicer -p "*.exe" -D inst }
           Get-ChildItem inst
         env: { GH_TOKEN: "${{ github.token }}" }
@@ -26,6 +26,36 @@ jobs:
           [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size)
           $bmp.Save("$PWD\start.png")
           "Instalator zyje: $(-not $p.HasExited)"
+          Add-Type @"
+          using System; using System.Text; using System.Runtime.InteropServices;
+          public class W { public delegate bool CB(IntPtr h, IntPtr l);
+           [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr p, CB c, IntPtr l);
+           [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
+           [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
+           [DllImport("user32.dll")] public static extern int GetDlgCtrlID(IntPtr h);
+           [DllImport("user32.dll")] public static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+           [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+           public struct R { public int L,T,Rr,B; }
+           public static void Dump(IntPtr top){ R r; GetWindowRect(top,out r); Console.WriteLine("TOP "+r.L+","+r.T+" "+(r.Rr-r.L)+"x"+(r.B-r.T));
+            EnumChildWindows(top,(h,l)=>{ R q; GetWindowRect(h,out q); var c=new StringBuilder(64); GetClassName(h,c,64);
+             Console.WriteLine(h+" par="+GetParent(h)+" id="+GetDlgCtrlID(h)+" "+c+" vis="+IsWindowVisible(h)+" "+q.L+","+q.T+" "+(q.Rr-q.L)+"x"+(q.B-q.T)); return true;},IntPtr.Zero);}}
+          "@
+          $p.Refresh(); [W]::Dump($p.MainWindowHandle)
+          Get-Content "$env:TEMP\revo.log" -ErrorAction SilentlyContinue | ForEach-Object { "LOG $_" }
+          Add-Type @"
+          using System.Runtime.InteropServices;
+          public class M { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
+           [DllImport("user32.dll")] public static extern void mouse_event(int f,int x,int y,int d,int e);
+           public static void Click(int x,int y){ SetCursorPos(x,y); mouse_event(2,0,0,0,0); mouse_event(4,0,0,0,0);} }
+          "@
+          function Shot($n){ $bmp = New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $bmp.Save("$PWD\$n.png") }
+          [M]::Click(192+542, 184+358); Start-Sleep 2; Shot "postep"
+          Start-Sleep 25; Shot "koniec"
+          [M]::Click(192+542, 184+358); Start-Sleep 6
+          "Po ZAKONCZ instalator zamkniety: $($p.HasExited)"
+          "Slicer uruchomiony: $([bool](Get-Process RevoSlicer -ErrorAction SilentlyContinue))"
+          Get-Process RevoSlicer -ErrorAction SilentlyContinue | Stop-Process -Force
+          Test-Path "C:\Program Files\RevoSlicer\RevoSlicer.exe"
           Stop-Process $p -Force -ErrorAction SilentlyContinue
       - name: Instalacja cicha
         shell: pwsh
