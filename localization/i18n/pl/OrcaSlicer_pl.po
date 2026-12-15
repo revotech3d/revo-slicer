@@ -8363,7 +8363,7 @@ msgid "Bind with Pin Code"
 msgstr "Powiąż za pomocą kodu PIN"
 
 msgid "Bind with Access Code"
-msgstr "Powiąż za pomocą kodu dostępu"
+msgstr "Połącz kodem dostępu (LAN)"
 
 msgctxt "Quit_Switching"
 msgid "Quit"
@@ -42400,3 +42400,7 @@ msgstr "Płaski pas (Revon Belt)"
 # AI Translated
 msgid "Slope angle (°)"
 msgstr "Kąt skosu (°)"
+
+# AI Translated
+msgid "Log in to Bambu Lab"
+msgstr "Zaloguj do Bambu Lab"

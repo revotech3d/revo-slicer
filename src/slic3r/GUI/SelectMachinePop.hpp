@@ -186,6 +186,7 @@ private:
     int                               m_other_devices_count{0};
     PinCodePanel*                     m_panel_ping_code{nullptr};
     PinCodePanel*                     m_panel_direct_connection{nullptr};
+    PinCodePanel*                     m_panel_login{nullptr}; // [r]evo: log in to the Bambu Lab account (Orca has it on its home page)
     wxWindow*                         m_placeholder_panel{nullptr};
     HyperLink*                        m_hyperlink{nullptr}; // ORCA
     wxBoxSizer *                      m_sizer_my_devices{nullptr};
