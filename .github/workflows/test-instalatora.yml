@@ -4,6 +4,8 @@ jobs:
   test:
     runs-on: windows-latest
     steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: inst }
       - name: Pobierz instalator
         shell: pwsh
         run: if (-not (Test-Path inst)) { gh release download v1.0.20 -R revotech3d/revo-slicer -p "*.exe" -D inst }
