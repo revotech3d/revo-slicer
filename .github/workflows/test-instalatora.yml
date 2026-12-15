@@ -35,6 +35,7 @@ jobs:
              Console.WriteLine(h+" par="+GetParent(h)+" id="+GetDlgCtrlID(h)+" "+c+" vis="+IsWindowVisible(h)+" "+q.L+","+q.T+" "+(q.Rr-q.L)+"x"+(q.B-q.T)); return true;},IntPtr.Zero);}}
           "@
           $p.Refresh(); [W]::Dump($p.MainWindowHandle)
+          Get-Content "$env:TEMP\revo.log" -ErrorAction SilentlyContinue | ForEach-Object { "LOG $_" }
           Stop-Process $p -Force -ErrorAction SilentlyContinue
       - name: Instalacja cicha
         shell: pwsh
