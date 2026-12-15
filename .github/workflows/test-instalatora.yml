@@ -58,7 +58,7 @@ jobs:
            public static void Click(int x,int y){ SetCursorPos(x,y); mouse_event(2,0,0,0,0); mouse_event(4,0,0,0,0);} }
           "@
           function Shot($n){ $bmp = New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $bmp.Save("$PWD\$n.png") }
-          [M]::Click(192+542, 184+358); Start-Sleep 2; Shot "postep"
+          [M]::Click(192+542, 184+358); Start-Sleep 2; Shot "postep"; [W]::Dump($p.MainWindowHandle)
           Start-Sleep 60; Shot "koniec"
           [M]::Click(192+542, 184+358); Start-Sleep 6
           "Po ZAKONCZ instalator zamkniety: $($p.HasExited)"
