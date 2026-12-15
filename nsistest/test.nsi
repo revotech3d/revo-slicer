@@ -7,7 +7,7 @@ Unicode true
 
   !define VERSION "1.0.20"
   !define PATCH  ""
-  !define INST_DIR "./payload"
+  !define INST_DIR "payload"
 
 ;--------------------------------
 ;Variables
@@ -42,7 +42,7 @@ Unicode true
   ;Require administrator access
   RequestExecutionLevel admin
 
-!define REVO_IMG "./img"
+!define REVO_IMG "img"
 ManifestDPIAware true
 
 
@@ -839,7 +839,7 @@ Section "-Core installation"
   ;list of directories here in sync with the RMDir commands below.
   SetOutPath "$INSTDIR"
   
-  File /r "${INST_DIR}/*.*"
+  File /r "${INST_DIR}\*.*"
   Sleep 4000
 
   ;Store installation folder
