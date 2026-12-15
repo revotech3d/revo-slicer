@@ -287,6 +287,11 @@ Function R_GUIInit
   System::Call 'user32::CreateWindowEx(i 0, t "STATIC", t "", i 0x4400000E, i 0, i 0, i r2, i r3, p $HWNDPARENT, p 0, p 0, p 0) p.r7'
   StrCpy $R_BG $7
   !insertmacro R_SETBMP $R_BG install 640 400
+  IfFileExists "$PLUGINSDIR\install_$R_SC.bmp" 0 +2
+  StrCpy $9 "exists"
+  FileOpen $5 "$TEMP\revo.log" a
+  FileWrite $5 "bg=$R_BG w2=$2 h3=$3 img=$R7 sc=$R_SC file=$9 dir=$PLUGINSDIR$\r$\n"
+  FileClose $5
   ShowWindow $R_BG ${SW_HIDE}
   StrCpy $R_RUN 1
 FunctionEnd
