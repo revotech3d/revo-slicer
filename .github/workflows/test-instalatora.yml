@@ -46,8 +46,11 @@ jobs:
           "@
           function Shot($n){ $bmp = New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $bmp.Save("$PWD\$n.png") }
           [M]::Click(192+542, 184+358); Start-Sleep 2; Shot "postep"
-          Start-Sleep 20; Shot "koniec"
-          "Po kliknieciu zyje: $(-not $p.HasExited)"
+          Start-Sleep 25; Shot "koniec"
+          [M]::Click(192+542, 184+358); Start-Sleep 6
+          "Po ZAKONCZ instalator zamkniety: $($p.HasExited)"
+          "Slicer uruchomiony: $([bool](Get-Process RevoSlicer -ErrorAction SilentlyContinue))"
+          Get-Process RevoSlicer -ErrorAction SilentlyContinue | Stop-Process -Force
           Test-Path "C:\Program Files\RevoSlicer\RevoSlicer.exe"
           Stop-Process $p -Force -ErrorAction SilentlyContinue
       - name: Instalacja cicha
