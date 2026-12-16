@@ -1,0 +1,59 @@
+# [r]evo Slicer – aktualizacja profili Revotech przez sieć.
+# Każda zmiana w resources/profiles/Revotech (np. z panelu revo3d.pl/panel/profile) pakuje paczkę
+# do wydania "profile-revotech". Slicer pyta o nią revo3d.pl/api/slicer/profile i pobiera, gdy wersja
+# w Revotech.json jest wyższa niż zainstalowana.
+name: Revo Slicer – profile OTA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "resources/profiles/Revotech/**"
+      - "resources/profiles/Revotech.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-ota
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sprawdź JSON-y
+        run: |
+          set -e
+          cd resources/profiles
+          find Revotech -name '*.json' -print0 | xargs -0 -n1 python3 -m json.tool > /dev/null
+          python3 -m json.tool Revotech.json > /dev/null
+
+      - name: Spakuj
+        run: |
+          set -e
+          cd resources/profiles
+          VER=$(python3 -c "import json;print(json.load(open('Revotech.json'))['version'])")
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          zip -qr "$GITHUB_WORKSPACE/Revotech.zip" Revotech.json Revotech
+          MSG=$(git log -1 --format=%s -- Revotech Revotech.json)
+          python3 - "$VER" "$MSG" "${{ github.sha }}" > "$GITHUB_WORKSPACE/version.json" <<'EOF'
+          import json, sys, datetime
+          print(json.dumps({"version": sys.argv[1], "changelog": sys.argv[2], "commit": sys.argv[3],
+                            "date": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")}))
+          EOF
+
+      - name: Wydanie profile-revotech
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if ! gh release view profile-revotech >/dev/null 2>&1; then
+            gh release create profile-revotech --title "Profile Revotech (OTA)" \
+              --notes "Paczka profili Revotech pobierana przez [r]evo Slicer przez sieć. Nie instaluj ręcznie." --prerelease --target main
+          fi
+          gh release upload profile-revotech Revotech.zip version.json --clobber
+          gh release edit profile-revotech --notes "Paczka profili Revotech $VER – pobierana automatycznie przez [r]evo Slicer."
