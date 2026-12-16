@@ -3409,6 +3409,26 @@ static std::vector<int> get_imex_active_tools(const Print& print)
     return active_tools;
 }
 
+// Belt Sequential: the BELT_ADVANCE line gets the footprint of the next piece's first layer (MESH=x0,y0,x1,y1, nozzle
+// coordinates), so Revo OS scans the bed mesh only there, on the belt the advance has just cleared.
+static std::string flat_belt_with_mesh_area(std::string gcode, const PrintObject &object, const Vec2d &origin)
+{
+    const size_t p = gcode.find("BELT_ADVANCE");
+    if (p == std::string::npos || object.layers().empty())
+        return gcode;
+    BoundingBox bb = get_extents(object.layers().front()->lslices);
+    if (!bb.defined)
+        return gcode;
+    const double margin = 2.; // brim and skirt lines sit just outside the outline
+    char area[96];
+    std::snprintf(area, sizeof(area), " MESH=%.1f,%.1f,%.1f,%.1f", unscale<double>(bb.min.x()) + origin.x() - margin,
+                  unscale<double>(bb.min.y()) + origin.y() - margin, unscale<double>(bb.max.x()) + origin.x() + margin,
+                  unscale<double>(bb.max.y()) + origin.y() + margin);
+    const size_t e = gcode.find('\n', p);
+    gcode.insert(e == std::string::npos ? gcode.size() : e, area);
+    return gcode;
+}
+
 void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGeneratorCallback thumbnail_cb)
 {
     PROFILE_FUNC();
@@ -4769,8 +4789,9 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                         DynamicConfig belt_config;
                         belt_config.set_key_value("belt_advance", new ConfigOptionFloat(advance));
                         belt_config.set_key_value("belt_advance_speed", new ConfigOptionFloat(print.config().flat_belt_advance_speed.value));
-                        file.writeln(this->placeholder_parser_process("flat_belt_advance_gcode", print.config().flat_belt_advance_gcode.value,
-                                                                      initial_extruder_id, &belt_config));
+                        file.writeln(flat_belt_with_mesh_area(this->placeholder_parser_process("flat_belt_advance_gcode",
+                                                                      print.config().flat_belt_advance_gcode.value, initial_extruder_id, &belt_config),
+                                                                      object, this->origin()));
                     }
                     file.write(m_writer.travel_to_z(m_max_layer_z + m_writer.config.z_hop.get_at(get_filament_config_index((int)initial_extruder_id))));
                     file.write(this->travel_to(Point(0, 0), erNone, "move to origin position for next object"));
@@ -4838,8 +4859,9 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                     DynamicConfig belt_config;
                     belt_config.set_key_value("belt_advance", new ConfigOptionFloat(flat_belt_piece_advance(object)));
                     belt_config.set_key_value("belt_advance_speed", new ConfigOptionFloat(print.config().flat_belt_advance_speed.value));
-                    file.writeln(this->placeholder_parser_process("flat_belt_advance_gcode", print.config().flat_belt_advance_gcode.value,
-                                                                  initial_extruder_id, &belt_config));
+                    file.writeln(flat_belt_with_mesh_area(this->placeholder_parser_process("flat_belt_advance_gcode",
+                                                                  print.config().flat_belt_advance_gcode.value, initial_extruder_id, &belt_config),
+                                                                  object, this->origin()));
                     file.write("SDCARD_LOOP_END\n");
                 } else if (flat_belt_seq)
                     file.write("FLAT_BELT_UNIT_DONE\n");

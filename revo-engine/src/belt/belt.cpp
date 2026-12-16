@@ -391,11 +391,40 @@ std::string segment_long_parts(const std::string   &layers_gcode,
             }
         }
     };
-    auto emit_advance = [&]() {
+    // Where segment k is printed on the bed: Revo OS scans the bed mesh only there, on clean belt behind the part
+    // the advance has just moved forward (BELT_ADVANCE MESH=x0,y0,x1,y1, nozzle coordinates).
+    double x_min = std::numeric_limits<double>::max(), x_max = std::numeric_limits<double>::lowest();
+    if (layers.size() > 1)
+        for (const Item &it : layers[1].items)
+            if (it.is_move) {
+                x_min = std::min({x_min, it.move.x0, it.move.x1});
+                x_max = std::max({x_max, it.move.x0, it.move.x1});
+            }
+    auto mesh_area = [&](size_t k) -> std::string {
+        if (x_min > x_max || advance_gcode.find("BELT_ADVANCE") == std::string::npos)
+            return {};
+        const double y0 = plan.bed_y_min + plan.seam;
+        const double y1 = std::min(y0 + plan.advance, y_back + plan.bed_y_min - y_front - double(k) * plan.advance);
+        if (y1 <= y0)
+            return {};
+        char b[96];
+        std::snprintf(b, sizeof(b), " MESH=%.1f,%.1f,%.1f,%.1f", x_min, y0, x_max, y1);
+        return b;
+    };
+    auto emit_advance = [&](size_t next) {
         const double safe_z = part_height + config.num("flat_belt_lift");
         out << "; FLAT_BELT_ADVANCE\n";
         em.lift_to(safe_z);
-        out << advance_gcode << (advance_gcode.empty() || advance_gcode.back() == '\n' ? "" : "\n");
+        std::string g = advance_gcode;
+        while (!g.empty() && g.back() == '\n')
+            g.pop_back();
+        if (const std::string m = mesh_area(next); !m.empty()) {
+            // the area goes on the BELT_ADVANCE line itself
+            const size_t p = g.find("BELT_ADVANCE");
+            const size_t e = g.find('\n', p);
+            g.insert(e == std::string::npos ? g.size() : e, m);
+        }
+        out << g << "\n";
         em.approach_from_above(safe_z);
     };
 
@@ -410,7 +439,7 @@ std::string segment_long_parts(const std::string   &layers_gcode,
         em.retract(); // the loop body starts and ends retracted, so every pass sees the same state
         out << "FLAT_BELT_UNIT_DONE\n";
         out << "SDCARD_LOOP_BEGIN COUNT=0\n";
-        emit_advance();
+        emit_advance(1);
         out << "; FLAT_BELT_SEGMENT REPEAT\n";
         emit_segment(1);
         em.retract();
@@ -422,7 +451,7 @@ std::string segment_long_parts(const std::string   &layers_gcode,
             emit_segment(k);
             out << "FLAT_BELT_UNIT_DONE\n";
             if (k + 1 < n_seg)
-                emit_advance();
+                emit_advance(k + 1);
         }
     }
     em.retract();
