@@ -48,6 +48,7 @@ struct LongPartsPlan
     double tooth_shift = 0.;  // V-steps, phase shift per layer, fraction of a tooth
     double tan_alpha = 0.;    // Slope seam
     double step      = 0.;    // Steps seam, per layer
+    double step_height = 0.;  // Steps seam: one step covers this much height (several layers), 0 = one layer
     double seam      = 0.;    // seam length along Y, mm
     double advance   = 0.;    // belt advance between segments, mm
     double bed_y_min = 0.;    // front edge of the print zone, mm; the zone ends at the back margin of the bed

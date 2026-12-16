@@ -40,19 +40,35 @@ LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, siz
         CLEARANCE_SAFETY * config.flat_belt_head_clearance_z.value / config.flat_belt_head_clearance_y.value;
     plan.step      = config.flat_belt_step_length.value;
     const double slope_seam = part_height / plan.tan_alpha;
-    const double steps_seam = double(layer_count) * plan.step;
+    double steps_seam = double(layer_count) * plan.step;
+    // A tall part has too many layers for a step each. Then one step covers as many layers as stay under the
+    // toolhead: material up to that height next to the nozzle cannot touch it, so the joint stays stepped.
+    const double block = CLEARANCE_SAFETY * config.flat_belt_head_clearance_z.value;
+    const double block_seam = std::ceil(part_height / block - 1e-6) * plan.step;
+    auto use_blocks = [&]() {
+        if (steps_seam > 0.5 * window && block_seam < steps_seam) {
+            plan.step_height = block;
+            steps_seam       = block_seam;
+        }
+    };
 
     switch (config.flat_belt_seam.value) {
-    case FlatBeltSeam::Steps: plan.steps = true; break;
+    case FlatBeltSeam::Steps: plan.steps = true; use_blocks(); break;
     case FlatBeltSeam::VSteps:
         plan.steps       = plan.vsteps = true;
         plan.tooth_width = config.flat_belt_tooth_width.value;
         plan.tooth_depth = config.flat_belt_tooth_depth.value;
         plan.tooth_shift = config.flat_belt_tooth_shift.value;
+        use_blocks();
         break;
     case FlatBeltSeam::Slope: plan.steps = false; break;
     // Steps are the stronger joint; take them when they leave at least half the bed to print on.
-    default: plan.steps = steps_seam <= 0.5 * window; break;
+    default:
+        use_blocks();
+        plan.steps = steps_seam <= 0.5 * window;
+        if (!plan.steps)
+            plan.step_height = 0.;
+        break;
     }
     if (plan.steps && plan.step < config.flat_belt_head_clearance_y.value)
         throw SlicingError(format(_u8L("The seam step (%1% mm) must be longer than the toolhead front (%2% mm)."),
@@ -242,7 +258,8 @@ size_t long_parts_segments(const LongPartsPlan &plan, double length)
 
 double long_parts_boundary(const LongPartsPlan &plan, double y_front, size_t j, size_t layer_idx, double z)
 {
-    const double recede = plan.steps ? double(layer_idx) * plan.step : z / plan.tan_alpha;
+    const double recede = !plan.steps ? z / plan.tan_alpha :
+        plan.step_height > 0. ? std::floor(z / plan.step_height - 1e-6) * plan.step : double(layer_idx) * plan.step;
     return y_front + double(j) * plan.advance + plan.seam - recede;
 }
 
@@ -311,7 +328,7 @@ std::string engine_block(const std::string &layers_gcode, const LongPartsPlan *p
         out << "; revo_belt_steps = " << int(plan->steps) << "\n; revo_belt_vsteps = " << int(plan->vsteps) << "\n"
             << "; revo_belt_tooth_width = " << plan->tooth_width << "\n; revo_belt_tooth_depth = " << plan->tooth_depth << "\n"
             << "; revo_belt_tooth_shift = " << plan->tooth_shift << "\n; revo_belt_tan_alpha = " << plan->tan_alpha << "\n"
-            << "; revo_belt_step = " << plan->step << "\n; revo_belt_seam = " << plan->seam << "\n"
+            << "; revo_belt_step = " << plan->step << "\n; revo_belt_step_height = " << plan->step_height << "\n; revo_belt_seam = " << plan->seam << "\n"
             << "; revo_belt_advance = " << plan->advance << "\n; revo_belt_bed_y_min = " << plan->bed_y_min << "\n"
             << "; revo_belt_x_origin = " << plan->x_origin << "\n; revo_belt_cloth = " << int(plan->cloth) << "\n"
             << "; revo_belt_overlap = " << plan->overlap << "\n; revo_belt_cell = " << plan->cell << "\n";

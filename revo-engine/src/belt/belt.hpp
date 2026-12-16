@@ -17,6 +17,7 @@ struct LongPartsPlan
     double tooth_depth = 0.;  // V-steps, along Y, mm
     double tooth_shift = 0.;  // V-steps, phase shift per layer, fraction of a tooth
     double tan_alpha = 0.;    // Slope seam
+    double step_height = 0.;  // Steps seam: one step covers this much height, 0 = one layer
     double step      = 0.;    // Steps seam, per layer
     double seam      = 0.;    // seam length along Y, mm
     double advance   = 0.;    // belt advance between segments, mm

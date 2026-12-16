@@ -223,7 +223,8 @@ size_t long_parts_segments(const LongPartsPlan &plan, double length)
 
 double long_parts_boundary(const LongPartsPlan &plan, double y_front, size_t j, size_t layer_idx, double z)
 {
-    const double recede = plan.steps ? double(layer_idx) * plan.step : z / plan.tan_alpha;
+    const double recede = !plan.steps ? z / plan.tan_alpha :
+        plan.step_height > 0. ? std::floor(z / plan.step_height - 1e-6) * plan.step : double(layer_idx) * plan.step;
     return y_front + double(j) * plan.advance + plan.seam - recede;
 }
 
@@ -588,6 +589,7 @@ bool process(std::string &gcode, const Settings &config)
         plan.tooth_shift = num("tooth_shift");
         plan.tan_alpha   = num("tan_alpha");
         plan.step        = num("step");
+        plan.step_height = num("step_height"); // 0 when an older slicer left it out
         plan.seam        = num("seam");
         plan.advance     = num("advance");
         plan.bed_y_min   = num("bed_y_min");
