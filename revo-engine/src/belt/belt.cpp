@@ -27,6 +27,7 @@ namespace {
 struct Move
 {
     double x0, y0, x1, y1; // XY before and after
+    double z0, z1;         // Z before and after: differs from the layer's Z on non-planar (curved) layers
     double e;              // relative E
     double f;              // feed rate in effect, mm/min
     bool   xy;             // moves in XY
@@ -144,16 +145,23 @@ public:
     // lines of the mesh are cut into short pieces, and a retract with a hop between each two stalled the print).
     void set_free_travel(double d) { m_free_travel = d; }
 
-    void extrude(double xa, double ya, double xb, double yb, double e, double f)
+    // za, zb: the line's own Z on curved (non-planar) layers; at or below the layer's Z the line is flat.
+    void extrude(double xa, double ya, double xb, double yb, double e, double f, double za = 0., double zb = 0.)
     {
-        if (!m_has_pos || len2(xa - m_x, ya - m_y) > 1e-3 || std::abs(m_cur_z - m_z) > 1e-6)
-            travel(xa, ya);
+        const bool curved = std::abs(za - m_z) > 1e-6 || std::abs(zb - m_z) > 1e-6;
+        if (!curved)
+            za = zb = m_z;
+        if (!m_has_pos || len2(xa - m_x, ya - m_y) > 1e-3 || std::abs(m_cur_z - za) > 1e-6)
+            travel(xa, ya, za);
         if (m_retracted) {
             m_out << "G1 E" << fmt(m_retract) << " F" << fmt(m_retract_f) << "\n";
             m_retracted = false;
         }
-        m_out << "G1 X" << fmt(xb) << " Y" << fmt(yb + m_dy) << " E" << fmt5(e) << " F" << fmt(f) << "\n";
-        m_x = xb; m_y = yb;
+        m_out << "G1 X" << fmt(xb) << " Y" << fmt(yb + m_dy);
+        if (std::abs(zb - m_cur_z) > 1e-6)
+            m_out << " Z" << fmt(zb);
+        m_out << " E" << fmt5(e) << " F" << fmt(f) << "\n";
+        m_x = xb; m_y = yb; m_cur_z = zb;
     }
 
     void retract()
@@ -172,9 +180,9 @@ public:
     }
 
 private:
-    void travel(double x, double y)
+    void travel(double x, double y, double z)
     {
-        if (!m_high && m_has_pos && std::abs(m_cur_z - m_z) < 1e-6 && len2(x - m_x, y - m_y) <= m_free_travel) {
+        if (!m_high && m_has_pos && std::abs(m_cur_z - z) < 1e-6 && len2(x - m_x, y - m_y) <= m_free_travel) {
             m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
             m_x = x; m_y = y;
             return;
@@ -183,14 +191,14 @@ private:
         if (m_high) {
             // After a belt advance: over the new start point first, only then down.
             m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
-            m_out << "G1 Z" << fmt(m_z) << " F600\n";
+            m_out << "G1 Z" << fmt(z) << " F600\n";
             m_high = false;
         } else {
-            m_out << "G1 Z" << fmt(m_z + TRAVEL_HOP) << " F600\n";
+            m_out << "G1 Z" << fmt(std::max(m_cur_z, z) + TRAVEL_HOP) << " F600\n";
             m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
-            m_out << "G1 Z" << fmt(m_z) << " F600\n";
+            m_out << "G1 Z" << fmt(z) << " F600\n";
         }
-        m_cur_z = m_z;
+        m_cur_z = z;
         m_x = x; m_y = y; m_has_pos = true;
     }
 
@@ -222,7 +230,7 @@ double long_parts_boundary(const LongPartsPlan &plan, double y_front, size_t j, 
 static bool parse_layers(const std::string &layers_gcode, std::vector<Layer> &layers, double &y_front, double &y_back)
 {
     layers.assign(1, Layer{}); // layers[0]: whatever comes before the first layer change
-    double x = 0., y = 0., f = 1800.;
+    double x = 0., y = 0., z = 0., f = 1800.;
     {
         std::istringstream in(layers_gcode);
         std::string line;
@@ -240,13 +248,16 @@ static bool parse_layers(const std::string &layers_gcode, std::vector<Layer> &la
                 layer.items.push_back(std::move(it));
                 continue;
             }
-            Move m{x, y, x, y, 0., f, false};
+            Move m{x, y, x, y, z, z, 0., f, false};
             double v;
             if (read_param(line, 'F', v)) f = m.f = v;
             if (read_param(line, 'X', v)) m.x1 = v;
             if (read_param(line, 'Y', v)) m.y1 = v;
             if (read_param(line, 'E', v)) m.e = v;
-            if (read_param(line, 'Z', v) && layer.z == 0. && layers.size() > 1) layer.z = v;
+            if (read_param(line, 'Z', v)) {
+                if (layer.z == 0. && layers.size() > 1) layer.z = v;
+                z = m.z1 = v;
+            }
             m.xy = len2(m.x1 - m.x0, m.y1 - m.y0) > 1e-9;
             x = m.x1; y = m.y1;
             if (m.xy && m.e > 0.) {
@@ -357,15 +368,16 @@ std::string segment_long_parts(const std::string   &layers_gcode,
                     if (!clip_y(m.y0, m.y1, lo, std::numeric_limits<double>::max(), a, b))
                         continue;
                     if (b - a < 1. - 1e-6) ++clipped;
-                    const double x0 = m.x0 + a * (m.x1 - m.x0), y0 = m.y0 + a * (m.y1 - m.y0);
-                    m.x1 = m.x0 + b * (m.x1 - m.x0); m.y1 = m.y0 + b * (m.y1 - m.y0);
-                    m.x0 = x0; m.y0 = y0; m.e *= b - a;
+                    const double x0 = m.x0 + a * (m.x1 - m.x0), y0 = m.y0 + a * (m.y1 - m.y0), z0 = m.z0 + a * (m.z1 - m.z0);
+                    m.x1 = m.x0 + b * (m.x1 - m.x0); m.y1 = m.y0 + b * (m.y1 - m.y0); m.z1 = m.z0 + b * (m.z1 - m.z0);
+                    m.x0 = x0; m.y0 = y0; m.z0 = z0; m.e *= b - a;
                 }
                 if (plan.vsteps) {
                     for (const auto &[t0, t1] : clip_teeth(plan, li - 1, m.x0, m.y0, m.x1, m.y1, has_lo, lo, has_hi, hi)) {
                         if (t1 - t0 < 1. - 1e-6) ++clipped;
                         em.extrude(m.x0 + t0 * (m.x1 - m.x0), m.y0 + t0 * (m.y1 - m.y0),
-                                   m.x0 + t1 * (m.x1 - m.x0), m.y0 + t1 * (m.y1 - m.y0), m.e * (t1 - t0), m.f);
+                                   m.x0 + t1 * (m.x1 - m.x0), m.y0 + t1 * (m.y1 - m.y0), m.e * (t1 - t0), m.f,
+                                   m.z0 + t0 * (m.z1 - m.z0), m.z0 + t1 * (m.z1 - m.z0));
                     }
                     continue;
                 }
@@ -374,7 +386,8 @@ std::string segment_long_parts(const std::string   &layers_gcode,
                     continue;
                 if (t1 - t0 < 1. - 1e-6) ++clipped;
                 em.extrude(m.x0 + t0 * (m.x1 - m.x0), m.y0 + t0 * (m.y1 - m.y0),
-                           m.x0 + t1 * (m.x1 - m.x0), m.y0 + t1 * (m.y1 - m.y0), m.e * (t1 - t0), m.f);
+                           m.x0 + t1 * (m.x1 - m.x0), m.y0 + t1 * (m.y1 - m.y0), m.e * (t1 - t0), m.f,
+                           m.z0 + t0 * (m.z1 - m.z0), m.z0 + t1 * (m.z1 - m.z0));
             }
         }
     };
@@ -465,7 +478,7 @@ std::string repeat_plates(const std::string                         &layers_gcod
                 if (!it.is_move)
                     plate_out << it.raw << "\n";
                 else
-                    em.extrude(it.move.x0, it.move.y0, it.move.x1, it.move.y1, it.move.e, it.move.f);
+                    em.extrude(it.move.x0, it.move.y0, it.move.x1, it.move.y1, it.move.e, it.move.f, it.move.z0, it.move.z1);
             }
         }
         em.lift_to(safe_z);
