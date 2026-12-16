@@ -246,8 +246,6 @@ set(SLIC3R_GUI_SOURCES
     GUI/ImageDPIFrame.hpp
     GUI/IMediaController.hpp
     GUI/GUI_App.cpp
-    GUI/RevoLicencja.cpp
-    GUI/RevoLicencja.hpp
     GUI/RevoKreator.cpp
     GUI/RevoKreator.hpp
     GUI/RevoBook.cpp

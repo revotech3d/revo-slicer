@@ -1,6 +1,5 @@
 #include "RevoMonek.hpp"
 #include "CloudProvider.hpp"
-#include "RevoLicencja.hpp"
 #include "RevoKreator.hpp"
 #include "RevoMission.hpp"
 #include "ExportPresetBundleDialog.hpp"
@@ -3488,8 +3487,7 @@ bool GUI_App::on_init_inner()
         scrn->SetText(_L("Loading configuration") + dots, 5);
     }
 
-    // [r]evo Slicer: bez logowania; zapisany token serwisu Revotech odblokowuje tworzenie własnych drukarek
-    Slic3r::GUI::Revo::load_saved(*app_config);
+    // [r]evo Slicer: bez logowania i bez sprawdzania licencji.
 
     BOOST_LOG_TRIVIAL(info) << "loading systen presets...";
     preset_bundle = new PresetBundle();
