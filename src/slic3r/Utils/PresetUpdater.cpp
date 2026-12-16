@@ -1368,7 +1368,7 @@ void PresetUpdater::sync(std::string http_url, std::string language, std::string
             this->p->sync_printer_config(http_url);
             // Orca (PR #130): the filament library is always installed, so refresh it
             // from the updater on every startup sync rather than deferring to check_vendor_update().
-            this->p->sync_vendor_config(PresetBundle::ORCA_FILAMENT_LIBRARY);
+            // [r]evo Slicer: biblioteka filamentów Orki nie jest aktualizowana z sieci.
 			//if (p->cancel)
 			//	return;
 			//remove the tooltip currently
@@ -1385,9 +1385,9 @@ void PresetUpdater::check_vendor_update(const std::string& vendor_id)
 {
     if (!p->enabled_config_update) return;
     if (vendor_id.empty()) return;
-    // Stealth mode can be switched off mid-session, so it is checked before the vendor is marked
-    // as checked: the next printer change after that still queries the server.
-    if (GUI::wxGetApp().app_config->get_stealth_mode()) return;
+    // [r]evo Slicer: przez sieć aktualizujemy tylko naszą paczkę Revotech, z revo3d.pl,
+    // także w trybie prywatnym (wymuszonym w [r]evo). Inne paczki – tylko z wydaniami.
+    if (vendor_id != "Revotech") return;
 
     if (!p->checked_vendors.insert(vendor_id).second)
         return;
@@ -1421,7 +1421,7 @@ void PresetUpdater::priv::check_new_vendors(const std::set<std::string>& system_
 {
     vendor_check_threads.emplace_back([this, system_vendors, callback]() {
         AppConfig* app_config = GUI::wxGetApp().app_config;
-        if (app_config->profile_update_url().empty()) // [r]evo Slicer: bez profili z sieci
+        if (true) // [r]evo Slicer: nowych producentów nie pobieramy z sieci (tylko paczka Revotech)
             return;
         std::string url       = app_config->profile_update_url() + "/new?orcaslicer_version=" + Http::url_encode(SoftFever_VERSION);
 

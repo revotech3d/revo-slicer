@@ -1972,8 +1972,9 @@ std::string AppConfig::version_check_url() const
 
 std::string AppConfig::profile_update_url() const
 {
-    // [r]evo Slicer: profile tylko z naszych wydań – żadnych aktualizacji profili z sieci
-    return {};
+    // [r]evo Slicer: aktualizacje profili tylko z naszego serwera i tylko dla paczki Revotech
+    // (filtr w PresetUpdater::check_vendor_update); pozostałe paczki zmieniają się wyłącznie z wydaniami.
+    return "https://revo3d.pl/api/slicer/profile";
 }
 
 bool AppConfig::exists()
