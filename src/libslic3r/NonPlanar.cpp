@@ -114,7 +114,8 @@ std::shared_ptr<NonPlanarField> NonPlanarField::build(const std::vector<indexed_
 
 NonPlanarField::~NonPlanarField()
 {
-    if (!m_file.empty()) {
+    // REVO_KEEP_NP_FIELD: keep the file after slicing, so RevoEngine can be run on a G-code sliced from the command line.
+    if (!m_file.empty() && !std::getenv("REVO_KEEP_NP_FIELD")) {
         boost::system::error_code ec;
         boost::filesystem::remove(m_file, ec);
     }
