@@ -3574,23 +3574,30 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
     if (print.config().spiral_mode.value)
         m_spiral_vase = make_unique<SpiralVase>(print.config());
 
-    // Non-planar layers (a single object, see Print::validate): RevoEngine curves the flattened layers back.
+    // Non-planar layers: every object with curved layers has its own height field. RevoEngine curves the flattened
+    // layers back; a marker before each object's moves names its field and origin (nonplanar_origin_marker).
     m_nonplanar.reset();
     m_nonplanar_header.clear();
+    m_nonplanar_index.clear();
     for (const PrintObject *object : print.objects())
         if (object->nonplanar_field()) {
-            m_nonplanar = object->nonplanar_field();
-            // The same outline the clearance angle comes from; without one, the Belt toolhead clearance.
-            std::ostringstream shape;
-            for (const Vec2d &p : toolhead_profile(print.config()))
-                if (p.x() > EPSILON && p.y() > EPSILON)
-                    shape << p.x() << ' ' << p.y() << ' ';
-            if (shape.str().empty())
-                shape << print.config().flat_belt_head_clearance_y.value << ' ' << print.config().flat_belt_head_clearance_z.value;
-            m_nonplanar_header = "; revo_nonplanar_field = " + m_nonplanar->file() + "\n; revo_nonplanar_slope_flow = " +
-                                 float_to_string_decimal_point(0.01 * object->config().nonplanar_slope_flow.value, 4) +
-                                 "\n; revo_nonplanar_shape = " + shape.str() + "\n";
-            break;
+            const int idx = int(m_nonplanar_index.size());
+            m_nonplanar_index[object] = idx;
+            if (!m_nonplanar) {
+                m_nonplanar = object->nonplanar_field();
+                // The same outline the clearance angle comes from; without one, the Belt toolhead clearance.
+                std::ostringstream shape;
+                for (const Vec2d &p : toolhead_profile(print.config()))
+                    if (p.x() > EPSILON && p.y() > EPSILON)
+                        shape << p.x() << ' ' << p.y() << ' ';
+                if (shape.str().empty())
+                    shape << print.config().flat_belt_head_clearance_y.value << ' ' << print.config().flat_belt_head_clearance_z.value;
+                m_nonplanar_header = "; revo_nonplanar_shape = " + shape.str() + "\n";
+            }
+            const std::string sfx = idx == 0 ? std::string() : "_" + std::to_string(idx);
+            m_nonplanar_header += "; revo_nonplanar_field" + sfx + " = " + object->nonplanar_field()->file() +
+                                  "\n; revo_nonplanar_slope_flow" + sfx + " = " +
+                                  float_to_string_decimal_point(0.01 * object->config().nonplanar_slope_flow.value, 4) + "\n";
         }
 
     if (print.config().max_volumetric_extrusion_rate_slope.value > 0){
@@ -5362,9 +5369,6 @@ void GCode::process_layers(
             print.throw_if_canceled();
             m_extrusion_quality_estimator.set_precomputed_layers(std::move(precomputed.overhang_layers));
             LayerResult result = this->process_layer(print, layer.second, layer_tools, &layer == &layers_to_print.back(), &print_object_instances_ordering, tool_ordering.get_most_used_extruder(), size_t(-1));
-            if (m_nonplanar)
-                result.gcode += ";REVO_NP_ORIGIN:" + float_to_string_decimal_point(this->origin().x(), 4) + "," +
-                                float_to_string_decimal_point(this->origin().y(), 4) + "\n";
             return result;
         });
     if (m_spiral_vase) {
@@ -5465,9 +5469,6 @@ void GCode::process_layers(
             m_extrusion_quality_estimator.set_precomputed_layers(std::move(precomputed.overhang_layers));
             const coordf_t print_z = layer.print_z();
             LayerResult result = this->process_layer(print, { std::move(layer) }, tool_ordering.tools_for_layer(print_z), &layer == &layers_to_print.back(), nullptr, tool_ordering.get_most_used_extruder(), single_object_idx, prime_extruder);
-            if (m_nonplanar)
-                result.gcode += ";REVO_NP_ORIGIN:" + float_to_string_decimal_point(this->origin().x(), 4) + "," +
-                                float_to_string_decimal_point(this->origin().y(), 4) + "\n";
             return result;
         });
     if (m_spiral_vase) {
@@ -7883,6 +7884,7 @@ LayerResult GCode::process_layer(
                 m_last_obj_copy = this_object_copy;
                 this->set_origin(unscale(offset));
                 this->on_set_origin(&instance_to_print.print_object, offset);
+                gcode += this->nonplanar_origin_marker(&instance_to_print.print_object);
                 if (visit.first_visit && instance_to_print.object_by_extruder.support != nullptr) {
                     m_layer = layers[instance_to_print.layer_id].support_layer;
                     m_object_layer_over_raft = false;
@@ -7895,6 +7897,7 @@ LayerResult GCode::process_layer(
                     m_last_obj_copy = this_object_copy;
                     this->set_origin(unscale(offset));
                     this->on_set_origin(&instance_to_print.print_object, offset);
+                    gcode += this->nonplanar_origin_marker(&instance_to_print.print_object);
                     ExtrusionEntityCollection support_eec;
 
                     // BBS
@@ -7969,6 +7972,7 @@ LayerResult GCode::process_layer(
                     m_last_obj_copy = this_object_copy;
                     this->set_origin(unscale(offset));
                     this->on_set_origin(&instance_to_print.print_object, offset);
+                    gcode += this->nonplanar_origin_marker(&instance_to_print.print_object);
                     //FIXME the following code prints regions in the order they are defined, the path is not optimized in any way.
 
                     auto has_infill = [](const std::vector<ObjectByExtruder::Island::Region> &by_region) {
@@ -8111,6 +8115,7 @@ LayerResult GCode::process_layer(
                 // Same as the main instance loop: a belt printer rotates the origin through
                 // the belt transform (BeltGCode::on_set_origin).
                 this->on_set_origin(&instance_to_print.print_object, offset);
+                gcode += this->nonplanar_origin_marker(&instance_to_print.print_object);
 
                 // --- Build emission plan ---
                 // Each entry represents one travel_to_z + extrude pass. Per-object mode produces
@@ -8640,6 +8645,17 @@ void GCode::synchronize_toolchange_position(const ToolchangePositionState &befor
     const bool last_pos_defined = m_last_pos_defined;
     this->set_last_pos(this->gcode_to_point(writer_xy));
     m_last_pos_defined = last_pos_defined;
+}
+
+// RevoEngine curves the following moves with this object's height field, shifted by the current origin.
+// Objects without curved layers get index -1: their moves pass through unchanged.
+std::string GCode::nonplanar_origin_marker(const PrintObject *object) const
+{
+    if (!m_nonplanar)
+        return {};
+    const auto it = m_nonplanar_index.find(object);
+    return ";REVO_NP_ORIGIN:" + float_to_string_decimal_point(this->origin().x(), 4) + "," +
+           float_to_string_decimal_point(this->origin().y(), 4) + "," + std::to_string(it == m_nonplanar_index.end() ? -1 : it->second) + "\n";
 }
 
 void GCode::set_origin(const Vec2d &pointf)

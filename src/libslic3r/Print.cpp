@@ -2597,17 +2597,12 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
         }
     }
 
-    // Non-planar layers curve the G-code of one object around its own height field.
+    // Non-planar layers curve the G-code of every object around its own height field, in every flat belt mode
+    // (RevoEngine curves the layers before the belt replay of Long parts, Endless cloth and Plates).
     for (const PrintObject *object : m_objects)
         if (object->config().nonplanar_layers.value) {
-            size_t copies = 0;
-            for (const PrintObject *o : m_objects)
-                copies += o->instances().size();
-            if (copies > 1)
-                return {L("Non-planar layers work with a single object on the plate."), object, "nonplanar_layers"};
-            // A flat belt standing still (Fixed bed) is an ordinary bed; the moving belt modes and the tilted belt are not.
-            if (m_config.belt_printer.value || (m_config.flat_belt.value && m_config.flat_belt_mode.value != FlatBeltMode::FixedBed))
-                return {L("Non-planar layers work on a belt printer only in the Fixed bed mode."), object, "nonplanar_layers"};
+            if (m_config.belt_printer.value)
+                return {L("Non-planar layers do not work on a tilted belt printer."), object, "nonplanar_layers"};
             if (m_config.spiral_mode.value)
                 return {L("Non-planar layers do not work in spiral (vase) mode."), object, "nonplanar_layers"};
             if (m_config.enable_arc_fitting.value != ArcFittingMode::Disabled)

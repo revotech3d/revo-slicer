@@ -90,6 +90,8 @@ public:
             }
     }
     bool   empty() const { return m_reach.empty(); }
+    // Forget what was printed: Belt Sequential moves every finished piece away before the next one.
+    void   clear() { m_top.clear(); }
     double min_tip_z(const V2 &p) const
     {
         double    need = -std::numeric_limits<double>::infinity();
@@ -134,21 +136,31 @@ class NonPlanar final : public Module
 public:
     NonPlanar(const Settings &s, const std::string &gcode)
     {
-        const std::string path = header_value(gcode, "revo_nonplanar_field");
-        if (path.empty())
-            return;
-        std::ifstream in(path, std::ios::binary);
-        if (!in) {
-            m_error = "Non-planar layers: the height field is missing.";
-            return;
+        // One height field per object with curved layers: revo_nonplanar_field, then _1, _2, ...
+        for (size_t i = 0;; ++i) {
+            const std::string sfx  = i == 0 ? std::string() : "_" + std::to_string(i);
+            const std::string path = header_value(gcode, "revo_nonplanar_field" + sfx);
+            if (path.empty())
+                break;
+            std::ifstream in(path, std::ios::binary);
+            if (!in) {
+                m_error = "Non-planar layers: the height field is missing.";
+                return;
+            }
+            auto f = Field::load(std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()));
+            if (!f) {
+                m_error = "Non-planar layers: the height field cannot be read.";
+                return;
+            }
+            m_fields.push_back(std::move(f));
+            m_slope_flows.push_back(std::atof(header_value(gcode, "revo_nonplanar_slope_flow" + sfx).c_str()));
         }
-        m_field = Field::load(std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()));
-        if (!m_field) {
-            m_error = "Non-planar layers: the height field cannot be read.";
+        if (m_fields.empty())
             return;
-        }
+        select(0);
+        // Belt Sequential prints every piece at the same place after the belt has moved the previous one away.
+        m_belt_sequential = gcode.find("FLAT_BELT_INFO MODE=sequential") != std::string::npos;
         m_relative_e = s.num("use_relative_e_distances") != 0.;
-        m_slope_flow = std::atof(header_value(gcode, "revo_nonplanar_slope_flow").c_str());
         // The thicker curved layers and the lifted top add flow the slicer's volumetric limit never saw:
         // pieces that would go over the filament's limit are slowed down instead.
         // The slicer writes each filament's limit for the nozzle variant in use (Standard / High Flow).
@@ -165,7 +177,7 @@ public:
         m_clearance = std::make_unique<Clearance>(shape);
     }
     const char *name() const override { return "nonplanar"; }
-    bool        enabled() const override { return m_field != nullptr || !m_error.empty(); }
+    bool        enabled() const override { return !m_fields.empty() || !m_error.empty(); }
     const std::string &error() const { return m_error; }
     std::string summary() const override
     {
@@ -184,19 +196,18 @@ public:
 
     std::string process_layer(std::string gcode) override
     {
-        if (!m_field)
+        if (m_fields.empty())
             return gcode;
-        const Field &field = *m_field;
-        double       print_z = m_layer_z;
+        double print_z = m_layer_z;
         if (const size_t p = gcode.find("\n;Z:"); p != std::string::npos)
             print_z = std::atof(gcode.c_str() + p + 4);
-        if (const size_t p = gcode.find(";REVO_NP_ORIGIN:"); p != std::string::npos) {
-            const char *c = gcode.c_str() + p + 16;
-            char       *e = nullptr;
-            m_origin.x    = std::strtod(c, &e);
-            if (e && *e == ',')
-                m_origin.y = std::strtod(e + 1, nullptr);
+        // Printing by object: a layer lower than the last one starts the next object from its flat base.
+        if (print_z < m_last_print_z - kEps) {
+            m_layer_z = 0.;
+            if (m_belt_sequential && m_clearance)
+                m_clearance->clear();
         }
+        m_last_print_z = print_z;
         std::string out;
         out.reserve(gcode.size() + gcode.size() / 4);
         size_t begin = 0;
@@ -211,6 +222,23 @@ public:
                 out.append(line.data(), line.size());
                 out += '\n';
             };
+            if (line.rfind(";REVO_NP_ORIGIN:", 0) == 0) {
+                // ";REVO_NP_ORIGIN:x,y[,field]": the moves that follow belong to this object (field -1: not curved).
+                const char *c = line.data() + 16;
+                char       *e = nullptr;
+                m_origin.x    = std::strtod(c, &e);
+                int idx       = 0;
+                if (e && *e == ',') {
+                    m_origin.y = std::strtod(e + 1, &e);
+                    if (e && *e == ',')
+                        idx = std::atoi(e + 1);
+                }
+                select(idx);
+                keep();
+                if (last)
+                    break;
+                continue;
+            }
             if (line.rfind(";TYPE:", 0) == 0) {
                 const std::string_view t = line.substr(6);
                 m_top_type = t == "Top surface" || t == "Ironing" ? (t == "Ironing" ? 2 : 1) : 0;
@@ -228,7 +256,7 @@ public:
             } else if (l.cmd != "G0" && l.cmd != "G1" && l.cmd != "G2" && l.cmd != "G3")
                 keep();
             else
-                move(l, line, print_z, field, out);
+                move(l, line, print_z, out);
             if (last)
                 break;
         }
@@ -238,7 +266,16 @@ public:
     }
 
 private:
-    std::shared_ptr<Field>     m_field;
+    std::vector<std::shared_ptr<Field>> m_fields;
+    std::vector<double>        m_slope_flows;
+    const Field               *m_field = nullptr; // field of the object being printed, null when it is not curved
+    bool                       m_belt_sequential = false;
+    double                     m_last_print_z = 0.;
+    void select(int idx)
+    {
+        m_field      = idx >= 0 && size_t(idx) < m_fields.size() ? m_fields[size_t(idx)].get() : nullptr;
+        m_slope_flow = m_field ? m_slope_flows[size_t(idx)] : 0.;
+    }
     std::unique_ptr<Clearance> m_clearance;
     std::string                m_error;
     bool                       m_relative_e = true;
@@ -290,7 +327,7 @@ private:
         o += b;
     }
 
-    void move(const GLine &l, std::string_view line, double print_z, const Field &field, std::string &out)
+    void move(const GLine &l, std::string_view line, double print_z, std::string &out)
     {
         const bool   arc  = l.cmd == "G2" || l.cmd == "G3";
         const V2     from = m_pos;
@@ -310,7 +347,9 @@ private:
         if (l.has_axis('E') && !m_relative_e)
             m_e_in = l.val[int('E')];
 
-        const bool curved = m_layer_z > field.z_base() + kEps;
+        const bool curved = m_field && m_layer_z > m_field->z_base() + kEps;
+        // Only the curved branches below read the field; a flat object borrows the first one.
+        const Field &field = curved ? *m_field : *m_fields.front();
         const double length0 = (to - from).norm();
         const bool   pieced  = curved && (l.has_axis('X') || l.has_axis('Y')) && length0 >= kEps && !(l.cmd == "G2" || l.cmd == "G3");
         if (m_feed_slowed && !pieced) {

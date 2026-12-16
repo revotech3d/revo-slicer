@@ -894,6 +894,8 @@ protected:
     // Non-planar layers: the field RevoEngine curves the layers by, and the G-code header lines that pass it on.
     std::shared_ptr<const NonPlanarField> m_nonplanar;
     std::string                           m_nonplanar_header;
+    std::map<const PrintObject*, int>     m_nonplanar_index; // height field of each non-planar object in the header
+    std::string                           nonplanar_origin_marker(const PrintObject *object) const;
     std::unique_ptr<PressureEqualizer>  m_pressure_equalizer;
     
     std::unique_ptr<AdaptivePAProcessor>      m_pa_processor;

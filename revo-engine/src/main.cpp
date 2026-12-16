@@ -148,6 +148,37 @@ static int nonplanar_field_cli(const char *in_path, const char *out_path)
     return out ? 0 : 1;
 }
 
+// Runs one module over every layer (from ;LAYER_CHANGE to the next, up to the config block), as the main pass does.
+static std::string process_layers(const std::string &gcode, revo::Module &m)
+{
+    const std::string tag = ";LAYER_CHANGE";
+    std::vector<size_t> cuts;
+    for (size_t p = gcode.find(tag); p != std::string::npos; p = gcode.find(tag, p + tag.size()))
+        if (p == 0 || gcode[p - 1] == '\n')
+            cuts.push_back(p);
+    if (cuts.empty())
+        return gcode;
+    size_t tail = gcode.find("; CONFIG_BLOCK_START");
+    if (tail == std::string::npos || tail < cuts.back())
+        tail = gcode.size();
+    std::string out = gcode.substr(0, cuts.front());
+    for (size_t i = 0; i < cuts.size(); ++i) {
+        const size_t end   = i + 1 < cuts.size() ? cuts[i + 1] : tail;
+        std::string  layer = gcode.substr(cuts[i], end - cuts[i]);
+        size_t       breaks = 0;
+        while (!layer.empty() && layer.back() == '\n') {
+            layer.pop_back();
+            ++breaks;
+        }
+        layer = m.process_layer(std::move(layer));
+        if (!layer.empty() && layer.back() == '\n')
+            layer.pop_back();
+        out += layer;
+        out.append(breaks, '\n');
+    }
+    return out + gcode.substr(tail);
+}
+
 int main(int argc, char **argv)
 {
     if (argc < 2) {
@@ -198,6 +229,22 @@ int main(int argc, char **argv)
     if (gcode.find("\n; revo_engine_time_before = ") != std::string::npos)
         return 0;
     const Settings settings = Settings::from_gcode(gcode);
+    // Non-planar layers are curved in the object's own frame, so on a Belt replay (Long parts, Endless cloth, Plates)
+    // they are curved first, before the replay moves the layers along the belt.
+    std::unique_ptr<Module> nonplanar;
+    {
+        std::string error;
+        nonplanar = make_nonplanar(settings, gcode, error);
+        if (!error.empty()) {
+            std::cerr << "RevoEngine: " << error << "\n";
+            return 1;
+        }
+        if (!nonplanar->enabled())
+            nonplanar.reset();
+    }
+    const bool nonplanar_first = nonplanar && gcode.find("; REVO_BELT_START\n") != std::string::npos;
+    if (nonplanar_first)
+        gcode = process_layers(gcode, *nonplanar);
     bool           belt     = false;
     try {
         belt = belt::process(gcode, settings);
@@ -219,16 +266,8 @@ int main(int argc, char **argv)
     add(paths(make_ramp(settings)));
     add(paths(make_glide(settings)));
     add(paths(make_flow_move(settings)));
-    {
-        std::string error;
-        auto        m = make_nonplanar(settings, gcode, error);
-        if (!error.empty()) {
-            std::cerr << "RevoEngine: " << error << "\n";
-            return 1;
-        }
-        if (m->enabled())
-            modules.push_back(std::move(m));
-    }
+    if (nonplanar && !nonplanar_first)
+        modules.push_back(std::move(nonplanar));
     if (auto m = make_strength(settings); m->enabled())
         modules.push_back(std::move(m));
     if (auto m = make_adaptive_temperature(settings, zones); m->enabled())
@@ -280,6 +319,8 @@ int main(int argc, char **argv)
         char buf[160];
         std::snprintf(buf, sizeof(buf), "; revo_engine_time_before = %.0f\n; revo_engine_time_after = %.0f\n", before, after);
         out += buf;
+        if (nonplanar)
+            modules.push_back(std::move(nonplanar)); // curved before the replay: only its figures and summary below
         for (auto &m : modules)
             for (const auto &[k, v] : m->values()) {
                 std::snprintf(buf, sizeof(buf), "; revo_engine_%s = %.0f\n", k.c_str(), v);
