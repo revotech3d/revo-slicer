@@ -385,6 +385,9 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
         // machine frame and should not be compared against `printable_height`
         // (which lives in the build-volume frame).
         bool machine_frame_transform_active{ false };
+        // [r]evo Belt: moves come from the part before it was cut into segments, laid out along the belt, so they
+        // reach past the bed on purpose. The file to print keeps every segment on the bed.
+        bool unrolled_preview{ false };
         SettingsIds settings_ids;
         size_t filaments_count;
         bool backtrace_enabled;
@@ -499,6 +502,7 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
             belt_tilt_angle = std::forward<Other>(other).belt_tilt_angle;
             belt_z_origin = std::forward<Other>(other).belt_z_origin;
             machine_frame_transform_active = std::forward<Other>(other).machine_frame_transform_active;
+            unrolled_preview = std::forward<Other>(other).unrolled_preview;
 #if ENABLE_GCODE_VIEWER_STATISTICS
             time = std::forward<Other>(other).time;
 #endif

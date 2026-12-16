@@ -6148,6 +6148,7 @@ void Print::reload_gcode_moves(GCodeProcessorResult* result) const
             preview.process_file(unrolled);
             result->moves = std::move(preview.result().moves);
             result->lines_ends.clear(); // the G-code text pane would point into the other file
+            result->unrolled_preview = true;
         } catch (const std::exception& ex) {
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << ": cannot read the unrolled Belt preview " << unrolled << ": " << ex.what();
         }

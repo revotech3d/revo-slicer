@@ -2710,6 +2710,7 @@ void GCodeProcessorResult::reset() {
     timelapse_warning_code = 0;
     printable_height = 0.0f;
     machine_frame_transform_active = false;
+    unrolled_preview = false;
     belt_tilt_angle = 0.f;
     belt_z_origin   = 0.f;
     settings_ids.reset();

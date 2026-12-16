@@ -1704,7 +1704,9 @@ void GCodeViewer::load_as_gcode(const GCodeProcessorResult& gcode_result, const 
     m_max_bounding_box = m_paths_bounding_box;
 
     if (wxGetApp().is_editor()) {
-        if (is_belt) {
+        if (gcode_result.unrolled_preview)
+            m_contained_in_bed = true; // laid out along the belt on purpose, see GCodeProcessorResult::unrolled_preview
+        else if (is_belt) {
             // The moves are machine-frame coordinates (Z is belt travel), so the per-move
             // test inside all_paths_inside() can never pass on a belt. Judge the
             // back-transformed box instead, with room for the designed view's min-corner
