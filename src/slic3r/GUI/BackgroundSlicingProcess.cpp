@@ -311,7 +311,25 @@ void BackgroundSlicingProcess::process_fff()
             throw Slic3r::SlicingError(_u8L("This print needs RevoEngine (Belt long parts, endless cloth, plates or non-planar layers), which is not installed."));
         if (m_fff_print->is_BBL_printer() || !revo_engine_command(engine_config).empty()) {
             try {
-                if (run_post_process_scripts(m_temp_output_path, false, "File", m_temp_output_path, engine_config)) {
+                // RevoEngine also writes the Belt part before cutting it into segments, for the preview (Print::reload_gcode_moves).
+                struct PreviewEnv {
+                    static void set(const char *v)
+                    {
+#ifdef _WIN32
+                        _putenv_s("REVO_ENGINE_PREVIEW", v);
+#else
+                        if (*v) setenv("REVO_ENGINE_PREVIEW", v, 1); else unsetenv("REVO_ENGINE_PREVIEW");
+#endif
+                    }
+                    PreviewEnv() { set("1"); }
+                    ~PreviewEnv() { set(""); }
+                };
+                bool edited;
+                {
+                    PreviewEnv preview_env;
+                    edited = run_post_process_scripts(m_temp_output_path, false, "File", m_temp_output_path, engine_config);
+                }
+                if (edited) {
                     m_fff_print->reload_gcode_moves(m_gcode_result);
                     m_engine_report = this->engine_report();
                 }

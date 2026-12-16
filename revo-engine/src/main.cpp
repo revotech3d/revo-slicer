@@ -245,6 +245,12 @@ int main(int argc, char **argv)
     const bool nonplanar_first = nonplanar && gcode.find("; REVO_BELT_START\n") != std::string::npos;
     if (nonplanar_first)
         gcode = process_layers(gcode, *nonplanar);
+    // REVO_ENGINE_PREVIEW: the slicer shows the Belt part whole along the belt, before the replay cuts it into segments
+    // printed one after another on the same bed area (<file>.revo-preview, read and removed by the slicer).
+    if (std::getenv("REVO_ENGINE_PREVIEW") && gcode.find("; REVO_BELT_START\n") != std::string::npos) {
+        std::ofstream preview(arg + ".revo-preview", std::ios::binary);
+        preview << gcode;
+    }
     bool           belt     = false;
     try {
         belt = belt::process(gcode, settings);

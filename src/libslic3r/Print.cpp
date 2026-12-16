@@ -6135,6 +6135,25 @@ void Print::reload_gcode_moves(GCodeProcessorResult* result) const
     now.total_travel_distance   = edited.total_travel_distance;
     now.total_travel_moves      = edited.total_travel_moves;
     now.used_filaments_per_role = edited.used_filaments_per_role;
+
+    // [r]evo: Belt Long parts, Endless cloth and Plates: the file to print holds every segment on the same bed area, a
+    // pile no one can read. RevoEngine also wrote the part before it was cut into segments (REVO_ENGINE_PREVIEW):
+    // the preview shows that one, whole along the belt. Times and lengths stay those of the file to print.
+    const std::string unrolled = result->filename + ".revo-preview";
+    if (boost::filesystem::exists(unrolled)) {
+        GCodeProcessor preview;
+        GCodeProcessor::s_IsBBLPrinter = is_BBL_printer();
+        preview.set_xy_offset(origin(0), origin(1));
+        try {
+            preview.process_file(unrolled);
+            result->moves = std::move(preview.result().moves);
+            result->lines_ends.clear(); // the G-code text pane would point into the other file
+        } catch (const std::exception& ex) {
+            BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << ": cannot read the unrolled Belt preview " << unrolled << ": " << ex.what();
+        }
+        boost::system::error_code ec;
+        boost::filesystem::remove(unrolled, ec);
+    }
 }
 
 std::tuple<float, float> Print::object_skirt_offset(double margin_height) const
