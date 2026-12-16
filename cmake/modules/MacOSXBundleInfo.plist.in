@@ -39,7 +39,7 @@
         <string>[r]evo Slicer Downloads</string>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>orcaslicer</string>
+          <string>revoslicer</string>
         </array>
       </dict>
     </array>
