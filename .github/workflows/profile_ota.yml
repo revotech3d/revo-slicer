@@ -1,10 +1,14 @@
 # [r]evo Slicer – aktualizacja profili Revotech przez sieć.
-# Każda zmiana w resources/profiles/Revotech (np. z panelu revo3d.pl/panel/profile) pakuje paczkę
-# do wydania "profile-revotech". Slicer pyta o nią revo3d.pl/api/slicer/profile i pobiera, gdy wersja
-# w Revotech.json jest wyższa niż zainstalowana.
+# 1. Co 5 min pobiera zmiany zapisane w panelu revo3d.pl/panel/profile/ (publiczne API, bez sekretów)
+#    i robi z nich commit wbudowanym tokenem workflow.
+# 2. Pakuje resources/profiles/Revotech do wydania "profile-revotech". Slicer pyta o nie
+#    revo3d.pl/api/slicer/profile i pobiera, gdy wersja w Revotech.json jest wyższa niż zainstalowana.
+# Ostatnia wgrana zmiana z panelu: .github/panel_profile_id
 name: Revo Slicer – profile OTA
 
 on:
+  schedule:
+    - cron: "*/5 * * * *"
   push:
     branches: [main]
     paths:
@@ -20,40 +24,88 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  pack:
+  ota:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Sprawdź JSON-y
+      - name: Zmiany z panelu
+        id: panel
+        run: |
+          set -e
+          OD=$(cat .github/panel_profile_id 2>/dev/null || echo 0)
+          curl -sf "https://revo3d.pl/api/slicer/profile-zmiany?od=$OD" -o /tmp/zmiany.json || echo '{"zmiany":[]}' > /tmp/zmiany.json
+          python3 - <<'EOF'
+          import json, re, os
+          z = json.load(open("/tmp/zmiany.json"))["zmiany"]
+          out = open(os.environ["GITHUB_OUTPUT"], "a")
+          if not z:
+              out.write("jest=0\n"); raise SystemExit
+          ok = re.compile(r"^resources/profiles/Revotech/(machine|process|filament)/[^/]+\.json$")
+          msgs = []
+          for e in z:
+              p = e["path"]
+              if not ok.match(p) or ".." in p or not os.path.isfile(p):
+                  print("pomijam", p); continue
+              d = json.loads(e["data"])
+              if json.load(open(p, encoding="utf-8")).get("name") != d.get("name"):
+                  print("pomijam (zmiana nazwy)", p); continue
+              open(p, "w", encoding="utf-8", newline="\n").write(json.dumps(d, indent="\t", ensure_ascii=False) + "\n")
+              msgs.append(e["message"])
+          idx = "resources/profiles/Revotech.json"
+          j = json.load(open(idx, encoding="utf-8"))
+          v = [int(x) for x in j["version"].split(".")]
+          for i in range(len(v) - 1, -1, -1):
+              if v[i] < 99 or i == 0: v[i] += 1; break
+              v[i] = 0
+          j["version"] = ".".join(f"{x:02d}" for x in v)
+          open(idx, "w", encoding="utf-8", newline="\n").write(json.dumps(j, indent="\t", ensure_ascii=False) + "\n")
+          open(".github/panel_profile_id", "w").write(str(max(e["id"] for e in z)) + "\n")
+          open("/tmp/msg", "w").write("Profile: " + "; ".join(msgs or ["zmiany z panelu"])[:200]
+              + f"\n\nPaczka Revotech {j['version']}. Zmiany z panelu revo3d.pl.\n")
+          out.write("jest=1\n")
+          EOF
+
+      - name: Commit zmian z panelu
+        if: steps.panel.outputs.jest == '1'
+        run: |
+          git config user.name "Revotech"
+          git config user.email "szymon@revotech3d.com"
+          git add resources/profiles .github/panel_profile_id
+          git commit -F /tmp/msg
+          git push
+
+      - name: Czy pakować
+        id: czy
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ steps.panel.outputs.jest }}" = "1" ]; then echo "tak=1" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Sprawdź i spakuj
+        if: steps.czy.outputs.tak == '1'
         run: |
           set -e
           cd resources/profiles
           find Revotech -name '*.json' -print0 | xargs -0 -n1 python3 -m json.tool > /dev/null
-          python3 -m json.tool Revotech.json > /dev/null
-
-      - name: Spakuj
-        run: |
-          set -e
-          cd resources/profiles
           VER=$(python3 -c "import json;print(json.load(open('Revotech.json'))['version'])")
           echo "VER=$VER" >> "$GITHUB_ENV"
           zip -qr "$GITHUB_WORKSPACE/Revotech.zip" Revotech.json Revotech
           MSG=$(git log -1 --format=%s -- Revotech Revotech.json)
-          python3 - "$VER" "$MSG" "${{ github.sha }}" > "$GITHUB_WORKSPACE/version.json" <<'EOF'
+          PID=$(cat "$GITHUB_WORKSPACE/.github/panel_profile_id" 2>/dev/null || echo 0)
+          python3 - "$VER" "$MSG" "$(git rev-parse HEAD)" "$PID" > "$GITHUB_WORKSPACE/version.json" <<'EOF'
           import json, sys, datetime
-          print(json.dumps({"version": sys.argv[1], "changelog": sys.argv[2], "commit": sys.argv[3],
-                            "date": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")}))
+          print(json.dumps({"version": sys.argv[1], "changelog": sys.argv[2], "commit": sys.argv[3], "panel_id": int(sys.argv[4]),
+                            "date": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")}, ensure_ascii=False))
           EOF
 
       - name: Wydanie profile-revotech
+        if: steps.czy.outputs.tak == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           if ! gh release view profile-revotech >/dev/null 2>&1; then
             gh release create profile-revotech --title "Profile Revotech (OTA)" \
-              --notes "Paczka profili Revotech pobierana przez [r]evo Slicer przez sieć. Nie instaluj ręcznie." --prerelease --target main
+              --notes "Paczka profili Revotech pobierana przez [r]evo Slicer przez sieć." --prerelease --target main
           fi
           gh release upload profile-revotech Revotech.zip version.json --clobber
           gh release edit profile-revotech --notes "Paczka profili Revotech $VER – pobierana automatycznie przez [r]evo Slicer."
