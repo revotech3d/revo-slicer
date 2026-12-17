@@ -19,10 +19,12 @@ TEST_CASE("Non-planar clearance angle comes from the nozzle shape", "[NonPlanar]
 {
     // E3D V6: the bottom corner of the hex limits the slope.
     const std::vector<Vec2d> v6 { {2.5, 1.5}, {4.04, 1.5}, {8., 5.} };
-    CHECK_THAT(nozzle_clearance_angle_deg(v6, 2.5, 11.), WithinAbs(std::atan2(1.5, 4.04) * 180. / PI, 1e-9));
+    // Every limit is kept NONPLANAR_ANGLE_MARGIN_DEG below the angle at which the toolhead just touches.
+    const double m = NONPLANAR_ANGLE_MARGIN_DEG;
+    CHECK_THAT(nozzle_clearance_angle_deg(v6, 2.5, 11.), WithinAbs(std::atan2(1.5, 4.04) * 180. / PI - m, 1e-9));
     // No usable point: the Belt toolhead clearance.
-    CHECK_THAT(nozzle_clearance_angle_deg({}, 2.5, 11.), WithinAbs(std::atan2(2.5, 11.) * 180. / PI, 1e-9));
-    CHECK_THAT(nozzle_clearance_angle_deg({ {0., 0.} }, 2.5, 11.), WithinAbs(std::atan2(2.5, 11.) * 180. / PI, 1e-9));
+    CHECK_THAT(nozzle_clearance_angle_deg({}, 2.5, 11.), WithinAbs(std::atan2(2.5, 11.) * 180. / PI - m, 1e-9));
+    CHECK_THAT(nozzle_clearance_angle_deg({ {0., 0.} }, 2.5, 11.), WithinAbs(std::atan2(2.5, 11.) * 180. / PI - m, 1e-9));
 }
 
 TEST_CASE("E3D V6 hotend model gives the clearance angle of its heater block", "[NonPlanar]")
