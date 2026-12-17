@@ -5,6 +5,7 @@
 // (plus any lift) and its extrusion is scaled by the local layer thickness. The nozzle outline is checked against
 // everything printed so far: travels that would hit the print are lifted over it, extrusions that would are counted.
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -72,52 +73,84 @@ public:
             return;
         std::sort(shape.begin(), shape.end(), [](const V2 &a, const V2 &b) { return a.x < b.x; });
         shape.insert(shape.begin(), V2{0., 0.});
-        auto z_at = [&shape](double d) {
-            for (size_t i = 1; i < shape.size(); ++i)
-                if (d <= shape[i].x) {
-                    const double t = (d - shape[i - 1].x) / std::max(kEps, shape[i].x - shape[i - 1].x);
-                    return shape[i - 1].y + t * (shape[i].y - shape[i - 1].y);
-                }
-            return shape.back().y;
-        };
-        const double reach = shape.back().x;
-        const int    n     = int(std::ceil(reach / cell));
-        for (int dj = -n; dj <= n; ++dj)
-            for (int di = -n; di <= n; ++di) {
-                const double d = cell * len2(double(di), double(dj));
-                if (d <= reach)
-                    m_reach.push_back({di, dj, z_at(d)});
-            }
+        m_shape    = shape;
+        m_reach_mm = shape.back().x;
     }
-    bool   empty() const { return m_reach.empty(); }
+    bool   empty() const { return m_shape.empty(); }
     // Forget what was printed: Belt Sequential moves every finished piece away before the next one.
-    void   clear() { m_top.clear(); }
+    void   clear() { m_blocks.clear(); }
     double min_tip_z(const V2 &p) const
     {
+        // The printed tops are kept in blocks of B x B cells with the block's highest top. A block whose top,
+        // less the clearance at its nearest cell, cannot raise what is already needed is skipped, so a long
+        // part does not cost a look at every cell in reach for every millimetre printed.
         double    need = -std::numeric_limits<double>::infinity();
-        const int i0 = int(std::floor(p.x / m_cell + 0.5)), j0 = int(std::floor(p.y / m_cell + 0.5));
-        for (const Reach &r : m_reach)
-            if (auto it = m_top.find(key(i0 + r.di, j0 + r.dj)); it != m_top.end())
-                need = std::max(need, it->second - r.z);
+        const int i0 = cell_of(p.x), j0 = cell_of(p.y);
+        const int n  = int(std::ceil(m_reach_mm / m_cell));
+        struct Cand { int64_t k; int bi, bj; double bound; };
+        std::vector<Cand> cands;
+        for (int bj = floor_div(j0 - n, B); bj <= floor_div(j0 + n, B); ++bj)
+            for (int bi = floor_div(i0 - n, B); bi <= floor_div(i0 + n, B); ++bi) {
+                auto it = m_blocks.find(key(bi, bj));
+                if (it == m_blocks.end())
+                    continue;
+                const int    dx = std::max({bi * B - i0, 0, i0 - (bi * B + B - 1)});
+                const int    dy = std::max({bj * B - j0, 0, j0 - (bj * B + B - 1)});
+                const double d  = m_cell * len2(double(dx), double(dy));
+                if (d > m_reach_mm)
+                    continue;
+                cands.push_back({it->first, bi, bj, it->second.max - z_at(d)});
+            }
+        std::sort(cands.begin(), cands.end(), [](const Cand &a, const Cand &b) { return a.bound > b.bound; });
+        for (const Cand &c : cands) {
+            if (c.bound <= need)
+                break;
+            const Block &b = m_blocks.at(c.k);
+            for (int y = 0; y < B; ++y)
+                for (int x = 0; x < B; ++x) {
+                    const double top = b.top[y * B + x];
+                    if (top <= need)
+                        continue;
+                    const double d = m_cell * len2(double(c.bi * B + x - i0), double(c.bj * B + y - j0));
+                    if (d <= m_reach_mm)
+                        need = std::max(need, top - z_at(d));
+                }
+        }
         return need;
     }
     void printed(const V2 &p, double z)
     {
-        double &top = m_top.try_emplace(key(int(std::floor(p.x / m_cell + 0.5)), int(std::floor(p.y / m_cell + 0.5))),
-                                        -std::numeric_limits<double>::infinity())
-                          .first->second;
-        top = std::max(top, z);
+        const int i = cell_of(p.x), j = cell_of(p.y);
+        const int bi = floor_div(i, B), bj = floor_div(j, B);
+        Block    &b  = m_blocks.try_emplace(key(bi, bj)).first->second;
+        double   &t  = b.top[(j - bj * B) * B + (i - bi * B)];
+        t            = std::max(t, z);
+        b.max        = std::max(b.max, z);
     }
 
 private:
-    struct Reach
+    static constexpr int B = 16;
+    struct Block
     {
-        int    di, dj;
-        double z;
+        double                 max = -std::numeric_limits<double>::infinity();
+        std::array<double, B * B> top;
+        Block() { top.fill(-std::numeric_limits<double>::infinity()); }
     };
-    double                              m_cell;
-    std::vector<Reach>                  m_reach;
-    std::unordered_map<int64_t, double> m_top;
+    int        cell_of(double v) const { return int(std::floor(v / m_cell + 0.5)); }
+    static int floor_div(int a, int b) { return a >= 0 ? a / b : -((-a + b - 1) / b); }
+    double     z_at(double d) const
+    {
+        for (size_t i = 1; i < m_shape.size(); ++i)
+            if (d <= m_shape[i].x) {
+                const double t = (d - m_shape[i - 1].x) / std::max(kEps, m_shape[i].x - m_shape[i - 1].x);
+                return m_shape[i - 1].y + t * (m_shape[i].y - m_shape[i - 1].y);
+            }
+        return m_shape.back().y;
+    }
+    double                             m_cell;
+    double                             m_reach_mm = 0.;
+    std::vector<V2>                    m_shape;
+    std::unordered_map<int64_t, Block> m_blocks;
     static int64_t key(int i, int j) { return (int64_t(i) << 32) ^ int64_t(uint32_t(j)); }
 };
 
