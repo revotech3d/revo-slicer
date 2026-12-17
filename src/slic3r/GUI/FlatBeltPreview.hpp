@@ -6,6 +6,7 @@
 #include "libslic3r/BoundingBox.hpp"
 #include "libslic3r/Point.hpp"
 
+#include <array>
 #include <string>
 #include <vector>
 
@@ -44,6 +45,9 @@ private:
     GLTexture   m_label_texture;
     std::string m_label_text;
     BoundingBoxf m_label_bed;
+    // Long parts: segment boundaries on the first layer, {x0, y, x1}, and the settings they were planned for.
+    std::vector<std::array<double, 3>> m_segment_lines;
+    std::string                        m_segment_key;
 };
 
 } // namespace GUI

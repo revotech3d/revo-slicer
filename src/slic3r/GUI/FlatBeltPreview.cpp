@@ -10,6 +10,7 @@
 
 #include "libslic3r/Color.hpp"
 #include "libslic3r/Config.hpp"
+#include "libslic3r/FlatBelt.hpp"
 #include "libslic3r/Geometry.hpp"
 #include "libslic3r/libslic3r.h"
 #include "libslic3r/Model.hpp"
@@ -21,6 +22,8 @@
 #include <wx/string.h>
 
 #include <algorithm>
+#include <array>
+#include <exception>
 #include <cmath>
 #include <cstddef>
 #include <utility>
@@ -251,10 +254,51 @@ void FlatBeltPreview::render(const Transform3d &view_matrix, const Transform3d &
     // The belt under the bed, and in front of it fading into the fog.
     if (pass == Pass::Belt) {
         const double x0 = bed.min.x() - BELT_MARGIN, x1 = bed.max.x() + BELT_MARGIN, z = -0.6;
-        quad(x0, bed.min.y(), x1, bed.max.y() + BELT_MARGIN, z, BELT_COLOR);
-        for (int i = 0; i < FOG_SLICES && reach > 0.; ++i) {
-            const double y1 = bed.min.y() - reach * i / FOG_SLICES, y0 = bed.min.y() - reach * (i + 1) / FOG_SLICES;
+        // Long parts: the belt is solid under the whole part, which reaches past the bed; the fog starts after it.
+        double solid_front = bed.min.y(), solid_back = bed.max.y() + BELT_MARGIN;
+        if (mode == FlatBeltMode::LongParts)
+            for (const BoundingBoxf3 &o : objects) {
+                solid_front = std::min(solid_front, o.min.y() - BELT_MARGIN);
+                solid_back  = std::max(solid_back, o.max.y() + BELT_MARGIN);
+            }
+        quad(x0, solid_front, x1, solid_back, z, BELT_COLOR);
+        const double fog = std::max(0., reach - (bed.min.y() - solid_front));
+        for (int i = 0; i < FOG_SLICES && fog > 0.; ++i) {
+            const double y1 = solid_front - fog * i / FOG_SLICES, y0 = solid_front - fog * (i + 1) / FOG_SLICES;
             quad(x0, y0, x1, y1, z, with_alpha(BELT_COLOR, 1.f - float(i) / FOG_SLICES));
+        }
+        // Long parts: where one segment ends and the next begins (on the first layer), across the part, in the
+        // order they print: the first segment at the front of the part, the belt then carries it forward.
+        if (mode == FlatBeltMode::LongParts && !objects.empty()) {
+            // The plan needs the full config; build it only when the part or the belt settings change.
+            std::string key;
+            for (const BoundingBoxf3 &o : objects)
+                key += to_string(o.min) + to_string(o.max);
+            for (const char *k : { "flat_belt_seam", "flat_belt_step_length", "flat_belt_slope_angle", "layer_height" })
+                if (print.has(k))
+                    key += print.opt_serialize(k) + ";";
+            for (const char *k : { "flat_belt_head_clearance_z", "flat_belt_head_clearance_y", "printable_area" })
+                if (printer.has(k))
+                    key += printer.opt_serialize(k) + ";";
+            if (key != m_segment_key) {
+                m_segment_key = key;
+                m_segment_lines.clear();
+                try {
+                    PrintConfig cfg;
+                    cfg.apply(app.preset_bundle->full_config(), true);
+                    const double lh = std::max(0.05, print.opt_float("layer_height"));
+                    for (const BoundingBoxf3 &o : objects) {
+                        const FlatBelt::LongPartsPlan plan = FlatBelt::plan_long_parts(cfg, o.size().z(), size_t(std::ceil(o.size().z() / lh)));
+                        const size_t n = FlatBelt::long_parts_segments(plan, o.size().y());
+                        for (size_t j = 1; j < n; ++j)
+                            m_segment_lines.push_back({ o.min.x() - 8., FlatBelt::long_parts_boundary(plan, o.min.y(), j, 0, 0.), o.max.x() + 8. });
+                    }
+                } catch (const std::exception &) {
+                    // The seam does not fit: slicing reports it, the preview just shows no boundaries.
+                }
+            }
+            for (const auto &l : m_segment_lines)
+                quad(l[0], l[1] - 0.6, l[2], l[1] + 0.6, z + 0.3, with_alpha(ACCENT_COLOR, 0.95f));
         }
         shader->stop_using();
         glsafe(::glDepthMask(GL_TRUE));
