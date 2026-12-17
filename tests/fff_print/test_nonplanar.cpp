@@ -34,8 +34,9 @@ TEST_CASE("E3D V6 hotend model gives the clearance angle of its heater block", "
     REQUIRE_FALSE(bare.empty());
     const double a_bare = nozzle_clearance_angle_deg(bare, 2.5, 11.), a_sock = nozzle_clearance_angle_deg(sock, 2.5, 11.);
     // The far corner of the block (8, 15.5) mm at 5 mm limits the bare V6, the sock makes it larger and lower.
-    CHECK(a_bare > 15.);
-    CHECK(a_bare < 18.);
+    // Geometric limit about 16.4°, kept NONPLANAR_ANGLE_MARGIN_DEG below it.
+    CHECK(a_bare > 15. - NONPLANAR_ANGLE_MARGIN_DEG);
+    CHECK(a_bare < 18. - NONPLANAR_ANGLE_MARGIN_DEG);
     CHECK(a_sock < a_bare);
     // Under the hex the model is 1.5 mm above the tip, under the block 5 mm, outside it nothing.
     CHECK_THAT(hotend_underside(HotendModel::E3DV6, Vec2d(3.5, 0.)), WithinAbs(1.5, 1e-9));
