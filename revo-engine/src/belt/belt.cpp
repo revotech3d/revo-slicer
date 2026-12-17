@@ -14,6 +14,7 @@
 #include <limits>
 #include <map>
 #include <sstream>
+#include <unordered_map>
 #include <stdexcept>
 #include <vector>
 
@@ -161,6 +162,7 @@ public:
         if (std::abs(zb - m_cur_z) > 1e-6)
             m_out << " Z" << fmt(zb);
         m_out << " E" << fmt5(e) << " F" << fmt(f) << "\n";
+        mark_printed(xa, ya, za, xb, yb, zb);
         m_x = xb; m_y = yb; m_cur_z = zb;
     }
 
@@ -182,7 +184,11 @@ public:
 private:
     void travel(double x, double y, double z)
     {
-        if (!m_high && m_has_pos && std::abs(m_cur_z - z) < 1e-6 && len2(x - m_x, y - m_y) <= m_free_travel) {
+        // Curved (non-planar) layers: the straight path may cross a hump printed higher than both ends,
+        // so the hop clears the highest printed top under the path, not just the start and end.
+        const double over = m_has_pos ? highest_under(m_x, m_y, x, y) + TRAVEL_HOP : -1e30;
+        if (!m_high && m_has_pos && std::abs(m_cur_z - z) < 1e-6 && len2(x - m_x, y - m_y) <= m_free_travel &&
+            over - TRAVEL_HOP < z - 0.05) {
             m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
             m_x = x; m_y = y;
             return;
@@ -194,12 +200,46 @@ private:
             m_out << "G1 Z" << fmt(z) << " F600\n";
             m_high = false;
         } else {
-            m_out << "G1 Z" << fmt(std::max(m_cur_z, z) + TRAVEL_HOP) << " F600\n";
+            m_out << "G1 Z" << fmt(std::max(std::max(m_cur_z, z) + TRAVEL_HOP, over)) << " F600\n";
             m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
             m_out << "G1 Z" << fmt(z) << " F600\n";
         }
         m_cur_z = z;
         m_x = x; m_y = y; m_has_pos = true;
+    }
+
+    // Printed tops in the part's own frame (before the belt shift), 1 mm cells: the part moves with the
+    // belt, so its tops stay where they are in this frame for every later segment.
+    static long long cell_key(int i, int j) { return (static_cast<long long>(i) << 32) ^ static_cast<unsigned int>(j); }
+    void mark_printed(double xa, double ya, double za, double xb, double yb, double zb)
+    {
+        const int n = std::max(1, int(std::ceil(len2(xb - xa, yb - ya) / 0.5)));
+        for (int k = 0; k <= n; ++k) {
+            const double t = double(k) / n;
+            const long long key = cell_key(int(std::lround(xa + (xb - xa) * t)), int(std::lround(ya + (yb - ya) * t)));
+            auto [it, fresh] = m_tops.try_emplace(key, za + (zb - za) * t);
+            if (!fresh)
+                it->second = std::max(it->second, za + (zb - za) * t);
+        }
+    }
+    // Highest printed top within a nozzle's reach (1 mm) of the straight path between two points.
+    double highest_under(double xa, double ya, double xb, double yb) const
+    {
+        double top = -1e30;
+        if (m_tops.empty())
+            return top;
+        const int n = std::max(1, int(std::ceil(len2(xb - xa, yb - ya) / 0.5)));
+        for (int k = 0; k <= n; ++k) {
+            const double t = double(k) / n;
+            const int ci = int(std::lround(xa + (xb - xa) * t)), cj = int(std::lround(ya + (yb - ya) * t));
+            for (int di = -1; di <= 1; ++di)
+                for (int dj = -1; dj <= 1; ++dj) {
+                    auto it = m_tops.find(cell_key(ci + di, cj + dj));
+                    if (it != m_tops.end())
+                        top = std::max(top, it->second);
+                }
+        }
+        return top;
     }
 
     static std::string fmt(double v) { char b[32]; std::snprintf(b, sizeof(b), "%.3f", v); return b; }
@@ -209,6 +249,7 @@ private:
     double m_retract, m_retract_f, m_travel_f;
     double m_dy = 0., m_z = 0., m_cur_z = 0., m_x = 0., m_y = 0., m_free_travel = 0.;
     bool   m_has_pos = false, m_retracted = false, m_high = false;
+    std::unordered_map<long long, double> m_tops;
 };
 
 } // namespace
