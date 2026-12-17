@@ -267,39 +267,6 @@ void FlatBeltPreview::render(const Transform3d &view_matrix, const Transform3d &
             const double y1 = solid_front - fog * i / FOG_SLICES, y0 = solid_front - fog * (i + 1) / FOG_SLICES;
             quad(x0, y0, x1, y1, z, with_alpha(BELT_COLOR, 1.f - float(i) / FOG_SLICES));
         }
-        // Long parts: where one segment ends and the next begins (on the first layer), across the part, in the
-        // order they print: the first segment at the front of the part, the belt then carries it forward.
-        if (mode == FlatBeltMode::LongParts && !objects.empty()) {
-            // The plan needs the full config; build it only when the part or the belt settings change.
-            std::string key;
-            for (const BoundingBoxf3 &o : objects)
-                key += to_string(o.min) + to_string(o.max);
-            for (const char *k : { "flat_belt_seam", "flat_belt_step_length", "flat_belt_slope_angle", "layer_height" })
-                if (print.has(k))
-                    key += print.opt_serialize(k) + ";";
-            for (const char *k : { "flat_belt_head_clearance_z", "flat_belt_head_clearance_y", "printable_area" })
-                if (printer.has(k))
-                    key += printer.opt_serialize(k) + ";";
-            if (key != m_segment_key) {
-                m_segment_key = key;
-                m_segment_lines.clear();
-                try {
-                    PrintConfig cfg;
-                    cfg.apply(app.preset_bundle->full_config(), true);
-                    const double lh = std::max(0.05, print.opt_float("layer_height"));
-                    for (const BoundingBoxf3 &o : objects) {
-                        const FlatBelt::LongPartsPlan plan = FlatBelt::plan_long_parts(cfg, o.size().z(), size_t(std::ceil(o.size().z() / lh)));
-                        const size_t n = FlatBelt::long_parts_segments(plan, o.size().y());
-                        for (size_t j = 1; j < n; ++j)
-                            m_segment_lines.push_back({ o.min.x() - 8., FlatBelt::long_parts_boundary(plan, o.min.y(), j, 0, 0.), o.max.x() + 8. });
-                    }
-                } catch (const std::exception &) {
-                    // The seam does not fit: slicing reports it, the preview just shows no boundaries.
-                }
-            }
-            for (const auto &l : m_segment_lines)
-                quad(l[0], l[1] - 0.6, l[2], l[1] + 0.6, z + 0.3, with_alpha(ACCENT_COLOR, 0.95f));
-        }
         shader->stop_using();
         glsafe(::glDepthMask(GL_TRUE));
         glsafe(::glDisable(GL_BLEND));
@@ -308,6 +275,40 @@ void FlatBeltPreview::render(const Transform3d &view_matrix, const Transform3d &
         return;
     }
 
+    // On top of the plate, so the plate does not hide them.
+    // Long parts: where one segment ends and the next begins (on the first layer), across the part, in the
+    // order they print: the first segment at the front of the part, the belt then carries it forward.
+    if (mode == FlatBeltMode::LongParts && !objects.empty()) {
+        // The plan needs the full config; build it only when the part or the belt settings change.
+        std::string key;
+        for (const BoundingBoxf3 &o : objects)
+            key += to_string(o.min) + to_string(o.max);
+        for (const char *k : { "flat_belt_seam", "flat_belt_step_length", "flat_belt_slope_angle", "layer_height" })
+            if (print.has(k))
+                key += print.opt_serialize(k) + ";";
+        for (const char *k : { "flat_belt_head_clearance_z", "flat_belt_head_clearance_y", "printable_area" })
+            if (printer.has(k))
+                key += printer.opt_serialize(k) + ";";
+        if (key != m_segment_key) {
+            m_segment_key = key;
+            m_segment_lines.clear();
+            try {
+                PrintConfig cfg;
+                cfg.apply(app.preset_bundle->full_config(), true);
+                const double lh = std::max(0.05, print.opt_float("layer_height"));
+                for (const BoundingBoxf3 &o : objects) {
+                    const FlatBelt::LongPartsPlan plan = FlatBelt::plan_long_parts(cfg, o.size().z(), size_t(std::ceil(o.size().z() / lh)));
+                    const size_t n = FlatBelt::long_parts_segments(plan, o.size().y());
+                    for (size_t j = 1; j < n; ++j)
+                        m_segment_lines.push_back({ o.min.x() - 8., FlatBelt::long_parts_boundary(plan, o.min.y(), j, 0, 0.), o.max.x() + 8. });
+                }
+            } catch (const std::exception &) {
+                // The seam does not fit: slicing reports it, the preview just shows no boundaries.
+            }
+        }
+        for (const auto &l : m_segment_lines)
+            quad(bed.min.x() - BELT_MARGIN, l[1] - 0.8, bed.max.x() + BELT_MARGIN, l[1] + 0.8, 0.08, with_alpha(ACCENT_COLOR, 0.95f));
+    }
     for (const Ghost &g : ghosts) {
         draw(m_box_faces, box_transform(g.box), with_alpha(GHOST_COLOR, g.alpha));
         draw(m_box_edges, box_transform(g.box), with_alpha(EDGE_COLOR, std::min(1.f, g.alpha * 1.6f)));
