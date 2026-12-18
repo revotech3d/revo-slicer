@@ -39888,6 +39888,12 @@ msgstr "Płyty · do zatrzymania"
 msgid "Long parts · endless"
 msgstr "Długie części · bez końca"
 
+#. TRN 3D view, flat belt Long parts: written next to the bed outline each segment is printed on. %d: segment number, %d: segment count
+# AI Translated
+#, c-format
+msgid "Bed for segment %d of %d"
+msgstr "Stół dla segmentu %d z %d"
+
 # AI Translated
 msgid "Revo guides"
 msgstr "Poradniki Revo"
