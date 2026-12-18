@@ -238,20 +238,20 @@ static wxString local_name_to_ip(const wxString &url)
     size_t end = url.find_first_of(":/", start);
     if (end == wxString::npos)
         end = url.length();
-    const std::string host = into_u8(url.Mid(start, end - start));
+    const std::string host = url.Mid(start, end - start).ToStdString(wxConvUTF8);
     if (host.size() < 7 || host.compare(host.size() - 6, 6, ".local") != 0)
         return url;
     // the tab asks for its page each time it is shown: look the name up once per run
     static std::map<std::string, std::string> resolved;
     if (auto it = resolved.find(host); it != resolved.end())
-        return url.Left(start) + from_u8(it->second) + url.Mid(end);
+        return url.Left(start) + wxString::FromUTF8(it->second) + url.Mid(end);
     try {
         boost::asio::io_context io;
         boost::asio::ip::tcp::resolver resolver(io);
         for (const auto &e : resolver.resolve(boost::asio::ip::tcp::v4(), host, "80")) {
             const std::string ip = e.endpoint().address().to_string();
             resolved[host] = ip;
-            return url.Left(start) + from_u8(ip) + url.Mid(end);
+            return url.Left(start) + wxString::FromUTF8(ip) + url.Mid(end);
         }
     } catch (const std::exception &e) {
         BOOST_LOG_TRIVIAL(info) << "Revo: " << host << " not resolved (" << e.what() << "), keeping the name";
