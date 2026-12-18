@@ -269,6 +269,32 @@ double long_parts_boundary(const LongPartsPlan &plan, double y_front, size_t j, 
     return y_front + double(j) * plan.advance + plan.seam - recede;
 }
 
+// Purge before the first layer: two wide lines along the part's front edge, touching it, so the nozzle primes
+// on the bed instead of leaving a blob in the print, and the purge stays stuck to the part (it goes off the
+// belt with it, nothing loose for the next segment). The lines run across the width the first layer covers
+// within PURGE_EDGE of the front edge.
+static void purge_front(Emitter &em, const Layer &layer, double y_front)
+{
+    constexpr double PURGE_EDGE = 3., WIDTH = 1.0, FILAMENT_AREA = 2.405, MIN_LEN = 10., F = 900.;
+    double xa = std::numeric_limits<double>::max(), xb = std::numeric_limits<double>::lowest();
+    for (const Item &it : layer.items)
+        if (it.is_move && it.move.e > 0.)
+            for (const auto &[x, y] : {std::pair{it.move.x0, it.move.y0}, std::pair{it.move.x1, it.move.y1}})
+                if (y <= y_front + PURGE_EDGE) { xa = std::min(xa, x); xb = std::max(xb, x); }
+    // the first layer's height from its own extrusions (the layer's Z may not be known before its first move)
+    double h = 0.;
+    for (const Item &it : layer.items)
+        if (it.is_move && it.move.e > 0.) { h = it.move.z1; break; }
+    if (xb - xa < MIN_LEN || h < 0.05 || h > 1.)
+        return;
+    em.set_layer_z(h);
+    const double e = WIDTH * h / FILAMENT_AREA; // per mm
+    const double y1 = y_front - WIDTH * 0.5 + 0.2, y2 = y1 - WIDTH * 0.9;
+    em.extrude(xb, y1, xa, y1, e * (xb - xa), F, h, h);
+    em.extrude(xa, y1, xa, y2, e * (y1 - y2), F, h, h);
+    em.extrude(xa, y2, xb, y2, e * (xb - xa), F, h, h);
+}
+
 static bool parse_layers(const std::string &layers_gcode, std::vector<Layer> &layers, double &y_front, double &y_back)
 {
     layers.assign(1, Layer{}); // layers[0]: whatever comes before the first layer change
@@ -383,6 +409,7 @@ std::string segment_long_parts(const std::string   &layers_gcode,
 
     // paths the replay had to cut at a boundary; the layers are cut along the seam while slicing, so none should
     size_t clipped = 0;
+    bool   purged  = false;
     auto emit_segment = [&](size_t k) {
         // Segment k sits on the bed after k advances, in the print zone at the back of the bed.
         em.set_shift(plan.bed_y_min - y_front - double(k) * plan.advance);
@@ -399,6 +426,10 @@ std::string segment_long_parts(const std::string   &layers_gcode,
             if (layer.y_max < lo - reach || layer.y_min > hi)
                 continue;
             em.set_layer_z(layer.z);
+            if (k == 0 && li == 1 && !purged) {
+                purged = true;
+                purge_front(em, layer, y_front);
+            }
             for (const Item &it : layer.items) {
                 if (!it.is_move) {
                     out << it.raw << "\n";
