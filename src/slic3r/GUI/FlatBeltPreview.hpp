@@ -7,6 +7,7 @@
 #include "libslic3r/Point.hpp"
 
 #include <array>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -35,6 +36,14 @@ private:
 
     void render_label(const Transform3d &view_matrix, const Transform3d &projection_matrix,
                       const std::string &text, const BoundingBoxf &bed);
+    // Long parts: "Segment 1 of 2" along the right edge of each segment's bed.
+    void render_plate_labels(const Transform3d &view_matrix, const Transform3d &projection_matrix);
+
+    struct PlateLabel
+    {
+        GLTexture texture;
+        GLModel   quad;
+    };
 
     GLModel     m_box_faces; // unit cube, scaled and moved per ghost
     GLModel     m_box_edges;
@@ -49,6 +58,7 @@ private:
     std::vector<std::array<double, 3>> m_segment_lines;
     std::vector<std::array<double, 4>> m_segment_plates; // Long parts: the bed under each segment, x0 y0 x1 y1 in the part's frame
     std::string                        m_segment_key;
+    std::vector<std::unique_ptr<PlateLabel>> m_plate_labels; // one per m_segment_plates entry, rebuilt with them
 };
 
 } // namespace GUI

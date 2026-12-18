@@ -294,6 +294,7 @@ void FlatBeltPreview::render(const Transform3d &view_matrix, const Transform3d &
             m_segment_key = key;
             m_segment_lines.clear();
             m_segment_plates.clear();
+            m_plate_labels.clear();
             try {
                 PrintConfig cfg;
                 cfg.apply(app.preset_bundle->full_config(), true);
@@ -385,8 +386,69 @@ void FlatBeltPreview::render(const Transform3d &view_matrix, const Transform3d &
         break;
     default: break;
     }
+    if (mode == FlatBeltMode::LongParts)
+        render_plate_labels(view_matrix, projection_matrix);
     if (!text.empty())
         render_label(view_matrix, projection_matrix, spaced_caps(text).ToUTF8().data(), bed);
+}
+
+void FlatBeltPreview::render_plate_labels(const Transform3d &view_matrix, const Transform3d &projection_matrix)
+{
+    if (m_segment_plates.size() < 2)
+        return;
+    if (m_plate_labels.size() != m_segment_plates.size()) {
+        m_plate_labels.clear();
+        const int n = int(m_segment_plates.size());
+        wxFont font = Label::sysFont(wxGetApp().em_unit() * 4, true);
+        for (int j = 0; j < n; ++j) {
+            auto l = std::make_unique<PlateLabel>();
+            // TRN 3D view, flat belt Long parts: written next to the bed outline each segment is printed on. %d: segment number, %d: segment count
+            const wxString text = spaced_caps(wxString::Format(_L("Bed for segment %d of %d"), j + 1, n));
+            if (l->texture.generate_from_text_string(text.ToUTF8().data(), font, *wxBLACK, wxColour(0x5a, 0xa0, 0xff))) {
+                const auto &p      = m_segment_plates[size_t(j)];
+                const double depth = (p[3] - p[1]) - 20.;
+                double height = LABEL_HEIGHT * 0.8;
+                double width  = height * l->texture.get_width() / std::max(1, l->texture.get_height());
+                if (width > depth) {
+                    height *= depth / width;
+                    width = depth;
+                }
+                // Along the right edge, outside the frame, reading from the back to the front.
+                const float base = float(p[2] + 6.), top = float(p[2] + 6. + height);
+                const float y1 = float(p[3] - 10.), y0 = float(p[3] - 10. - width), z = 0.1f;
+                GLModel::Geometry g;
+                g.format = { GLModel::Geometry::EPrimitiveType::Triangles, GLModel::Geometry::EVertexLayout::P3T2 };
+                g.add_vertex(Vec3f(base, y1, z), Vec2f(0.f, 1.f));
+                g.add_vertex(Vec3f(base, y0, z), Vec2f(1.f, 1.f));
+                g.add_vertex(Vec3f(top, y0, z), Vec2f(1.f, 0.f));
+                g.add_vertex(Vec3f(top, y1, z), Vec2f(0.f, 0.f));
+                g.add_triangle(0, 1, 2);
+                g.add_triangle(0, 2, 3);
+                l->quad.init_from(std::move(g));
+            }
+            m_plate_labels.push_back(std::move(l));
+        }
+    }
+    GLShaderProgram *shader = wxGetApp().get_shader("printbed");
+    if (shader == nullptr)
+        return;
+    shader->start_using();
+    shader->set_uniform("view_model_matrix", view_matrix);
+    shader->set_uniform("projection_matrix", projection_matrix);
+    shader->set_uniform("transparent_background", false);
+    shader->set_uniform("svg_source", 0);
+    glsafe(::glDepthMask(GL_FALSE));
+    glsafe(::glEnable(GL_BLEND));
+    glsafe(::glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA));
+    for (const auto &l : m_plate_labels)
+        if (l->texture.get_id() != 0 && l->quad.is_initialized()) {
+            glsafe(::glBindTexture(GL_TEXTURE_2D, GLuint(l->texture.get_id())));
+            l->quad.render();
+        }
+    glsafe(::glBindTexture(GL_TEXTURE_2D, 0));
+    glsafe(::glDisable(GL_BLEND));
+    glsafe(::glDepthMask(GL_TRUE));
+    shader->stop_using();
 }
 
 void FlatBeltPreview::render_label(const Transform3d &view_matrix, const Transform3d &projection_matrix,
