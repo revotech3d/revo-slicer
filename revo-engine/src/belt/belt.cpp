@@ -586,6 +586,34 @@ static std::string unescape(const std::string &s)
     return o;
 }
 
+// The slicer ends the last layer's path after the block (the final retract and wipe) in its own frame, not
+// shifted onto the bed: a long part's wipe lands far beyond the bed and stops the print with "Move out of range".
+// Those moves keep their retraction and Z but lose X/Y, up to the first line that is not a plain move or comment.
+static std::string strip_trailing_xy(std::string tail)
+{
+    size_t a = 0;
+    while (a < tail.size()) {
+        size_t b = tail.find('\n', a);
+        if (b == std::string::npos)
+            b = tail.size();
+        std::string line = tail.substr(a, b - a);
+        const bool move = line.rfind("G1 ", 0) == 0 || line.rfind("G0 ", 0) == 0;
+        if (!move && !line.empty() && line[0] != ';' && line.rfind("EXCLUDE_OBJECT", 0) != 0 && line != "G1")
+            break;
+        if (move) {
+            std::string kept;
+            std::istringstream words(line);
+            for (std::string w; words >> w;)
+                if (w[0] != 'X' && w[0] != 'Y')
+                    kept += (kept.empty() ? "" : " ") + w;
+            tail.replace(a, b - a, kept);
+            b = a + kept.size();
+        }
+        a = b + 1;
+    }
+    return tail;
+}
+
 bool process(std::string &gcode, const Settings &config)
 {
     const std::string start_tag = "; REVO_BELT_START\n", header_end = "; REVO_BELT_HEADER_END\n",
@@ -644,7 +672,7 @@ bool process(std::string &gcode, const Settings &config)
         part.y_max   = num("part_y_max");
         out = segment_long_parts(layers, plan, config, num("height"), part, advance);
     }
-    gcode = gcode.substr(0, s) + out + gcode.substr(e + end_tag.size());
+    gcode = gcode.substr(0, s) + out + strip_trailing_xy(gcode.substr(e + end_tag.size()));
     return true;
 }
 
