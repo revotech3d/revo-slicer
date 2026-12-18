@@ -972,7 +972,8 @@ void PrintObject::slice()
         FlatBelt::LongPartsPlan plan = FlatBelt::plan_long_parts(m_print->config(), m_layers.back()->print_z, m_layers.size());
         const BoundingBoxf part = this->flat_belt_part_extents();
         plan.x_origin = part.min.x();
-        FlatBelt::cut_long_parts_layers(plan, part, m_layers);
+        if (m_print->config().flat_belt_seam_walls.value)
+            FlatBelt::cut_long_parts_layers(plan, part, m_layers);
         m_print->throw_if_canceled();
     }
 

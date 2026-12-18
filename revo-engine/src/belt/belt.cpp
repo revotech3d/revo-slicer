@@ -389,10 +389,10 @@ std::string segment_long_parts(const std::string   &layers_gcode,
         for (size_t li = 1; li < layers.size(); ++li) {
             const Layer &layer = layers[li];
             const bool   has_lo = k > 0, has_hi = k + 1 < n_seg;
-            // Endless cloth: the layers are not cut, so this segment's lines run on into the previous one to weld the seam
+            // Endless cloth or Long parts without seam walls: the layers are not cut, so this segment's lines run on into the previous one to weld the seam
             // The first segment starts at the front edge of the print zone: anything printed in front of the part
             // (the brim's front strip) would lie outside the bed, so it is left out.
-            const double lo = has_lo ? boundary(k, li - 1) - (plan.cloth ? plan.overlap : 0.) : y_front;
+            const double lo = has_lo ? boundary(k, li - 1) - plan.overlap : y_front;
             const double hi = has_hi ? boundary(k + 1, li - 1) : std::numeric_limits<double>::max();
             // V-steps: the boundary reaches back by up to one tooth depth from these
             const double reach = plan.vsteps ? plan.tooth_depth : 0.;

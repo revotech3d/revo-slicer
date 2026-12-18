@@ -2080,6 +2080,7 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionFloat,                          flat_belt_advance_speed))
     ((ConfigOptionBool,                           flat_belt_endless))
     ((ConfigOptionInt,                            flat_belt_endless_count))
+    ((ConfigOptionBool,                           flat_belt_seam_walls))
     ((ConfigOptionFloat,                          flat_belt_cloth_overlap))
     ((ConfigOptionFloat,                          flat_belt_cloth_step))
     ((ConfigOptionInt,                            flat_belt_copies))

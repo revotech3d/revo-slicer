@@ -3540,6 +3540,7 @@ void TabPrint::build()
         optgroup->append_single_option_line("flat_belt_advance_speed");
         optgroup->append_single_option_line("flat_belt_endless");
         optgroup->append_single_option_line("flat_belt_endless_count");
+        optgroup->append_single_option_line("flat_belt_seam_walls");
         optgroup->append_single_option_line("flat_belt_cloth_overlap");
         optgroup->append_single_option_line("flat_belt_cloth_step");
         optgroup->append_single_option_line("flat_belt_eject");
@@ -3735,7 +3736,10 @@ void TabPrint::toggle_options()
         toggle_line("flat_belt_perforation", seq);
         toggle_line("flat_belt_perforation_links", seq && perf != nullptr && perf->value);
         toggle_line("flat_belt_perforation_width", seq && perf != nullptr && perf->value);
-        toggle_line("flat_belt_cloth_overlap", cloth);
+        const bool longp  = on && mode != nullptr && mode->value == FlatBeltMode::LongParts;
+        const auto *walls = m_config->option<ConfigOptionBool>("flat_belt_seam_walls");
+        toggle_line("flat_belt_seam_walls", longp);
+        toggle_line("flat_belt_cloth_overlap", cloth || (longp && walls != nullptr && !walls->value));
         toggle_line("flat_belt_cloth_step", cloth);
         if (cloth)
             for (const char *key : {"flat_belt_seam", "flat_belt_step_length", "flat_belt_slope_angle", "flat_belt_endless"})

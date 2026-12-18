@@ -525,6 +525,7 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
             || opt_key == "flat_belt"
             || opt_key == "flat_belt_mode"
             || opt_key == "flat_belt_seam"
+            || opt_key == "flat_belt_seam_walls"
             || opt_key == "flat_belt_step_length"
             || opt_key == "flat_belt_segment_length"
             || opt_key == "flat_belt_tooth_width"

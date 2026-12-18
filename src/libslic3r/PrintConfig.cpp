@@ -8575,11 +8575,20 @@ void PrintConfigDef::init_fff_params()
     def->mode = comSimple;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("flat_belt_seam_walls", coBool);
+    def->label = L("Walls at the seam");
+    def->category = L("Others");
+    def->tooltip = L("Long parts Belt mode. Close every segment with its own walls along the seam. Off: the infill and "
+                     "walls run straight on into the next segment, like Endless cloth, and its lines overlap the previous "
+                     "segment by Seam overlap.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("flat_belt_cloth_overlap", coFloat);
     def->label = L("Seam overlap");
     def->category = L("Others");
-    def->tooltip = L("Endless cloth Belt mode. How far the lines of each new segment run into the previous one, so the "
-                     "seam is welded and not just touching.");
+    def->tooltip = L("Endless cloth, and Long parts without walls at the seam. How far the lines of each new segment run "
+                     "into the previous one, so the seam is welded and not just touching.");
     def->sidetext = L("mm");
     def->min = 0;
     def->max = 2;

@@ -4961,8 +4961,12 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
                     double line_width = 0.;
                     const double cell = FlatBelt::object_cell_y(object, &line_width);
                     plan = FlatBelt::plan_cloth(print.config(), height, object.layers().size(), cell, line_width, part.size().y());
-                } else
+                } else {
                     plan = FlatBelt::plan_long_parts(print.config(), height, object.layers().size());
+                    // no walls along the seam: the next segment's lines run into the previous one to weld it
+                    if (!print.config().flat_belt_seam_walls.value)
+                        plan.overlap = std::max(0., print.config().flat_belt_cloth_overlap.value);
+                }
                 plan.x_origin = part.min.x();
                 std::string layers_gcode;
                 file.capture = &layers_gcode;
