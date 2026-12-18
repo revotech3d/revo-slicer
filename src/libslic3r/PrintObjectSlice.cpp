@@ -969,8 +969,8 @@ void PrintObject::slice()
     // own closed walls along the steps or teeth (FlatBelt.hpp). Only the first object is printed in this mode.
     if (m_print->flat_belt_mode() == FlatBeltMode::LongParts && !m_print->objects().empty() &&
         m_print->objects().front() == this && !m_layers.empty()) {
-        FlatBelt::LongPartsPlan plan = FlatBelt::plan_long_parts(m_print->config(), m_layers.back()->print_z, m_layers.size());
         const BoundingBoxf part = this->flat_belt_part_extents();
+        FlatBelt::LongPartsPlan plan = FlatBelt::plan_long_parts(m_print->config(), m_layers.back()->print_z, m_layers.size(), part.size().y());
         plan.x_origin = part.min.x();
         if (m_print->config().flat_belt_seam_walls.value)
             FlatBelt::cut_long_parts_layers(plan, part, m_layers);

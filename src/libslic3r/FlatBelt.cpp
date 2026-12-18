@@ -28,7 +28,7 @@ static constexpr double BED_MARGIN = 5.;
 // CLEARANCE_SAFETY is declared in FlatBelt.hpp.
 static constexpr double TRAVEL_HOP = 0.4;
 
-LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, size_t layer_count)
+LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, size_t layer_count, double part_length)
 {
     LongPartsPlan plan;
     const BoundingBoxf bed(config.printable_area.values);
@@ -88,6 +88,12 @@ LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, siz
     // A shorter segment, when asked for, moves the warm part out in smaller, gentler steps.
     if (const double segment = config.flat_belt_segment_length.value; segment > 0.)
         plan.advance = std::min(plan.advance, std::max(segment, 10.));
+    // Equal segments: as few as the bed allows, each the same length, so the last one is not a thin sliver.
+    if (part_length > 0. && !config.flat_belt_endless.value) {
+        const size_t n = long_parts_segments(plan, part_length);
+        if (n > 1)
+            plan.advance = std::min(plan.advance, (part_length - plan.seam) / double(n) + 1e-3);
+    }
     // Print at the back of the bed: a segment spans the advance plus the seam, so with short segments the
     // part starts at Y max and the belt carries it slowly to the front, staying on the warm bed longer.
     plan.bed_y_min += window - (plan.advance + plan.seam);
@@ -330,7 +336,7 @@ std::string engine_block(const std::string &layers_gcode, const LongPartsPlan *p
             << "; revo_belt_tooth_shift = " << plan->tooth_shift << "\n; revo_belt_tan_alpha = " << plan->tan_alpha << "\n"
             << "; revo_belt_step = " << plan->step << "\n; revo_belt_step_height = " << plan->step_height << "\n; revo_belt_seam = " << plan->seam << "\n"
             << "; revo_belt_advance = " << plan->advance << "\n; revo_belt_bed_y_min = " << plan->bed_y_min << "\n"
-            << "; revo_belt_x_origin = " << plan->x_origin << "\n; revo_belt_cloth = " << int(plan->cloth) << "\n"
+            << "; revo_belt_x_origin = " << plan->x_origin << "\n; revo_belt_x_shift = " << plan->x_shift << "\n; revo_belt_cloth = " << int(plan->cloth) << "\n"
             << "; revo_belt_overlap = " << plan->overlap << "\n; revo_belt_cell = " << plan->cell << "\n";
         out << "; revo_belt_part_defined = " << int(part.defined) << "\n";
         if (part.defined)

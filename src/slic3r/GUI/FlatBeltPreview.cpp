@@ -283,7 +283,8 @@ void FlatBeltPreview::render(const Transform3d &view_matrix, const Transform3d &
         std::string key;
         for (const BoundingBoxf3 &o : objects)
             key += to_string(o.min) + to_string(o.max);
-        for (const char *k : { "flat_belt_seam", "flat_belt_step_length", "flat_belt_slope_angle", "layer_height" })
+        for (const char *k : { "flat_belt_seam", "flat_belt_step_length", "flat_belt_slope_angle", "flat_belt_segment_length",
+                               "flat_belt_endless", "layer_height" })
             if (print.has(k))
                 key += print.opt_serialize(k) + ";";
         for (const char *k : { "flat_belt_head_clearance_z", "flat_belt_head_clearance_y", "printable_area" })
@@ -292,22 +293,42 @@ void FlatBeltPreview::render(const Transform3d &view_matrix, const Transform3d &
         if (key != m_segment_key) {
             m_segment_key = key;
             m_segment_lines.clear();
+            m_segment_plates.clear();
             try {
                 PrintConfig cfg;
                 cfg.apply(app.preset_bundle->full_config(), true);
                 const double lh = std::max(0.05, print.opt_float("layer_height"));
                 for (const BoundingBoxf3 &o : objects) {
-                    const FlatBelt::LongPartsPlan plan = FlatBelt::plan_long_parts(cfg, o.size().z(), size_t(std::ceil(o.size().z() / lh)));
+                    const FlatBelt::LongPartsPlan plan = FlatBelt::plan_long_parts(cfg, o.size().z(), size_t(std::ceil(o.size().z() / lh)), o.size().y());
                     const size_t n = FlatBelt::long_parts_segments(plan, o.size().y());
                     for (size_t j = 1; j < n; ++j)
                         m_segment_lines.push_back({ o.min.x() - 8., FlatBelt::long_parts_boundary(plan, o.min.y(), j, 0, 0.), o.max.x() + 8. });
+                    // The bed each segment is printed on, one behind the other in the part's frame: the G-code
+                    // centres the part across the belt, so the beds are centred on the part.
+                    const double xs = bed.center().x() - (o.min.x() + o.max.x()) / 2.;
+                    for (size_t j = 0; j < n; ++j) {
+                        const double y0 = bed.min.y() - plan.bed_y_min + o.min.y() + double(j) * plan.advance;
+                        m_segment_plates.push_back({ bed.min.x() - xs, y0, bed.max.x() - xs, y0 + bed.size().y() });
+                    }
                 }
             } catch (const std::exception &) {
                 // The seam does not fit: slicing reports it, the preview just shows no boundaries.
             }
         }
+        // Each segment's bed: a frame, every other one tinted, so the plates read one behind the other.
+        for (size_t j = 0; j < m_segment_plates.size(); ++j) {
+            const auto &p = m_segment_plates[j];
+            const double w = 1.2, z = 0.06 + 0.01 * double(j);
+            const ColorRGBA c = with_alpha(ACCENT_COLOR, 0.9f);
+            if (j % 2 == 1)
+                quad(p[0], p[1], p[2], p[3], z - 0.005, with_alpha(ACCENT_COLOR, 0.07f));
+            quad(p[0], p[1], p[2], p[1] + w, z, c);
+            quad(p[0], p[3] - w, p[2], p[3], z, c);
+            quad(p[0], p[1], p[0] + w, p[3], z, c);
+            quad(p[2] - w, p[1], p[2], p[3], z, c);
+        }
         for (const auto &l : m_segment_lines)
-            quad(bed.min.x() - BELT_MARGIN, l[1] - 0.8, bed.max.x() + BELT_MARGIN, l[1] + 0.8, 0.08, with_alpha(ACCENT_COLOR, 0.95f));
+            quad(l[0], l[1] - 0.8, l[2], l[1] + 0.8, 0.08, with_alpha(ACCENT_COLOR, 0.95f));
     }
     for (const Ghost &g : ghosts) {
         draw(m_box_faces, box_transform(g.box), with_alpha(GHOST_COLOR, g.alpha));

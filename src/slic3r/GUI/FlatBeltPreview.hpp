@@ -47,6 +47,7 @@ private:
     BoundingBoxf m_label_bed;
     // Long parts: segment boundaries on the first layer, {x0, y, x1}, and the settings they were planned for.
     std::vector<std::array<double, 3>> m_segment_lines;
+    std::vector<std::array<double, 4>> m_segment_plates; // Long parts: the bed under each segment, x0 y0 x1 y1 in the part's frame
     std::string                        m_segment_key;
 };
 

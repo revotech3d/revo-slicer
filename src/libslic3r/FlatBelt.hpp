@@ -52,6 +52,7 @@ struct LongPartsPlan
     double seam      = 0.;    // seam length along Y, mm
     double advance   = 0.;    // belt advance between segments, mm
     double bed_y_min = 0.;    // front edge of the print zone, mm; the zone ends at the back margin of the bed
+    double x_shift   = 0.;    // added to every X of the replay: centres the part across the belt, mm
     double x_origin  = 0.;    // V-steps: X the teeth are measured from (the part's left edge), mm
     bool   cloth     = false; // Endless cloth: no cut in the layers, so no walls along the seam
     double overlap   = 0.;    // Endless cloth: the lines of a segment run this far into the previous one, mm
@@ -73,7 +74,9 @@ void cut_long_parts_layers(const LongPartsPlan &plan, const BoundingBoxf &part, 
 
 // Plans the seam and the belt advance for a part of the given height and layer count.
 // Throws a SlicingError when the seam does not fit the bed.
-LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, size_t layer_count);
+// part_length: the part's length along Y; when given (and not Endless) the segments are made equal, the fewest the
+// bed allows, instead of full segments and a short last one.
+LongPartsPlan plan_long_parts(const PrintConfig &config, double part_height, size_t layer_count, double part_length = 0.);
 
 // Endless cloth: a flat mat or mesh repeated as one continuous strip. The layers are not cut, so no walls
 // close the seam: the replay clips the paths at the boundary and every segment's lines run on into the
