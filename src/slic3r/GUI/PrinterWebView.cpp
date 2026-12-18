@@ -16,6 +16,8 @@
 #include "libslic3r/Config.hpp"
 #include "libslic3r/PresetBundle.hpp"
 
+#include <boost/asio/io_context.hpp>
+#include <boost/asio/ip/tcp.hpp>
 #include <boost/log/trivial.hpp>
 #include <boost/filesystem/path.hpp>
 
@@ -31,6 +33,7 @@
 #include <wx/utils.h>
 #include <wx/webview.h>
 
+#include <map>
 #include <memory>
 #include <utility>
 
@@ -224,8 +227,41 @@ static PrintHostType active_host_type()
     return wxGetApp().preset_bundle->printers.get_edited_preset().config.option<ConfigOptionEnum<PrintHostType>>("host_type")->value;
 }
 
-void PrinterWebView::load_url(wxString& url, wxString apikey)
+// [r]evo: a printer named by its mDNS name (revon.local) is opened by its IPv4 address. The web view resolves
+// .local names again for many requests, and when that lookup stalls (IPv6, a sleeping mDNS responder) the
+// panel's calls take seconds and it shows "no connection" while the machine is fine. Resolved once per
+// load, IPv4 only; when the lookup fails the name stays.
+static wxString local_name_to_ip(const wxString &url)
 {
+    const int scheme = url.Find("://");
+    const size_t start = scheme == wxNOT_FOUND ? 0 : size_t(scheme) + 3;
+    size_t end = url.find_first_of(":/", start);
+    if (end == wxString::npos)
+        end = url.length();
+    const std::string host = into_u8(url.Mid(start, end - start));
+    if (host.size() < 7 || host.compare(host.size() - 6, 6, ".local") != 0)
+        return url;
+    // the tab asks for its page each time it is shown: look the name up once per run
+    static std::map<std::string, std::string> resolved;
+    if (auto it = resolved.find(host); it != resolved.end())
+        return url.Left(start) + from_u8(it->second) + url.Mid(end);
+    try {
+        boost::asio::io_context io;
+        boost::asio::ip::tcp::resolver resolver(io);
+        for (const auto &e : resolver.resolve(boost::asio::ip::tcp::v4(), host, "80")) {
+            const std::string ip = e.endpoint().address().to_string();
+            resolved[host] = ip;
+            return url.Left(start) + from_u8(ip) + url.Mid(end);
+        }
+    } catch (const std::exception &e) {
+        BOOST_LOG_TRIVIAL(info) << "Revo: " << host << " not resolved (" << e.what() << "), keeping the name";
+    }
+    return url;
+}
+
+void PrinterWebView::load_url(wxString& url_in, wxString apikey)
+{
+    wxString url = local_name_to_ip(url_in);
 //    this->Show();
 //    this->Raise();
     const PrintHostType host_type = active_host_type();
