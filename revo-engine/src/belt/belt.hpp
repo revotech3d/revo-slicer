@@ -22,6 +22,7 @@ struct LongPartsPlan
     double seam      = 0.;    // seam length along Y, mm
     double advance   = 0.;    // belt advance between segments, mm
     double bed_y_min = 0.;    // front edge of the print zone, mm; the zone ends at the back margin of the bed
+    double x_shift   = 0.;    // added to every X: centres the part across the belt
     double x_origin  = 0.;    // V-steps: X the teeth are measured from (the part's left edge), mm
     bool   cloth     = false; // Endless cloth: no cut in the layers, so no walls along the seam
     double overlap   = 0.;    // Endless cloth: the lines of a segment run this far into the previous one, mm

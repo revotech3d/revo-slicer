@@ -138,6 +138,7 @@ public:
         : m_out(out), m_retract(retract), m_retract_f(retract_f), m_travel_f(travel_f) {}
 
     void set_shift(double dy) { m_dy = dy; }
+    void set_x_shift(double dx) { m_dx = dx; }
     void set_layer_z(double z) { m_z = z; }
     void approach_from_above(double z) { m_high = true; m_cur_z = z; m_has_pos = false; }
     // The extruder is already retracted (a repeated block that starts where the previous one ended).
@@ -158,7 +159,7 @@ public:
             m_out << "G1 E" << fmt(m_retract) << " F" << fmt(m_retract_f) << "\n";
             m_retracted = false;
         }
-        m_out << "G1 X" << fmt(xb) << " Y" << fmt(yb + m_dy);
+        m_out << "G1 X" << fmt(xb + m_dx) << " Y" << fmt(yb + m_dy);
         if (std::abs(zb - m_cur_z) > 1e-6)
             m_out << " Z" << fmt(zb);
         m_out << " E" << fmt5(e) << " F" << fmt(f) << "\n";
@@ -189,19 +190,19 @@ private:
         const double over = m_has_pos ? highest_under(m_x, m_y, x, y) + TRAVEL_HOP : -1e30;
         if (!m_high && m_has_pos && std::abs(m_cur_z - z) < 1e-6 && len2(x - m_x, y - m_y) <= m_free_travel &&
             over - TRAVEL_HOP < z - 0.05) {
-            m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
+            m_out << "G0 X" << fmt(x + m_dx) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
             m_x = x; m_y = y;
             return;
         }
         retract();
         if (m_high) {
             // After a belt advance: over the new start point first, only then down.
-            m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
+            m_out << "G0 X" << fmt(x + m_dx) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
             m_out << "G1 Z" << fmt(z) << " F600\n";
             m_high = false;
         } else {
             m_out << "G1 Z" << fmt(std::max(std::max(m_cur_z, z) + TRAVEL_HOP, over)) << " F600\n";
-            m_out << "G0 X" << fmt(x) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
+            m_out << "G0 X" << fmt(x + m_dx) << " Y" << fmt(y + m_dy) << " F" << fmt(m_travel_f) << "\n";
             m_out << "G1 Z" << fmt(z) << " F600\n";
         }
         m_cur_z = z;
@@ -247,7 +248,7 @@ private:
 
     std::ostringstream &m_out;
     double m_retract, m_retract_f, m_travel_f;
-    double m_dy = 0., m_z = 0., m_cur_z = 0., m_x = 0., m_y = 0., m_free_travel = 0.;
+    double m_dx = 0., m_dy = 0., m_z = 0., m_cur_z = 0., m_x = 0., m_y = 0., m_free_travel = 0.;
     bool   m_has_pos = false, m_retracted = false, m_high = false;
     std::unordered_map<long long, double> m_tops;
 };
@@ -387,6 +388,7 @@ std::string segment_long_parts(const std::string   &layers_gcode,
 
     std::ostringstream out;
     Emitter em(out, retract, retract_f, travel_f);
+    em.set_x_shift(plan.x_shift);
     // Endless cloth: hops between the pieces of the mesh lines stay over the cloth, up to two infill cells
     if (plan.cloth)
         em.set_free_travel(2. * std::max(plan.cell, 5.));
@@ -481,7 +483,7 @@ std::string segment_long_parts(const std::string   &layers_gcode,
         if (y1 <= y0)
             return {};
         char b[96];
-        std::snprintf(b, sizeof(b), " MESH=%.1f,%.1f,%.1f,%.1f", x_min, y0, x_max, y1);
+        std::snprintf(b, sizeof(b), " MESH=%.1f,%.1f,%.1f,%.1f", x_min + plan.x_shift, y0, x_max + plan.x_shift, y1);
         return b;
     };
     auto emit_advance = [&](size_t next) {
@@ -694,6 +696,7 @@ bool process(std::string &gcode, const Settings &config)
         plan.advance     = num("advance");
         plan.bed_y_min   = num("bed_y_min");
         plan.x_origin    = num("x_origin");
+        plan.x_shift     = num("x_shift"); // 0 when an older slicer left it out
         plan.cloth       = num("cloth") != 0.;
         plan.overlap     = num("overlap");
         plan.cell        = num("cell");
