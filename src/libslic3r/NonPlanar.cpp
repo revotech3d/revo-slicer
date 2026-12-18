@@ -45,7 +45,10 @@ double nozzle_clearance_angle_deg(const std::vector<Vec2d> &shape, double cleara
         angle = std::atan2(clearance_z, clearance_y);
     // Kept NONPLANAR_ANGLE_MARGIN_DEG below the angle at which the toolhead just touches: at that limit a probe
     // that hangs a little lower than measured, or a belt that is not quite flat, already scrapes the part.
-    return std::max(1., angle * 180. / PI - NONPLANAR_ANGLE_MARGIN_DEG);
+    // The margin is NONPLANAR_ANGLE_MARGIN_DEG, or a fifth of the angle when that is smaller: under a low probe
+    // the limit is a few degrees and a fixed 2° would leave almost nothing.
+    const double deg = angle * 180. / PI;
+    return std::max(0.5, deg - std::min(NONPLANAR_ANGLE_MARGIN_DEG, 0.2 * deg));
 }
 
 

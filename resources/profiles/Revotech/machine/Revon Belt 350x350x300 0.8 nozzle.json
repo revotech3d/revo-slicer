@@ -49,8 +49,8 @@
 	"hotend_model": "custom",
 	"nozzle_shape": [
 		"2x1.5",
-		"20x4.25",
-		"30x8"
+		"6x3",
+		"36x3"
 	],
 	"flat_belt_head_clearance_z": "2.5",
 	"flat_belt_head_clearance_y": "11",
